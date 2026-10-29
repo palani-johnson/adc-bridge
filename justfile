@@ -1,38 +1,40 @@
-# ADC bridge tasks. `just` lists them.
+# ADC bridge tasks. `just` lists them; `just firmware` lists the firmware's (firmware/justfile).
+#
+# firmware/ and hardware/ are each their own uv project; recipes run with --project so each
+# script gets its folder's environment. The reference scripts declare their own dependencies
+# inline (# /// script). The board scripts run on KiCad's own Python: pcbnew ships with KiCad 10,
+# not PyPI.
 
-# KiCad's own Python for the board scripts: pcbnew ships with KiCad 10, not PyPI, so these
-# run outside the uv environment. Everything else runs in it (pyproject.toml).
+mod firmware
+
 kicad_python := "python3"
 pcb := "hardware/adc_bridge.kicad_pcb"
+ruff := "uvx ruff@0.17.3"
 
 # List the recipes
 default:
-  @just --list --unsorted
+  @just --list --unsorted --list-submodules
 
 # Regenerate netlist, BOM and connection list; fails on ERC errors
 netlist:
-  uv run hardware/adc_bridge.py
+  uv run --project hardware hardware/adc_bridge.py
 
 # Check every footprint exists and its pads match the pins (default: /usr/share/kicad/footprints)
 footprints *dir:
-  uv run hardware/check_footprints.py {{dir}}
+  uv run --project hardware hardware/check_footprints.py {{dir}}
 
-# Run the firmware tests
-test:
-  uv run pytest -q
-
-# Lint and check formatting with ruff
+# Lint and check formatting with ruff (settings in ruff.toml)
 lint:
-  uv run ruff check .
-  uv run ruff format --check .
+  {{ruff}} check .
+  {{ruff}} format --check .
 
 # Format with ruff and apply its safe lint fixes
 fmt:
-  uv run ruff check --fix .
-  uv run ruff format .
+  {{ruff}} check --fix .
+  {{ruff}} format .
 
-# Netlist, footprints, tests and lint
-check: netlist footprints test lint
+# Netlist, footprints, firmware tests and type check, lint
+check: netlist footprints firmware::test firmware::typecheck lint
 
 # Update the board from the netlist (PCB editor must be closed)
 sync:
@@ -62,26 +64,14 @@ board: netlist sync place route silk drc
 kicad:
   kicad hardware/adc_bridge.kicad_pro
 
-# Copy the firmware to a Pico running stock MicroPython
-flash:
-  uv run mpremote cp firmware/*.py :
-
-# Open the Pico's REPL (Ctrl-C, then bridge.status())
-repl:
-  uv run mpremote
-
-# EDID tool: just edid show FILE | sanitize IN OUT | fallback OUT
-edid *args:
-  uv run tools/edidtool.py {{args}}
-
-# Trace copper connectivity in Jason's Gerbers: which holes share a net (reference group)
+# Trace copper connectivity in Jason's Gerbers: which holes share a net
 trace dir="reference/jason-olshefsky-gerbers":
-  uv run --group reference reference/scripts/trace.py {{dir}}
+  uv run reference/scripts/trace.py {{dir}}
 
-# Plot the ADC footprint to reference/adc_footprint_plot.png (reference group)
+# Plot the ADC footprint to reference/adc_footprint_plot.png
 plot-footprint:
-  uv run --group reference reference/scripts/plot_fp.py hardware/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA.kicad_mod reference/adc_footprint_plot.png
+  uv run reference/scripts/plot_fp.py hardware/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA.kicad_mod reference/adc_footprint_plot.png
 
 # Compare the design's pins with KiCad symbols: just symcheck MCU_Module:RaspberryPi_Pico ...
 symcheck *symbols:
-  {{kicad_python}} reference/scripts/symcheck.py /usr/share/kicad/symbols hardware {{symbols}}
+  uv run --project hardware reference/scripts/symcheck.py /usr/share/kicad/symbols hardware {{symbols}}

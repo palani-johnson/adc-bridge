@@ -1,7 +1,7 @@
 """Check that every footprint in the design exists and that its pad names match the part's pins.
 
-  uv run hardware/check_footprints.py                       # uses /usr/share/kicad/footprints
-  uv run hardware/check_footprints.py /path/to/footprints   # any KiCad 7-10 footprint folder
+  just footprints                       # uses /usr/share/kicad/footprints
+  just footprints /path/to/footprints   # any KiCad 7-10 footprint folder
 
 Rev A passes against the KiCad 10.0.5 library. KiCad 7 names the USB-B and USB-C shield pads
 "5" and "S1" instead of "SH", so use KiCad 10 (or rename those two pins).

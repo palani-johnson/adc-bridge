@@ -1,6 +1,6 @@
 """ADC bridge, rev B: VGA + USB + 24 V in, Apple Display Connector out.
 
-Run:  just netlist  (uv run hardware/adc_bridge.py)
+Run:  just netlist  (uv run --project hardware hardware/adc_bridge.py)
 Writes hardware/out/{adc_bridge.net, bom.csv, connections.md} and fails on ERC errors.
 
 Rev B is the simple, hand-solderable version. A store-bought DisplayPort-to-VGA dongle makes
@@ -16,7 +16,6 @@ Pin numbers were checked against the KiCad 10 symbols (Pico, IRF4905, 2N7000, BS
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(__file__))
 from netlib import BIDI as B
 from netlib import INPUT as I
 from netlib import PASSIVE as P

@@ -9,7 +9,7 @@ tails on ground.
 Origin = pin 1. +x runs along a row toward pin 10, +y runs toward the board edge (KiCad's
 y axis points down). Dimensions in inches from the Gerbers, converted to mm.
 
-  uv run hardware/footprints/gen_adc_footprint.py
+  uv run --project hardware hardware/footprints/gen_adc_footprint.py
 """
 
 import os

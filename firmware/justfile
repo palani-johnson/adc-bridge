@@ -1,0 +1,29 @@
+# Firmware tasks; run here or from the repo root as `just firmware <recipe>`.
+
+# List the recipes
+default:
+  @just --list --unsorted
+
+# Install the MicroPython stubs for the Pico into .stubs/ (pyright's stub and typeshed path)
+install-stubs:
+  uv pip install -r pyproject.toml --extra stubs --target .stubs
+
+# Run the tests: the firmware under CPython on a simulated board
+test:
+  uv run pytest -q
+
+# Type-check src/ against the MicroPython stubs (run install-stubs first)
+typecheck:
+  uv run basedpyright
+
+# Copy the firmware to a Pico running stock MicroPython
+flash:
+  cd src && uv run --project .. mpremote cp *.py :
+
+# Open the Pico's REPL (Ctrl-C, then bridge.status())
+repl:
+  uv run mpremote
+
+# EDID tool on the PC: just firmware edid show FILE | sanitize IN OUT | fallback OUT
+edid *args:
+  uv run tools/edidtool.py {{args}}

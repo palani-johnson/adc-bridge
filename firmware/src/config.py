@@ -32,7 +32,7 @@ OFF_AFTER_S = 30 * 60  # cut 24 V after this long without sync (0 = never)
 HOST_LOSS_S = 3.0  # host +5 V gone this long = PC off: cut 24 V (0 = ignore host +5 V)
 LONG_PRESS_S = 5.0  # long presses are logged only (free for future use)
 
-# EDID tools (tools/edidtool.py, and bridge.show_edid() on the board). The board itself does
+# EDID tools (edidtool.py on the PC, and bridge.show_edid() on the board). The board itself does
 # not change the EDID the PC sees; a sanitised copy can be loaded on the PC as an EDID override.
 # ALLOW_INTERLACED keeps interlaced timings that are inside the H window (the display's own EDID
 # has none, so this matters mostly for EXTRA_MODES). Whether the DP-to-VGA dongle passes an

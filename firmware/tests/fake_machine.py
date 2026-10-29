@@ -103,10 +103,13 @@ mem32 = {}
 machine = types.ModuleType("machine")
 machine.Pin, machine.I2C, machine.ADC, machine.WDT, machine.mem32 = Pin, I2C, ADC, WDT, mem32
 
+# Ticks wrap like MicroPython's on the RP2040: modulo 2**30, compared only through ticks_diff
+TICKS_PERIOD = 1 << 30
+
 utime = types.ModuleType("time")
-utime.ticks_ms = lambda: B.t_ms
-utime.ticks_us = lambda: B.t_ms * 1000
-utime.ticks_diff = lambda a, b: a - b
+utime.ticks_ms = lambda: B.t_ms % TICKS_PERIOD
+utime.ticks_us = lambda: B.t_ms * 1000 % TICKS_PERIOD
+utime.ticks_diff = lambda a, b: (a - b + TICKS_PERIOD // 2) % TICKS_PERIOD - TICKS_PERIOD // 2
 
 
 def _sleep_ms(ms):

@@ -2,6 +2,7 @@
 __pycache__/
 .pytest_cache/
 .venv/
+.ruff_cache/
 
 # KiCad: per-user view settings, local history, autosave and lock files
 *.kicad_prl
@@ -16,3 +17,6 @@ hardware/out/*.dsn
 hardware/out/*.ses
 hardware/out/*.log
 hardware/out/*.rpt
+
+# Zed
+.zed/settings.json

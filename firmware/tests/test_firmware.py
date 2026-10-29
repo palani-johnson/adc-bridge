@@ -1,7 +1,6 @@
 import importlib
 import sys
 
-# firmware/ and tests/ are on the path through pyproject.toml's pytest settings
 import ddcci
 import edid
 import fake_machine
@@ -55,7 +54,7 @@ def test_sanitize_drops_out_of_window_modes():
   out, report = edid.sanitize(_messy_edid())
   assert out is not None and edid.checksum_ok(out)
   assert out[0x23] == 0 and out[0x24] == 0x01 and out[0x25] == 0
-  first = edid.parse_dtd(out[54:72])
+  first = edid.parse_dtd(out[54:72]) or {}
   assert (first["hact"], first["vact"]) == (1280, 1024)  # promoted to preferred
   for i in range(4):
     t = edid.parse_dtd(out[54 + 18 * i : 72 + 18 * i])
@@ -194,6 +193,22 @@ def test_power_cut_after_idle_and_rewake():
   B.hsync_khz = 80.0
   run(br, B, woken(bridge_mod, B, config))
   assert br.state == bridge_mod.ACTIVE and B.pins[9] == 1
+
+
+def test_timers_survive_ticks_wraparound():
+  """ticks_ms wraps every 2**30 ms (~12.4 days); the idle power cut must still happen."""
+  bridge_mod, B, config = make_bridge()
+  B.t_ms = fake_machine.TICKS_PERIOD - 30_000  # wraps 30 s into the run
+  bridge_mod = importlib.reload(bridge_mod)
+  config.OFF_AFTER_S = 60
+  B.host_5v = True
+  br = bridge_mod.Bridge()
+  br.boot()
+  B.hsync_khz = 80.0
+  run(br, B, woken(bridge_mod, B, config))
+  B.hsync_khz = 0.0
+  run(br, B, 65)
+  assert br.state == bridge_mod.OFF and B.pins[9] == 0
 
 
 def test_power_cut_when_host_5v_goes_away():

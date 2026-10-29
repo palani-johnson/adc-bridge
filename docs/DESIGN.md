@@ -187,8 +187,11 @@ which checks every hole against his drill file. Its dashed Dwgs.User line is the
 
 ## Firmware
 
-MicroPython in `firmware/`, run on stock MicroPython for the Raspberry Pi Pico (REPL on the
-Pico's USB). Twenty tests in `tests/` run the same code against a simulated board under CPython.
+MicroPython in `firmware/src/`, run on stock MicroPython for the Raspberry Pi Pico (REPL on the
+Pico's USB). Twenty-one tests in `firmware/tests/` run the same code against a simulated board
+under CPython, with a clock that wraps like the Pico's. `firmware/` is its own uv project; its
+pyright settings check `src/` against the MicroPython stubs in `firmware/.stubs/`
+(`just firmware typecheck`).
 
 ### The wake packet
 
@@ -209,8 +212,9 @@ Never send a capability or Get VCP request first.
   double-blinks for an out-of-range mode, fast flash on fault.
 
 `bridge.status()` at the REPL prints the state, sync rates, VIN and host +5 V. `bridge.show_edid()`
-reads the display's EDID over DDC. `tools/edidtool.py` can turn it into a cleaned-up EDID for a
-PC-side override (CRU on Windows, `drm.edid_firmware` on Linux) if the PC picks bad modes.
+reads the display's EDID over DDC. On the PC, `firmware/tools/edidtool.py` (`just firmware edid`)
+can turn it into a cleaned-up EDID for an override (CRU on Windows, `drm.edid_firmware` on
+Linux) if the PC picks bad modes.
 
 ## Layout and ordering
 
@@ -266,7 +270,7 @@ Connect the CRT only at step 5.
 
 1. Bare board: VIN, 5 V and 3.3 V not shorted to ground.
 2. Without the Pico: 24 V from a bench supply at 0.5 A. 5.0 V at the TSR output, nothing on ADC 1/2.
-3. Fit the Pico, flash stock MicroPython, copy `firmware/*.py` (`just flash`),
+3. Fit the Pico, flash stock MicroPython, copy `firmware/src/*.py` (`just firmware flash`),
    set `USE_WATCHDOG = False`. `bridge.status()` shows VIN ≈ 24 V.
 4. 10 Ω 50 W load on ADC 1/2, toggle the display on: 24 V ramps in ~10–20 ms.
 5. Dongle and CRT connected, PC set to 1600×1200@65 or 1280×1024@75: the Pico sees ~80 kHz,

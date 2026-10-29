@@ -5,7 +5,7 @@ and rewrites the range-limits descriptor so hosts cannot invent other modes.
 fallback() builds a minimal EDID with the two VESA modes known to work.
 
 On rev B the board does not change the EDID the PC sees. These helpers serve
-tools/edidtool.py (build an EDID override for the PC) and bridge.show_edid() on the board.
+edidtool.py (build an EDID override for the PC) and bridge.show_edid() on the board.
 """
 
 HEADER = b"\x00\xff\xff\xff\xff\xff\xff\x00"

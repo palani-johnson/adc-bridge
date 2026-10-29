@@ -28,8 +28,18 @@ NAMES = ("OFF", "SETTLING", "STANDBY", "WAKING", "ACTIVE", "HELD_OFF", "FAULT")
 EDID_ADDR = 0x50
 
 
+# ticks_ms() wraps (every 2**30 ms, ~12.4 days, on the RP2040) and is only meaningful through
+# ticks_diff(), so seconds since boot are accumulated from the differences instead.
+_ticks_last = time.ticks_ms()
+_elapsed_ms = 0
+
+
 def now_s():
-  return time.ticks_ms() / 1000.0
+  global _ticks_last, _elapsed_ms
+  t = time.ticks_ms()
+  _elapsed_ms += time.ticks_diff(t, _ticks_last)
+  _ticks_last = t
+  return _elapsed_ms / 1000.0
 
 
 def log(*args):

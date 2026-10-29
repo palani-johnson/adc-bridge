@@ -1,19 +1,18 @@
-"""EDID helper for the ADC bridge. Shares firmware/edid.py with the RP2040 code.
+"""EDID helper for the ADC bridge, run on a PC. Shares edid.py and config.py with the Pico code
+in firmware/src/.
 
-  uv run tools/edidtool.py show EDID.bin
-  uv run tools/edidtool.py sanitize IN.bin OUT.bin     # only the modes the CRT can sync
-  uv run tools/edidtool.py fallback OUT.bin            # a minimal EDID with the two VESA modes
+  just firmware edid show EDID.bin
+  just firmware edid sanitize IN.bin OUT.bin     # only the modes the CRT can sync
+  just firmware edid fallback OUT.bin            # a minimal EDID with the two VESA modes
 
 On Linux you can dump the display's EDID through the DP-to-VGA dongle with
 `cat /sys/class/drm/card*-DP-*/edid > studio.bin`. If the PC offers modes the CRT cannot sync,
 load a sanitised copy as an EDID override (Linux: drm.edid_firmware=; Windows: CRU).
 """
 
-import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "firmware"))
 import config
 import edid
 

@@ -20,7 +20,8 @@ Done:
 - Boards going to OSH Park (standard 2-layer, 1.6 mm, 1 oz); their previews of the uploaded
   board are in `hardware/oshpark/`.
 - DP-male-to-VGA-male cable bought.
-- Firmware for the Pico (stock MicroPython); 20 tests pass.
+- Firmware for the Pico (stock MicroPython); 21 tests pass, basedpyright clean against the
+  MicroPython stubs.
 
 Next:
 
@@ -33,8 +34,9 @@ Next:
 ## Layout
 
 ```
-justfile                      every command (`just` lists them)
-pyproject.toml, uv.lock       the uv project: dependencies, pytest and ruff settings
+justfile                      every command (`just` lists them); firmware/justfile is loaded as `firmware`
+ruff.toml                     shared ruff settings for all the folders
+hardware/pyproject.toml       uv project for the schematic, footprint generator and checks
 hardware/adc_bridge.py        schematic as code (parts, nets, values, notes)
 hardware/netlib.py            tiny netlist library: ERC, KiCad netlist, BOM
 hardware/check_footprints.py  every footprint exists and its pads match the pins
@@ -48,28 +50,46 @@ hardware/silk.py              place the silkscreen labels
 hardware/AdcBridge.pretty/    ADC receptacle footprint
 hardware/footprints/          generator for that footprint (checked against Jason's drill file)
 hardware/oshpark/             OSH Park's renders of the board as uploaded
-firmware/                     MicroPython for the Pico (copy all *.py to the board)
-tests/                        pytest: DDC/CI packet, EDID, the state machine on a simulated board
-tools/edidtool.py             show / sanitise / build EDIDs on a PC
+firmware/pyproject.toml       uv project: pytest, mpremote, basedpyright, the stubs and pyright settings
+firmware/src/                 MicroPython for the Pico (all of it is copied to the board)
+firmware/tools/edidtool.py    PC-side: show / sanitise / build EDIDs with the firmware's edid.py
+firmware/tests/               pytest: DDC/CI packet, EDID, the state machine on a simulated board
+firmware/.stubs/              MicroPython stubs for the Pico (installed, not committed)
 reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint plot, scripts
+                              (each declares its packages inline; `uv run` builds them)
 ```
 
 ## Commands
 
-The repo is one uv project (`pyproject.toml`, `uv.lock`; tested with uv 0.13.5): `uv sync`
-sets up pytest, mpremote and ruff, `uv sync --group reference` adds shapely and matplotlib for the
-reference scripts. Every command is a recipe in the `justfile` (needs
-[just](https://just.systems/man/en/), tested with 1.59.0); `just` lists them.
+There is no top-level Python project. `firmware/` and `hardware/` are each their own uv project
+(tested with uv 0.13.5); the recipes run scripts with `--project` so each gets its folder's
+environment, created on first use. Each installs its own modules into that environment
+(editable): `firmware/src/` for the tests and `tools/edidtool.py`, `hardware/netlib.py` for
+`symcheck.py`, so nothing edits Python's import path. The two reference scripts carry their
+dependencies inline (`# /// script`), so `uv run` builds a throwaway environment for each. Ruff
+runs through `uvx` (0.17.3) with the shared `ruff.toml`.
+
+The firmware's `pyproject.toml` points pyright/basedpyright at `firmware/.stubs/`, the
+MicroPython stubs for the Pico (`micropython-rp2-rpi_pico-stubs` 1.28.0, installed by
+`just firmware install-stubs`), and only checks `src/`. The tests in `firmware/tests/` run the same
+code under CPython with a fake `machine` module.
+
+Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested
+with 1.59.0); `just` lists them, including the firmware ones from `firmware/justfile`.
 
 ```
-just check          # netlist + BOM (fails on ERC errors), footprint check, 20 tests, ruff
+just check          # netlist + BOM (fails on ERC errors), footprints, firmware tests and
+                    # type check, ruff
 just fmt            # format with ruff and apply its safe fixes
+just firmware install-stubs   # once, before the type check
+just firmware test            # 21 tests
+just firmware typecheck       # basedpyright on firmware/src against the stubs
 just board          # after a schematic change: netlist, sync, place, route, silk, drc
 just drc            # DRC summary; full report in hardware/out/drc.rpt
 just kicad          # open the project in KiCad
-just flash          # copy the firmware to the Pico
-just repl           # the Pico's REPL
-just edid show studio.bin
+just firmware flash           # copy firmware/src to the Pico
+just firmware repl            # the Pico's REPL
+just firmware edid show studio.bin
 ```
 
 `just sync`, `place`, `route` and `silk` run the board steps one at a time. They need KiCad's
@@ -96,9 +116,9 @@ There is no KiCad schematic: `adc_bridge.py` is the schematic.
 
 1. Hold the Pico's BOOTSEL button, plug its USB in, copy the stock MicroPython UF2 for the
    Raspberry Pi Pico onto the drive that appears.
-2. Copy the firmware: `just flash` (mpremote from the uv environment).
-3. For REPL debugging set `USE_WATCHDOG = False` in `config.py`, then `just repl`, Ctrl-C and
-   `bridge.status()`.
+2. Copy the firmware: `just firmware flash` (copies `firmware/src/*.py` with mpremote).
+3. For REPL debugging set `USE_WATCHDOG = False` in `firmware/src/config.py`, then
+   `just firmware repl`, Ctrl-C and `bridge.status()`.
 
 Python files use 2-space indentation and 100-column lines; `just fmt` applies them (ruff).
 
