@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = []
-# ///
 """EDID helper for the ADC bridge. Shares firmware/edid.py with the RP2040 code.
 
   uv run tools/edidtool.py show EDID.bin

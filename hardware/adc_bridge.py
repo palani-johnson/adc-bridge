@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = []
-# ///
 """ADC bridge, rev B: VGA + USB + 24 V in, Apple Display Connector out.
 
 Run:  just netlist  (uv run hardware/adc_bridge.py)

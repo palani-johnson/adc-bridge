@@ -34,6 +34,7 @@ Next:
 
 ```
 justfile                      every command (`just` lists them)
+pyproject.toml, uv.lock       the uv project: test, Pico and reference-script dependencies
 hardware/adc_bridge.py        schematic as code (parts, nets, values, notes)
 hardware/netlib.py            tiny netlist library: ERC, KiCad netlist, BOM
 hardware/check_footprints.py  every footprint exists and its pads match the pins
@@ -55,8 +56,10 @@ reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint p
 
 ## Commands
 
-Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested
-with 1.59.0). `just` lists them.
+The repo is one uv project (`pyproject.toml`, `uv.lock`; tested with uv 0.13.5): `uv sync`
+sets up pytest and mpremote, `uv sync --group reference` adds shapely and matplotlib for the
+reference scripts. Every command is a recipe in the `justfile` (needs
+[just](https://just.systems/man/en/), tested with 1.59.0); `just` lists them.
 
 ```
 just check          # netlist + BOM (fails on ERC errors), footprint check, 20 firmware tests
@@ -92,7 +95,7 @@ There is no KiCad schematic: `adc_bridge.py` is the schematic.
 
 1. Hold the Pico's BOOTSEL button, plug its USB in, copy the stock MicroPython UF2 for the
    Raspberry Pi Pico onto the drive that appears.
-2. Copy the firmware: `just flash` (runs mpremote through uvx).
+2. Copy the firmware: `just flash` (mpremote from the uv environment).
 3. For REPL debugging set `USE_WATCHDOG = False` in `config.py`, then `just repl`, Ctrl-C and
    `bridge.status()`.
 

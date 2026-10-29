@@ -1,6 +1,7 @@
 # ADC bridge tasks. `just` lists them.
 
-# KiCad's own Python: the pcbnew module ships with KiCad 10, not PyPI
+# KiCad's own Python for the board scripts: pcbnew ships with KiCad 10, not PyPI, so these
+# run outside the uv environment. Everything else runs in it (pyproject.toml).
 kicad_python := "python3"
 pcb := "hardware/adc_bridge.kicad_pcb"
 
@@ -18,7 +19,7 @@ footprints *dir:
 
 # Run the firmware tests
 test:
-  uv run --with pytest pytest -q -p no:cacheprovider tests
+  uv run pytest -q
 
 # Netlist, footprints and tests
 check: netlist footprints test
@@ -53,15 +54,23 @@ kicad:
 
 # Copy the firmware to a Pico running stock MicroPython
 flash:
-  uvx mpremote cp firmware/*.py :
+  uv run mpremote cp firmware/*.py :
 
 # Open the Pico's REPL (Ctrl-C, then bridge.status())
 repl:
-  uvx mpremote
+  uv run mpremote
 
 # EDID tool: just edid show FILE | sanitize IN OUT | fallback OUT
 edid *args:
   uv run tools/edidtool.py {{args}}
+
+# Trace copper connectivity in Jason's Gerbers: which holes share a net (reference group)
+trace dir="reference/jason-olshefsky-gerbers":
+  uv run --group reference reference/scripts/trace.py {{dir}}
+
+# Plot the ADC footprint to reference/adc_footprint_plot.png (reference group)
+plot-footprint:
+  uv run --group reference reference/scripts/plot_fp.py hardware/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA.kicad_mod reference/adc_footprint_plot.png
 
 # Compare the design's pins with KiCad symbols: just symcheck MCU_Module:RaspberryPi_Pico ...
 symcheck *symbols:

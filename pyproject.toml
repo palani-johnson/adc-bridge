@@ -1,0 +1,23 @@
+[project]
+name = "adc-bridge"
+version = "0.2.0"
+description = "Run the Apple Studio Display 17\" CRT (ADC) from a modern PC: board, Pico firmware and tools"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+# Nothing here is an installable package: the firmware runs on MicroPython, and the board
+# scripts (sync_netlist, place, freeroute, silk) run on KiCad's own Python because pcbnew is
+# not on PyPI. uv manages the environment for the tests, tools and reference scripts.
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[dependency-groups]
+dev = ["pytest", "mpremote"]
+# reference/scripts: trace.py (copper tracing in Jason's Gerbers) and plot_fp.py
+reference = ["shapely>=2", "matplotlib"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["firmware", "tests"]

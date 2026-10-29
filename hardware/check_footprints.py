@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = []
-# ///
 """Check that every footprint in the design exists and that its pad names match the part's pins.
 
   uv run hardware/check_footprints.py                       # uses /usr/share/kicad/footprints

@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = []
-# ///
 """Generate the KiCad footprint for the JAE DV3R035N11 right-angle ADC receptacle.
 
 Geometry is taken from Jason Olshefsky's BatchPCB Gerbers for his ADC adapter (Eagle, 2012),

@@ -1,14 +1,10 @@
 import importlib
-import os
 import sys
 
-HERE = os.path.dirname(__file__)
-sys.path.insert(0, os.path.join(HERE, "..", "firmware"))
-sys.path.insert(0, HERE)
-
-import ddcci  # noqa: E402
-import edid  # noqa: E402
-import fake_machine  # noqa: E402
+# firmware/ and tests/ are on the path through pyproject.toml's pytest settings
+import ddcci
+import edid
+import fake_machine
 
 
 # ---------------------------------------------------------------- DDC/CI

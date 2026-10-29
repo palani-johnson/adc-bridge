@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["shapely>=2"]
-# ///
 """Trace copper connectivity in Jason Olshefsky's ADC adapter Gerbers (Eagle, inches, 2.4).
 
 Builds each copper layer as polygons (strokes buffered by aperture, flashes), unions them,
