@@ -9,3 +9,4 @@ pub mod config;
 pub mod ddcci;
 pub mod edid;
 pub mod lines;
+pub mod sync;

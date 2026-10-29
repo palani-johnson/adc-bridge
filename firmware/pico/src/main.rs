@@ -23,6 +23,7 @@
 
 use adc_bridge_core::bridge::{Bridge, Hardware, STEP_MS};
 use adc_bridge_core::config::Config;
+use adc_bridge_core::sync;
 use embassy_executor::Spawner;
 use embassy_rp::adc::{self, Adc, Channel};
 use embassy_rp::bind_interrupts;
@@ -191,11 +192,9 @@ async fn main(spawner: Spawner) {
   loop {
     ticker.next().await;
 
-    // H sync: edges counted by the PWM slice since the last step (16-bit counter; at 83 kHz a
-    // 100 ms step is about 8300 edges).
+    // H sync: edges counted by the PWM slice since the last step.
     let (count, t) = (hsync.counter(), Instant::now());
-    let us = (t - h_t).as_micros();
-    let khz = if us > 0 { count.wrapping_sub(h_last) as f32 * 1000.0 / us as f32 } else { 0.0 };
+    let khz = sync::hsync_khz(h_last, count, (t - h_t).as_micros());
     (h_last, h_t) = (count, t);
 
     bridge.step(&mut board, now_ms(), khz);
@@ -204,8 +203,7 @@ async fn main(spawner: Spawner) {
     steps = steps.wrapping_add(1);
     if steps.is_multiple_of(100) {
       let (edges, t) = (VSYNC_EDGES.load(Ordering::Relaxed), Instant::now());
-      let us = (t - v_t).as_micros().max(1);
-      let hz = edges.wrapping_sub(v_last) as f32 * 1_000_000.0 / us as f32;
+      let hz = sync::vsync_hz(v_last, edges, (t - v_t).as_micros());
       (v_last, v_t) = (edges, t);
       log::info!("{}  V {hz:.1} Hz", bridge.status(&mut board));
     }
