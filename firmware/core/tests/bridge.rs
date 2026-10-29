@@ -22,6 +22,11 @@ struct Sim {
   edid: Option<Edid>,
   front_pressed: bool,
   wake_pressed: bool,
+  /// (green, amber) as last set.
+  leds: (bool, bool),
+  /// A flaky bus: this many DDC/CI writes fail before each one that gets through.
+  fail_before_each: u32,
+  failed_in_a_row: u32,
 }
 
 impl Sim {
@@ -38,6 +43,9 @@ impl Sim {
       edid: None,
       front_pressed: false,
       wake_pressed: false,
+      leds: (false, false),
+      fail_before_each: 0,
+      failed_in_a_row: 0,
     }
   }
 
@@ -71,7 +79,9 @@ impl Hardware for Sim {
     self.mon_en
   }
 
-  fn set_leds(&mut self, _green: bool, _amber: bool) {}
+  fn set_leds(&mut self, green: bool, amber: bool) {
+    self.leds = (green, amber);
+  }
 
   fn front_button(&mut self) -> bool {
     self.front_pressed
@@ -93,6 +103,11 @@ impl Hardware for Sim {
     if !self.answers(addr) {
       return false;
     }
+    if addr == 0x37 && self.failed_in_a_row < self.fail_before_each {
+      self.failed_in_a_row += 1;
+      return false;
+    }
+    self.failed_in_a_row = 0;
     if addr == 0x37 && !data.is_empty() {
       self.writes.push(data.to_vec());
       if data == WAKE {
@@ -307,4 +322,153 @@ fn reads_display_edid() {
   let (br, mut sim) = start(CFG, true);
   sim.edid = Some(edid::fallback(&Policy::DEFAULT));
   assert_eq!(br.read_edid(&mut sim), sim.edid);
+}
+
+// ---------------------------------------------------------------- LEDs
+
+/// Steps for `seconds` and counts the steps each LED was on: (green, amber, steps).
+fn leds_on(br: &mut Bridge, sim: &mut Sim, seconds: f32) -> (usize, usize, usize) {
+  let (mut green, mut amber, mut steps) = (0, 0, 0);
+  for _ in 0..(seconds * 10.0) as u32 {
+    let (now, khz) = (sim.t_ms, sim.measured_khz);
+    br.step(sim, now, khz);
+    sim.advance(STEP_MS);
+    green += sim.leds.0 as usize;
+    amber += sim.leds.1 as usize;
+    steps += 1;
+  }
+  (green, amber, steps)
+}
+
+#[test]
+fn leds_waking_then_active() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, 3.0);
+  assert_eq!(br.state(), State::Waking);
+  assert_eq!(leds_on(&mut br, &mut sim, 2.0), (0, 10, 20)); // amber blinks, half on
+  run(&mut br, &mut sim, woken(&CFG));
+  assert_eq!(br.state(), State::Active);
+  assert_eq!(leds_on(&mut br, &mut sim, 2.0), (20, 0, 20)); // green solid
+}
+
+#[test]
+fn leds_standby_blink_and_unsupported_mode() {
+  let (mut br, mut sim) = start(CFG, true);
+  run(&mut br, &mut sim, 3.0);
+  assert_eq!(br.state(), State::Standby);
+  assert_eq!(leds_on(&mut br, &mut sim, 4.0), (4, 0, 40)); // brief green blink every 2 s
+  sim.hsync_khz = 48.4; // a mode the CRT cannot sync
+  run(&mut br, &mut sim, 0.2);
+  assert_eq!(leds_on(&mut br, &mut sim, 2.0), (2, 4, 20)); // amber double blink every second
+}
+
+#[test]
+fn leds_fault_fast_flash() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.display_answers = false;
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG) + 5.0);
+  assert_eq!(br.state(), State::Fault);
+  assert_eq!(leds_on(&mut br, &mut sim, 2.0), (0, 10, 20)); // amber 2 steps on, 2 off
+}
+
+// ---------------------------------------------------------------- more state machine
+
+#[test]
+fn flaky_bus_retries_each_write() {
+  // two failures before each write still gets every packet through (three tries per write)
+  let (mut br, mut sim) = start(CFG, true);
+  sim.fail_before_each = 2;
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG) + 2.0);
+  assert!(br.state() == State::Active && sim.display_on);
+  assert_eq!(sim.wakes(), CFG.wake_retries as usize);
+
+  // three failures before each success: attempts 1, 3 and 5 use up their three tries and are
+  // reported as NACK, 2 and 4 get through on the first try; any ACK still means Active
+  let (mut br, mut sim) = start(CFG, true);
+  sim.fail_before_each = 3;
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG) + 2.0);
+  assert!(br.state() == State::Active && sim.display_on);
+  assert_eq!(sim.wakes(), 2);
+}
+
+#[test]
+fn unsupported_mode_while_active_goes_to_standby_without_soft_off() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG));
+  sim.hsync_khz = 48.4;
+  run(&mut br, &mut sim, 2.0);
+  assert!(br.state() == State::Standby && sim.mon_en);
+  assert_eq!(sim.soft_offs(), 0);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, (CFG.wake_spacing_ms * CFG.wake_retries as u64) as f32 / 1000.0 + 1.0);
+  assert!(br.state() == State::Active && sim.wakes() == 2 * CFG.wake_retries as usize);
+}
+
+#[test]
+fn held_off_powers_up_when_the_pc_comes_back() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG));
+  press(&mut br, &mut sim, Button::Front);
+  assert_eq!(br.state(), State::HeldOff);
+  sim.host_5v = false; // PC off
+  sim.hsync_khz = 0.0;
+  run(&mut br, &mut sim, 5.0);
+  assert!(br.state() == State::HeldOff && !sim.mon_en);
+  sim.host_5v = true; // PC on again
+  run(&mut br, &mut sim, 0.5);
+  assert!(br.state() == State::Settling && sim.mon_en);
+}
+
+#[test]
+fn off_after_zero_never_cuts_power() {
+  let cfg = Config { off_after_ms: 0, ..CFG };
+  let (mut br, mut sim) = start(cfg, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&cfg));
+  sim.hsync_khz = 0.0;
+  run(&mut br, &mut sim, 40.0 * 60.0); // well past the default 30 min
+  assert!(br.state() == State::Standby && sim.mon_en);
+}
+
+#[test]
+fn host_loss_zero_ignores_host_5v() {
+  let cfg = Config { host_loss_ms: 0, ..CFG };
+  let (mut br, mut sim) = start(cfg, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&cfg));
+  sim.host_5v = false;
+  run(&mut br, &mut sim, 10.0);
+  assert!(br.state() == State::Active && sim.mon_en);
+}
+
+#[test]
+fn press_shorter_than_long_press_toggles() {
+  let hold = (CFG.long_press_ms - STEP_MS) as f32 / 1000.0; // 4.9 s
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG));
+  sim.wake_pressed = true;
+  run(&mut br, &mut sim, hold);
+  sim.wake_pressed = false;
+  run(&mut br, &mut sim, 0.2);
+  assert!(br.state() == State::HeldOff && !sim.mon_en);
+}
+
+#[test]
+fn press_reaching_long_press_does_not_toggle() {
+  let hold = CFG.long_press_ms as f32 / 1000.0; // exactly 5 s
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG));
+  sim.wake_pressed = true;
+  run(&mut br, &mut sim, hold);
+  sim.wake_pressed = false;
+  run(&mut br, &mut sim, 0.2);
+  assert!(br.state() == State::Active && sim.mon_en);
 }
