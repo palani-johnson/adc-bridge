@@ -1,0 +1,33 @@
+Quantity,Manufacturer Part Number,Manufacturer,Customer Reference,Description,Checked
+1,K61X-E15S-NJ,Kycon,J2,"VGA socket, right angle, 4-40 jackscrews",DigiKey listing seen (US$7.43); drawing checked against footprint
+1,1715019,Phoenix Contact,J1,"Terminal block 2-pos 5.0 mm, 24 V in",not checked at DigiKey
+1,3568,Keystone,F1,Mini blade fuse holder PCB,Keystone fuseholders listed at DigiKey; exact listing not seen
+3,029707.5WXNV,Littelfuse,F1,"Mini blade fuse 7.5 A 32 V (1 + 2 spares)",distributor listings seen
+1,TSR 1-2450,Traco Power,U1,"24 V to 5 V 1 A module",DigiKey listing seen (US$6.28)
+1,IRF4905PBF,Infineon,Q1,"P-FET TO-220, 24 V switch",not checked at DigiKey
+1,2N7000TA,onsemi,Q2,"N-FET TO-92 (pins S-G-D)",not checked at DigiKey
+2,BSS138,onsemi,Q3 Q4,"N-FET SOT-23 level shifters",not checked at DigiKey
+1,1N4744A-TAP,Vishay,D1,"15 V zener DO-41",not checked at DigiKey
+1,1N5822-E3/54,Vishay,D2,"Schottky 3 A DO-201AD",not checked at DigiKey
+1,1N5817-E3/54,Vishay,D3,"Schottky 1 A DO-41",not checked at DigiKey
+1,WP710A10GD,Kingbright,D4,"LED 3 mm green",not checked at DigiKey
+1,WP710A10YD,Kingbright,D5,"LED 3 mm yellow (amber stand-in)",not checked at DigiKey
+1,UVR1H221MPD,Nichicon,C1,"220 uF 50 V radial 10 mm, 5 mm pitch",DigiKey listing seen (US$0.69)
+1,C330C334K5R5TA,KEMET,C2,"330 nF 50 V X7R radial 5.08 mm",DigiKey listing seen (US$1.48)
+1,ECA-1HM100,Panasonic,C3,"10 uF 50 V radial 5 mm, 2 mm pitch",not checked at DigiKey
+1,UVR1A220MDD,Nichicon,C4,"22 uF 10 V radial 5 mm, 2 mm pitch",DigiKey listing seen (US$0.25)
+5,MFR-25FBF52-10K,Yageo,R1 R2 R7 R8 R19,"10 k 1/4 W 1%",not checked at DigiKey
+1,MFR-25FBF52-100R,Yageo,R3,"100 ohm 1/4 W 1%",not checked at DigiKey
+2,MFR-25FBF52-100K,Yageo,R4 R6,"100 k 1/4 W 1%",not checked at DigiKey
+1,MFR-25FBF52-1K,Yageo,R5,"1 k 1/4 W 1%",not checked at DigiKey
+1,MFR-25FBF52-15K,Yageo,R9,"15 k 1/4 W 1%",not checked at DigiKey
+2,MFR-25FBF52-2K2,Yageo,R10 R12,"2.2 k 1/4 W 1%",not checked at DigiKey
+2,MFR-25FBF52-3K3,Yageo,R11 R13,"3.3 k 1/4 W 1%",not checked at DigiKey
+5,MFR-25FBF52-4K7,Yageo,R14 R15 R16 R17 R18,"4.7 k 1/4 W 1%",not checked at DigiKey
+2,MFR-25FBF52-330R,Yageo,R20 R21,"330 ohm 1/4 W 1%",not checked at DigiKey
+1,1825910-6,TE Connectivity,SW1,"6 mm tactile switch",DigiKey listing seen (US$0.13)
+1,SC0915,Raspberry Pi,A1,Raspberry Pi Pico,not checked at DigiKey
+2,PREC040SAAN-RC,Sullins,A1 J3,"1x40 2.54 mm male header strip; break into 20+20 for the Pico and 4 for J3",not checked at DigiKey
+1,4090,Adafruit,off-board,"USB-C breakout, downstream, with 5.1 k CC resistors; D+ D- GND to J3",product listings seen
+1,GST160A24-R7B,Mean Well,off-board,"24 V 6.67 A brick, DIN-4 plug",Jameco listing seen
+1,KPJX-PM-4S-S,Kycon,off-board,"Panel-mount 4-pin DIN power jack, 7.5 A",distributor listings seen

@@ -1,0 +1,31 @@
+Designators,Qty,Value,Footprint,MPN,LCSC,Populate,Note
+A1,1,Raspberry Pi Pico,Module:RaspberryPi_Pico_Common_THT,Raspberry Pi Pico (or a pin-compatible USB-C Pico board),,,soldered on headers; its own USB is for firmware updates
+C1,1,220u 50V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,,,,
+C2,1,330n 50V,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,,,,soft-start (Miller) capacitor
+C3,1,10u 50V,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,,,,
+C4,1,22u 10V,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,,,,
+D1,1,15V,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,1N4744A,,,gate-source clamp
+D2,1,1N5822,Diode_THT:D_DO-201AD_P15.24mm_Horizontal,1N5822,,,catch diode for the cable's inductance at switch-off
+D3,1,1N5817,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,1N5817,,,
+D4,1,LED green,LED_THT:LED_D3.0mm,,,,ACTIVE
+D5,1,LED amber,LED_THT:LED_D3.0mm,,,,STATUS
+F1,1,7.5A mini blade,Fuse:Fuseholder_Blade_Mini_Keystone_3568,Keystone 3568 holder + 7.5 A mini blade fuse,,,standard car mini blade fuse
+J1,1,24V IN,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal","Phoenix 1715019 (MKDS 1,5/ 2, 5.0 mm)",,,"from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"
+J2,1,VGA IN,Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x1.90mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm,Kycon K61X-E15S-NJ,,,"right-angle DE-15 socket with 4-40 jackscrews; rows 1.95 mm on the part vs 1.90 mm in the footprint, fits the 1.0 mm holes; the DP-to-VGA cable plugs in here"
+J3,1,USB-C breakout,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,,,"to a USB-C breakout with data lines: VBUS unused, D-, D+, GND"
+J4,1,ADC female,AdcBridge:ADC_JAE_DV3R035N11_RA,JAE DV3R035N11,,,right-angle PCB-mount ADC receptacle (owned); footprint from Jason Olshefsky's board
+Q1,1,IRF4905,Package_TO_SOT_THT:TO-220-3_Vertical,IRF4905PBF,,,"display 24 V switch, ~0.45 W at 4.7 A, no heatsink"
+Q2,1,2N7000,Package_TO_SOT_THT:TO-92_Inline,2N7000,,,
+Q3 Q4,2,BSS138,Package_TO_SOT_SMD:SOT-23,BSS138,,,I2C level shifter
+R1 R2 R7 R8 R19,5,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R3,1,100,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R4,1,100k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,display off until the Pico says otherwise
+R5,1,1k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R6,1,100k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R9,1,15k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R10 R12,2,2.2k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R11 R13,2,3.3k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R14 R15 R16 R17 R18,5,4.7k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+R20 R21,2,330,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,,,,
+SW1,1,WAKE,Button_Switch_THT:SW_PUSH_6mm,,,,6 mm tactile
+U1,1,TSR 1-2450,Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT,TSR 1-2450,,,"1 A buck module, 36 V max in"
