@@ -1,0 +1,85 @@
+Designators,Qty,Value,Footprint,MPN,LCSC,Populate,Note
+C1,1,220u 50V,Capacitor_SMD:CP_Elec_10x10.5,,,,
+C2 C5 C7,3,10u 50V,Capacitor_SMD:C_1210_3225Metric,,,,
+C3 C10,2,100n 50V,Capacitor_SMD:C_0603_1608Metric,,,,
+C4 C11 C13 C20 C21 C23 C24 C25 C26 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C40 C41 C45 C46,23,100n,Capacitor_SMD:C_0402_1005Metric,,,,
+C6 C8,2,22u,Capacitor_SMD:C_0805_2012Metric,,,,
+C9,1,330n 50V,Capacitor_SMD:C_0805_2012Metric,,,,
+C12,1,1u 50V,Capacitor_SMD:C_1206_3216Metric,,,,
+C14 C15 C16 C17 C18 C19,6,100n,Capacitor_SMD:C_0201_0603Metric,,,,AC coupling
+C22 C39,2,10u,Capacitor_SMD:C_0603_1608Metric,,,,
+C27,1,4.7u,Capacitor_SMD:C_0603_1608Metric,,,,
+C38 C42,2,1u,Capacitor_SMD:C_0402_1005Metric,,,,
+C43 C44,2,15p,Capacitor_SMD:C_0402_1005Metric,,,,
+D1,1,15V,Diode_SMD:D_SOD-123,BZT52C15,,,
+D2,1,SMBJ30A,Diode_SMD:D_SMB,SMBJ30A,,,30 V standoff TVS
+D3,1,LED green,LED_SMD:LED_0603_1608Metric,,,,POWER
+D4,1,12V,Diode_SMD:D_SOD-123,BZT52C12,,,
+D5 D7 D8,3,BAT54S,Package_TO_SOT_SMD:SOT-23,BAT54S,C81093,,clamps a 3.3 V MCU input to GND..3V3
+D6,1,SS54,Diode_SMD:D_SMC,SS54,,,catch diode on switched rail
+D9,1,LED green,LED_SMD:LED_0603_1608Metric,,,,ACTIVE
+D10,1,LED amber,LED_SMD:LED_0603_1608Metric,,,,STATUS
+F1,1,7A slow,Fuse:Fuse_Littelfuse-NANO2-451_453,Littelfuse 0452007.MRL,,,"NANO2 Slo-Blo 7 A, 75 V, 50 A @ 60 VDC; pad layout matches the 452 datasheet (alt: Bel 0680L7000-01, 2410)"
+FB1,1,600R@100MHz,Inductor_SMD:L_0603_1608Metric,,,,ferrite for RTD analog/DAC 3.3 V
+J1,1,24V IN,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal","Phoenix 1715721 (MKDS 1,5/2-5,08)",,,"wire from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"
+J2,1,ADC female,AdcBridge:ADC_JAE_DV3R035N11_RA,JAE DV3R035N11,,,"right-angle PCB-mount ADC receptacle, Surplus Sales CPC DV3R035N11; consigned; footprint from Jason Olshefsky's board or caliper measurement"
+J3,1,DP receptacle,AdcBridge:DisplayPort_Molex_47272-0001_Horizontal,Molex 47272-0001,,,"full-size DP receptacle, right angle SMT; footprint from DPSwitch"
+J4,1,USB-C,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,USB4105-GF-A,,,host USB for the display's HID controls and its 2 USB 1.1 ports
+J5,1,"PC_PWR_SW (C to +, E to -)",Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,,,,"PC_PWR_SW (C to +, E to -)"
+J6,1,UART,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,,,,UART
+J7,1,SWD,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,,,,SWD
+J8,1,EXPANSION,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,,,,EXPANSION
+Q1,1,AOD4185,Package_TO_SOT_SMD:TO-252-2,AOD4185L,C77993,,reverse-polarity protection
+Q2,1,AOD4185,Package_TO_SOT_SMD:TO-252-2,AOD4185L,C77993,,"monitor 24 V switch, soft-start ~20 ms"
+Q3 Q4,2,2N7002,Package_TO_SOT_SMD:SOT-23,2N7002,C8545,,
+R1 R5 R6,3,47k,Resistor_SMD:R_0402_1005Metric,,,,
+R2 R8 R25,3,100k,Resistor_SMD:R_0402_1005Metric,,,,
+R3 R15 R16 R53 R56,5,10k,Resistor_SMD:R_0402_1005Metric,,,,
+R4 R59 R60 R61,4,330,Resistor_SMD:R_0402_1005Metric,,,,
+R7 R24,2,100,Resistor_SMD:R_0402_1005Metric,,,,
+R9 R12 R23 R55,4,1k,Resistor_SMD:R_0402_1005Metric,,,,
+R10,1,10m 1W,Resistor_SMD:R_2512_6332Metric,,,,Kelvin-connect to U_ISENSE
+R11,1,49.9k,Resistor_SMD:R_0402_1005Metric,,,,
+R13,1,0,Resistor_SMD:R_0603_1608Metric,,,,star point under RTD2166 DAC
+R14 R33 R34 R49 R50 R51 R52,7,4.7k,Resistor_SMD:R_0402_1005Metric,,,,
+R17,1,20k,Resistor_SMD:R_0402_1005Metric,,,,
+R18,1,1k,Resistor_SMD:R_0402_1005Metric,,,DNP,populate only if pin 3 turns out to be a host-driven LED
+R19 R20 R21 R22,4,1M,Resistor_SMD:R_0402_1005Metric,,,,
+R26,1,100k,Resistor_SMD:R_0402_1005Metric,,,,"HPD idle low, as in the Rockchip RTD2166 reference"
+R27,1,4.7k,Resistor_SMD:R_0402_1005Metric,,,,STRAP_POL2 pull-up (Rockchip reference)
+R28,1,4.7k,Resistor_SMD:R_0402_1005Metric,,,DNP,"STRAP_POL2 pull-down alternative, not fitted"
+R29,1,4.7k,Resistor_SMD:R_0402_1005Metric,,,DNP,"STRAP_POL1 pull-up alternative, not fitted"
+R30,1,4.7k,Resistor_SMD:R_0402_1005Metric,,,,STRAP_POL1 pull-down (Rockchip reference)
+R31,1,4.7k,Resistor_SMD:R_0402_1005Metric,,,,STRAP_LDO pull-up (Rockchip reference)
+R32,1,4.7k,Resistor_SMD:R_0402_1005Metric,,,DNP,"STRAP_LDO pull-down alternative, not fitted"
+R35 R36,2,0,Resistor_SMD:R_0402_1005Metric,,,DNP,optional: RTD2166 SMBus on bus A
+R37 R39 R41,3,75 1%,Resistor_SMD:R_0402_1005Metric,,,,"DAC source termination, as in the Rockchip reference"
+R38 R40 R42,3,0,Resistor_SMD:R_0402_1005Metric,,,,"series link, 75 ohm trace to ADC coax pin"
+R43 R44,2,33,Resistor_SMD:R_0402_1005Metric,,,,
+R45 R46,2,2.2k,Resistor_SMD:R_0402_1005Metric,,,,
+R47,1,10k,Resistor_SMD:R_0402_1005Metric,,,,write-protected unless MCU pulls low
+R48,1,200k,Resistor_SMD:R_0402_1005Metric,,,,PCA9306 VREF2/EN bias per datasheet
+R54,1,15k,Resistor_SMD:R_0402_1005Metric,,,,
+R57 R58,2,5.1k,Resistor_SMD:R_0402_1005Metric,,,,
+SW1,1,RESET,Button_Switch_SMD:SW_SPST_TL3342,TL3342F160QG,,,
+SW2,1,WAKE,Button_Switch_SMD:SW_SPST_TL3342,TL3342F160QG,,,
+TP1,1,VIN,TestPoint:TestPoint_Pad_D1.5mm,,,,
+TP2,1,+5V,TestPoint:TestPoint_Pad_D1.5mm,,,,
+TP3,1,+3V3,TestPoint:TestPoint_Pad_D1.5mm,,,,
+TP4,1,+1V1,TestPoint:TestPoint_Pad_D1.5mm,,,,
+TP5,1,RTD_1V2,TestPoint:TestPoint_Pad_D1.5mm,,,,
+TP6,1,VMON,TestPoint:TestPoint_Pad_D1.5mm,,,,
+TP7,1,GND,TestPoint:TestPoint_Pad_D1.5mm,,,,
+U1,1,TSR 1-2450,Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT,TSR 1-2450,,,"1 A buck module, 36 V max in"
+U2,1,TSR 1-2433,Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT,TSR 1-2433,,,"1 A buck module, 36 V max in"
+U3,1,INA139,Package_TO_SOT_SMD:SOT-23-5,INA139NA/3K,,,0.5 V/A with RL 49.9k
+U4,1,SRV05-4,Package_TO_SOT_SMD:SOT-23-6,SRV05-4,,,"ESD for DDC, soft power, LED"
+U5,1,RTD2166-CG,Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm_ThermalVias,RTD2166-CG,C2891522,,"DP 1.2 2-lane to VGA, 210 MHz DAC"
+U6,1,74LVC2G17,Package_TO_SOT_SMD:SOT-23-6,SN74LVC2G17DBVR,,,sync to 3.3 V for the MCU
+U7,1,24LC02B,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,24LC02B-I/SN,,,256-byte EDID store served to the RTD2166
+U8,1,PCA9306,Package_SO:VSSOP-8_2.3x2mm_P0.5mm,PCA9306DCUR,,,3.3 V MCU <-> 5 V display DDC
+U9,1,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,USBLC6-2SC6,C7519,,"USB ESD, route D+/D- through pins 1-6 and 3-4"
+U10,1,RP2040,Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm,RP2040,C2040,,
+U11,1,W25Q16JVSNIQ,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,W25Q16JVSNIQ,,,
+U12,1,PC817,Package_DIP:DIP-4_W7.62mm,PC817C,,,relays the display's power button to the PC
+Y1,1,12MHz,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,ABM8-272-T3,,,
