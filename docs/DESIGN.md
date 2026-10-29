@@ -187,11 +187,21 @@ which checks every hole against his drill file. Its dashed Dwgs.User line is the
 
 ## Firmware
 
-MicroPython in `firmware/src/`, run on stock MicroPython for the Raspberry Pi Pico (REPL on the
-Pico's USB). Twenty-one tests in `firmware/tests/` run the same code against a simulated board
-under CPython, with a clock that wraps like the Pico's. `firmware/` is its own uv project; its
-pyright settings check `src/` against the MicroPython stubs in `firmware/.stubs/`
-(`just firmware typecheck`).
+Rust on the Raspberry Pi Pico, using Embassy (`embassy-rp` 0.10.0). It was MicroPython until
+29 Oct 2026; that version is in git history (commit `d812c9a`).
+
+- `firmware/core`: a `no_std` library with no allocator: policy (`config.rs`), DDC/CI packets,
+  EDID parsing and cleanup, and the state machine. The state machine reaches the board only
+  through a `Hardware` trait, so 22 tests in `core/tests/` run it on the PC against a simulated
+  board (`just firmware test`). Time is a `u64` of milliseconds since boot, so it cannot wrap.
+  The MicroPython version's `ticks_ms()` wrapped every ~12.4 days, which broke its timers until
+  it was fixed.
+- `firmware/pico`: binds the trait to the real pins. H sync is counted by PWM slice 3 (GP7,
+  channel B) in rising-edge mode and read every 100 ms step; V sync by a GPIO edge task. I2C1 runs
+  at 50 kHz with the Pico's pull-ups off (the board has 4.7 kΩ pull-ups). The 8 s hardware
+  watchdog is fed every step and during DDC retries. A panic resets the Pico.
+- `firmware/edidtool`: the PC EDID tool, on the same EDID code. Its output was checked byte for
+  byte against the MicroPython version's (fallback EDID, a sanitised EDID and the report text).
 
 ### The wake packet
 
@@ -206,15 +216,16 @@ Never send a capability or Get VCP request first.
   2 s apart. No ACK at all → FAULT, retry after 30 s.
 - Sync gone for 2 s: soft-off once; sync back: wake again.
 - No sync for 30 min, or host +5 V gone for 3 s: cut 24 V.
-- Short press of either button toggles the display. States: OFF, SETTLING, STANDBY, WAKING,
-  ACTIVE, HELD_OFF, FAULT.
+- Short press of either button toggles the display; a 5 s hold logs the display's EDID. States:
+  OFF, SETTLING, STANDBY, WAKING, ACTIVE, HELD_OFF, FAULT.
 - LEDs: green solid = on and woken, brief blink in standby; amber blinks while waking,
   double-blinks for an out-of-range mode, fast flash on fault.
 
-`bridge.status()` at the REPL prints the state, sync rates, VIN and host +5 V. `bridge.show_edid()`
-reads the display's EDID over DDC. On the PC, `firmware/tools/edidtool.py` (`just firmware edid`)
-can turn it into a cleaned-up EDID for an override (CRU on Windows, `drm.edid_firmware` on
-Linux) if the PC picks bad modes.
+The Pico's USB port is a serial log (`just firmware logs`): the start-up line with VIN and host
++5 V, every state change and DDC write, and every 10 s a status line with the state, H and V sync
+rates, VIN, host +5 V and the wake count. On the PC, `just firmware edid` turns a dumped EDID into
+a cleaned-up one for an override (CRU on Windows, `drm.edid_firmware` on Linux) if the PC picks
+bad modes.
 
 ## Layout and ordering
 
@@ -270,12 +281,12 @@ Connect the CRT only at step 5.
 
 1. Bare board: VIN, 5 V and 3.3 V not shorted to ground.
 2. Without the Pico: 24 V from a bench supply at 0.5 A. 5.0 V at the TSR output, nothing on ADC 1/2.
-3. Fit the Pico, flash stock MicroPython, copy `firmware/src/*.py` (`just firmware flash`),
-   set `USE_WATCHDOG = False`. `bridge.status()` shows VIN ≈ 24 V.
+3. Fit the Pico, hold BOOTSEL while plugging its USB in, `just firmware flash`. The USB log's
+   start-up line shows VIN ≈ 24 V.
 4. 10 Ω 50 W load on ADC 1/2, toggle the display on: 24 V ramps in ~10–20 ms.
 5. Dongle and CRT connected, PC set to 1600×1200@65 or 1280×1024@75: the Pico sees ~80 kHz,
    sends the wake, the tube lights.
-6. Press the display's front button; check `bridge.status()` sees ADC pin 13.
+6. Press the display's front button; the log shows the display switching (ADC pin 13 seen).
 7. `lsusb` shows the display's hub and HID; ddcutil reaches them over USB.
 
 ## Open items
@@ -309,6 +320,7 @@ Not to be reopened without new evidence.
 | Route with Freerouting from its command line | AUR `freerouting-bin` is 2.2.4, which has no MCP server (that needs a newer release) | 28 Oct 2026 |
 | 24 V current path widened with 2.5 mm pours over 1.5 mm tracks | 2.5 mm tracks everywhere left 5 connections unrouted; IPC-2221 gives ~2.5 mm for 4.7 A at 10 °C rise | 28 Oct 2026 |
 | THT resistors on 7.62 mm pitch (not 10.16 mm) | Frees room around the Pico so everything routes; standard 1/4 W parts bend to it | 28 Oct 2026 |
+| Firmware in Rust (Embassy), not MicroPython | Real type checking (MicroPython ignores hints and has no `typing`), logic tested on the PC without a fake `machine` module, a clock that cannot wrap; costs the REPL (replaced by the USB log) | 29 Oct 2026 |
 | OSH Park, standard 1.6 mm / 1 oz; hand assembly | Cheapest landed cost with no US import duty; assemblers can't source the ADC receptacle anyway; CNC milling (Nomad 3) would need a single-sided redesign | 29 Oct 2026 |
 
 ## Tools and notes

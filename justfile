@@ -1,9 +1,9 @@
 # ADC bridge tasks. `just` lists them; `just firmware` lists the firmware's (firmware/justfile).
 #
-# firmware/ and hardware/ are each their own uv project; recipes run with --project so each
-# script gets its folder's environment. The reference scripts declare their own dependencies
-# inline (# /// script). The board scripts run on KiCad's own Python: pcbnew ships with KiCad 10,
-# not PyPI.
+# The firmware is Rust (cargo, in firmware/). hardware/ is a uv project; its recipes run with
+# --project so the scripts get its environment. The reference scripts declare their own
+# dependencies inline (# /// script). The board scripts run on KiCad's own Python: pcbnew ships
+# with KiCad 10, not PyPI.
 
 mod firmware
 
@@ -23,7 +23,7 @@ netlist:
 footprints *dir:
   uv run --project hardware hardware/check_footprints.py {{dir}}
 
-# Lint and check formatting with ruff (settings in ruff.toml)
+# Lint and check formatting of the Python with ruff (settings in ruff.toml)
 lint:
   {{ruff}} check .
   {{ruff}} format --check .
@@ -33,8 +33,8 @@ fmt:
   {{ruff}} check --fix .
   {{ruff}} format .
 
-# Netlist, footprints, firmware tests and type check, lint
-check: netlist footprints firmware::test firmware::typecheck lint
+# Netlist, footprints, Python lint, firmware tests and lint
+check: netlist footprints lint firmware::test firmware::lint
 
 # Update the board from the netlist (PCB editor must be closed)
 sync:

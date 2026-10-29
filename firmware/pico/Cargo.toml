@@ -1,0 +1,24 @@
+[package]
+name = "adc-bridge-pico"
+description = "ADC bridge firmware for the Raspberry Pi Pico (RP2040), on Embassy"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+# Embassy crates from the same release (embassy-rp 0.10.0, 20 Mar 2026).
+[dependencies]
+adc-bridge-core = { path = "../core" }
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread"] }
+embassy-time = "0.5.1"
+embassy-rp = { version = "0.10.0", features = ["rp2040", "time-driver", "critical-section-impl"] }
+embassy-usb-logger = "0.6.0"
+cortex-m = { version = "0.7.6", features = ["inline-asm"] }
+cortex-m-rt = "0.7.0"
+panic-reset = "0.1.1"
+portable-atomic = { version = "1.5", features = ["critical-section"] }
+log = "0.4"
+
+[profile.release]
+debug = true
+lto = true
+opt-level = "s"

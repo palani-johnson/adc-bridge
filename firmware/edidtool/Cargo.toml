@@ -1,0 +1,8 @@
+[package]
+name = "edidtool"
+description = "Show, sanitise or build EDIDs for the Studio Display on a PC (shares the board's EDID code)"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+adc-bridge-core = { path = "../core" }

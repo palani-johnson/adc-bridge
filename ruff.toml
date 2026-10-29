@@ -1,12 +1,8 @@
-# Shared ruff settings for every subproject (their pyproject.toml files have no [tool.ruff],
-# so ruff finds this file). Run with `just lint` / `just fmt`.
+# Shared ruff settings for the Python (hardware/, reference/; hardware/pyproject.toml has no
+# [tool.ruff], so ruff finds this file). Run with `just lint` / `just fmt`.
 line-length = 100
 indent-width = 2
 
 [lint]
 # ruff 0.17's default rule set plus import sorting
 extend-select = ["I"]
-
-[lint.per-file-ignores]
-# The firmware runs on MicroPython: keep its % formatting and skip the CPython upgrade rules
-"firmware/src/**" = ["UP"]

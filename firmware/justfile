@@ -1,29 +1,44 @@
 # Firmware tasks; run here or from the repo root as `just firmware <recipe>`.
+#
+# core/ (logic, tested on the PC) and edidtool/ form a cargo workspace here; pico/ builds for the
+# RP2040 separately (its .cargo/config.toml sets the target and the elf2uf2-rs runner).
 
 # List the recipes
 default:
   @just --list --unsorted
 
-# Install the MicroPython stubs for the Pico into .stubs/ (pyright's stub and typeshed path)
-install-stubs:
-  uv pip install -r pyproject.toml --extra stubs --target .stubs
-
-# Run the tests: the firmware under CPython on a simulated board
+# Run the tests: DDC/CI, EDID and the state machine on a simulated board
 test:
-  uv run pytest -q
+  cargo test
 
-# Type-check src/ against the MicroPython stubs (run install-stubs first)
-typecheck:
-  uv run basedpyright
+# Build the Pico firmware (release)
+build:
+  cd pico && cargo build --release
 
-# Copy the firmware to a Pico running stock MicroPython
+# Flash a Pico held in BOOTSEL mode, then show its USB log (Ctrl-C to stop)
 flash:
-  cd src && uv run --project .. mpremote cp *.py :
+  cd pico && cargo run --release
 
-# Open the Pico's REPL (Ctrl-C, then bridge.status())
-repl:
-  uv run mpremote
+# Write the firmware as a UF2 file to copy onto the Pico's BOOTSEL drive by hand
+uf2 out="adc-bridge.uf2": build
+  elf2uf2-rs pico/target/thumbv6m-none-eabi/release/adc-bridge-pico {{out}}
+
+# Show the USB log of a running Pico without reflashing
+logs port="/dev/ttyACM0":
+  stty -F {{port}} raw -echo && cat {{port}}
+
+# Clippy and rustfmt checks on every crate
+lint:
+  cargo clippy --all-targets -- -D warnings
+  cd pico && cargo clippy --release -- -D warnings
+  cargo fmt --check
+  cd pico && cargo fmt --check
+
+# Format every crate with rustfmt (settings in rustfmt.toml)
+fmt:
+  cargo fmt
+  cd pico && cargo fmt
 
 # EDID tool on the PC: just firmware edid show FILE | sanitize IN OUT | fallback OUT
 edid *args:
-  uv run tools/edidtool.py {{args}}
+  cargo run --quiet -p edidtool -- {{args}}

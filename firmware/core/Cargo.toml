@@ -1,0 +1,9 @@
+[package]
+name = "adc-bridge-core"
+description = "ADC bridge logic shared by the Pico firmware and the PC tools: DDC/CI, EDID, the display state machine"
+version.workspace = true
+edition.workspace = true
+
+# no_std, no allocator: the same code runs on the RP2040 and in `cargo test` on the PC.
+[dependencies]
+log = "0.4"
