@@ -21,8 +21,18 @@ footprints *dir:
 test:
   uv run pytest -q
 
-# Netlist, footprints and tests
-check: netlist footprints test
+# Lint and check formatting with ruff
+lint:
+  uv run ruff check .
+  uv run ruff format --check .
+
+# Format with ruff and apply its safe lint fixes
+fmt:
+  uv run ruff check --fix .
+  uv run ruff format .
+
+# Netlist, footprints, tests and lint
+check: netlist footprints test lint
 
 # Update the board from the netlist (PCB editor must be closed)
 sync:

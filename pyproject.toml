@@ -14,10 +14,22 @@ package = false
 default-groups = ["dev"]
 
 [dependency-groups]
-dev = ["pytest", "mpremote"]
+dev = ["pytest", "mpremote", "ruff>=0.17.3"]
 # reference/scripts: trace.py (copper tracing in Jason's Gerbers) and plot_fp.py
 reference = ["shapely>=2", "matplotlib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["firmware", "tests"]
+
+[tool.ruff]
+line-length = 100
+indent-width = 2
+
+[tool.ruff.lint]
+# ruff 0.17's default rule set plus import sorting
+extend-select = ["I"]
+
+[tool.ruff.lint.per-file-ignores]
+# The firmware runs on MicroPython: keep its % formatting and skip the CPython upgrade rules
+"firmware/*" = ["UP"]

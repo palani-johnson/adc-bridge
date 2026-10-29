@@ -34,7 +34,7 @@ Next:
 
 ```
 justfile                      every command (`just` lists them)
-pyproject.toml, uv.lock       the uv project: test, Pico and reference-script dependencies
+pyproject.toml, uv.lock       the uv project: dependencies, pytest and ruff settings
 hardware/adc_bridge.py        schematic as code (parts, nets, values, notes)
 hardware/netlib.py            tiny netlist library: ERC, KiCad netlist, BOM
 hardware/check_footprints.py  every footprint exists and its pads match the pins
@@ -57,12 +57,13 @@ reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint p
 ## Commands
 
 The repo is one uv project (`pyproject.toml`, `uv.lock`; tested with uv 0.13.5): `uv sync`
-sets up pytest and mpremote, `uv sync --group reference` adds shapely and matplotlib for the
+sets up pytest, mpremote and ruff, `uv sync --group reference` adds shapely and matplotlib for the
 reference scripts. Every command is a recipe in the `justfile` (needs
 [just](https://just.systems/man/en/), tested with 1.59.0); `just` lists them.
 
 ```
-just check          # netlist + BOM (fails on ERC errors), footprint check, 20 firmware tests
+just check          # netlist + BOM (fails on ERC errors), footprint check, 20 tests, ruff
+just fmt            # format with ruff and apply its safe fixes
 just board          # after a schematic change: netlist, sync, place, route, silk, drc
 just drc            # DRC summary; full report in hardware/out/drc.rpt
 just kicad          # open the project in KiCad
@@ -99,7 +100,7 @@ There is no KiCad schematic: `adc_bridge.py` is the schematic.
 3. For REPL debugging set `USE_WATCHDOG = False` in `config.py`, then `just repl`, Ctrl-C and
    `bridge.status()`.
 
-Python files use 2-space indentation.
+Python files use 2-space indentation and 100-column lines; `just fmt` applies them (ruff).
 
 ## Credit
 

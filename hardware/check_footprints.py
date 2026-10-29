@@ -6,12 +6,14 @@
 Rev A passes against the KiCad 10.0.5 library. KiCad 7 names the USB-B and USB-C shield pads
 "5" and "S1" instead of "SH", so use KiCad 10 (or rename those two pins).
 """
+
 import contextlib
 import io
 import os
 import re
 import runpy
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -23,13 +25,17 @@ def main(lib_root):
   problems = 0
   for fp in sorted({p.footprint for p in d.parts.values()}):
     lib, name = fp.split(":")
-    root = os.path.join(HERE, "AdcBridge.pretty") if lib == "AdcBridge" else os.path.join(lib_root, lib + ".pretty")
+    root = (
+      os.path.join(HERE, "AdcBridge.pretty")
+      if lib == "AdcBridge"
+      else os.path.join(lib_root, lib + ".pretty")
+    )
     path = os.path.join(root, name + ".kicad_mod")
     if not os.path.exists(path):
       print("missing footprint:", fp)
       problems += 1
       continue
-    pads = set(re.findall(r'\(pad "?([^"\s)]*)"?\s', open(path).read())) - {""}
+    pads = set(re.findall(r'\(pad "?([^"\s)]*)"?\s', Path(path).read_text())) - {""}
     for p in d.parts.values():
       if p.footprint != fp:
         continue

@@ -8,16 +8,18 @@ big parts at fixed spots, then places every other part as close as it can get to
 serves without overlapping anything (courtyard to courtyard). Rerunning it starts over.
 Coordinates are mm from the board's top-left corner; y grows toward the front edge.
 """
+
 import os
+
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
-X0, Y0 = 100.0, 100.0         # board corner on the KiCad page
-W, H = 89.0, 65.0              # board size
-GAP = 0.1                      # extra space between courtyards
-EDGE = 1.0                     # keep ordinary parts this far inside the outline
-STEP = 0.25                    # search grid
+X0, Y0 = 100.0, 100.0  # board corner on the KiCad page
+W, H = 89.0, 65.0  # board size
+GAP = 0.1  # extra space between courtyards
+EDGE = 1.0  # keep ordinary parts this far inside the outline
+STEP = 0.25  # search grid
 
 board = pcbnew.LoadBoard(PCB)
 mm, unmm = pcbnew.FromMM, pcbnew.ToMM
@@ -40,8 +42,12 @@ for f in board.GetFootprints():
   f.BuildCourtyardCaches()
   cy = f.GetCourtyard(pcbnew.F_CrtYd)
   bb = cy.BBox() if cy.OutlineCount() else f.GetBoundingBox(False)
-  LOCAL[f.GetReference()] = (unmm(bb.GetX() - o.x), unmm(bb.GetY() - o.y),
-                             unmm(bb.GetRight() - o.x), unmm(bb.GetBottom() - o.y))
+  LOCAL[f.GetReference()] = (
+    unmm(bb.GetX() - o.x),
+    unmm(bb.GetY() - o.y),
+    unmm(bb.GetRight() - o.x),
+    unmm(bb.GetBottom() - o.y),
+  )
 
 
 def rot_pt(x, y, deg):
@@ -95,7 +101,7 @@ def put(ref, x, y, deg=0):
 
 def pad_xy(ref, num):
   f = fp(ref)
-  p = [p for p in f.Pads() if p.GetNumber() == str(num)][0].GetPosition()
+  p = next(p for p in f.Pads() if p.GetNumber() == str(num)).GetPosition()
   return unmm(p.x) - X0, unmm(p.y) - Y0
 
 
@@ -103,10 +109,9 @@ def near(ref, target, rots=(0, 90)):
   """Put ref at the free spot closest to target (a point or (ref, pad))."""
   tx, ty = pad_xy(*target) if isinstance(target[0], str) else target
   best = None
-  for ring in range(0, 200):
+  for ring in range(200):
     r = ring * STEP
     cands = []
-    n = max(1, ring * 2)
     for i in range(-ring, ring + 1):
       for dx, dy in ((i, -ring), (i, ring), (-ring, i), (ring, i)):
         cands.append((tx + dx * STEP, ty + dy * STEP))
@@ -129,7 +134,7 @@ def near(ref, target, rots=(0, 90)):
 
 def on_edge(ref, edge_y_local, deg, x, edge):
   """Place a connector so its footprint's board-edge line sits on the outline."""
-  ex, ey = rot_pt(0, edge_y_local, deg)
+  _, ey = rot_pt(0, edge_y_local, deg)
   y = (H if edge == "front" else 0) - ey
   put(ref, x, y, deg)
 
@@ -151,50 +156,85 @@ for f in list(board.GetFootprints()):
     board.Remove(f)
 HOLES = {"H1": (4.0, 4.0), "H2": (W - 4.0, 4.0), "H3": (3.8, H - 3.8), "H4": (W - 4.0, H - 4.0)}
 for ref, (x, y) in HOLES.items():
-  h = pcbnew.FootprintLoad("/usr/share/kicad/footprints/MountingHole.pretty", "MountingHole_3.2mm_M3")
+  h = pcbnew.FootprintLoad(
+    "/usr/share/kicad/footprints/MountingHole.pretty", "MountingHole_3.2mm_M3"
+  )
   h.SetReference(ref)
   h.SetValue("M3")
-  h.SetBoardOnly(True)            # not in the netlist; keeps an update from deleting it
+  h.SetBoardOnly(True)  # not in the netlist; keeps an update from deleting it
   h.SetExcludedFromBOM(True)
   h.SetExcludedFromPosFiles(True)
   board.Add(h)
   o = h.GetPosition()
   h.BuildCourtyardCaches()
   bb = h.GetCourtyard(pcbnew.F_CrtYd).BBox()
-  LOCAL[ref] = (unmm(bb.GetX() - o.x), unmm(bb.GetY() - o.y), unmm(bb.GetRight() - o.x), unmm(bb.GetBottom() - o.y))
+  LOCAL[ref] = (
+    unmm(bb.GetX() - o.x),
+    unmm(bb.GetY() - o.y),
+    unmm(bb.GetRight() - o.x),
+    unmm(bb.GetBottom() - o.y),
+  )
   put(ref, x, y)
 
 # ---------------------------------------------------------------- connectors
 # Signal flow is back to front: 24 V and VGA in on the back edge (y = 0), the ADC output alone
 # on the front edge (y = H). The Pico stands on the right with its USB port at the back edge.
-put("J1", 17.0, 5.14, 180)                  # wire entries face the back edge (checked in 3D)
-on_edge("J2", 6.83, 180, 35.0, "back")      # VGA socket; board edge 6.83 mm from pin 1 (footprint notes)
-on_edge("J4", 9.78, 0, 17.5, "front")       # ADC: pin 1 at x 17.5, RGB coax pins at x 37.8-40.4
-put("A1", 60.7, 3.0)                        # Pico: USB end at the back edge for firmware updates
+put("J1", 17.0, 5.14, 180)  # wire entries face the back edge (checked in 3D)
+on_edge(
+  "J2", 6.83, 180, 35.0, "back"
+)  # VGA socket; board edge 6.83 mm from pin 1 (footprint notes)
+on_edge("J4", 9.78, 0, 17.5, "front")  # ADC: pin 1 at x 17.5, RGB coax pins at x 37.8-40.4
+put("A1", 60.7, 3.0)  # Pico: USB end at the back edge for firmware updates
 
 # ---------------------------------------------------------------- fixed parts
 # 24 V path down the left side: J1 -> F1 -> Q1 -> ADC pins 1/2.
-put("F1", 15.0, 17.0, 180)      # mini blade fuse holder; pin 1 (from J1) on the right
-put("Q1", 6.5, 30.0, 90)        # IRF4905: tab toward the left edge, S/D/G pins in a column
+put("F1", 15.0, 17.0, 180)  # mini blade fuse holder; pin 1 (from J1) on the right
+put("Q1", 6.5, 30.0, 90)  # IRF4905: tab toward the left edge, S/D/G pins in a column
 
 # ---------------------------------------------------------------- everything else
 # (part, the pin it serves), in priority order.
 NEAR = [
   # left side: switch gate drive and soft start, 24 V bulk, catch diode at the display end
-  ("R1", ("Q1", 1)), ("D1", ("Q1", 1)), ("R5", ("Q1", 1)), ("C2", ("Q1", 2)), ("R2", ("Q1", 1)),
-  ("Q2", ("Q1", 1)), ("R3", ("Q1", 1)), ("R4", ("Q1", 1)),
-  ("C1", ("F1", 2)), ("D2", ("J4", 1)),
+  ("R1", ("Q1", 1)),
+  ("D1", ("Q1", 1)),
+  ("R5", ("Q1", 1)),
+  ("C2", ("Q1", 2)),
+  ("R2", ("Q1", 1)),
+  ("Q2", ("Q1", 1)),
+  ("R3", ("Q1", 1)),
+  ("R4", ("Q1", 1)),
+  ("C1", ("F1", 2)),
+  ("D2", ("J4", 1)),
   # display USB header and front-button sense next to their ADC pins
-  ("J3", ("J4", 21)), ("R18", ("J4", 13)), ("R19", ("J4", 13)),
+  ("J3", ("J4", 21)),
+  ("R18", ("J4", 13)),
+  ("R19", ("J4", 13)),
   # between the video corridor and the Pico: 5 V module into VSYS, DDC level shifters
-  ("U1", ("A1", 3)), ("C3", ("A1", 3)), ("C4", ("A1", 3)), ("D3", ("A1", 3)),
-  ("Q3", ("A1", 4)), ("Q4", ("A1", 5)), ("R14", ("A1", 4)), ("R16", ("A1", 5)),
-  ("R15", ("A1", 6)), ("R17", ("A1", 7)),
+  ("U1", ("A1", 3)),
+  ("C3", ("A1", 3)),
+  ("C4", ("A1", 3)),
+  ("D3", ("A1", 3)),
+  ("Q3", ("A1", 4)),
+  ("Q4", ("A1", 5)),
+  ("R14", ("A1", 4)),
+  ("R16", ("A1", 5)),
+  ("R15", ("A1", 6)),
+  ("R17", ("A1", 7)),
   # right of the Pico: VIN, host 5 V and sync dividers (sync sense crosses under the Pico)
-  ("R6", ("A1", 32)), ("R7", ("A1", 32)), ("R8", ("A1", 31)), ("R9", ("A1", 31)),
-  ("R10", (85.5, 40.0)), ("R11", (85.5, 40.0)), ("R12", (85.5, 50.0)), ("R13", (85.5, 50.0)),
+  ("R6", ("A1", 32)),
+  ("R7", ("A1", 32)),
+  ("R8", ("A1", 31)),
+  ("R9", ("A1", 31)),
+  ("R10", (85.5, 40.0)),
+  ("R11", (85.5, 40.0)),
+  ("R12", (85.5, 50.0)),
+  ("R13", (85.5, 50.0)),
   # LEDs and the WAKE button along the front edge, right of the ADC
-  ("R20", ("A1", 17)), ("D4", ("A1", 17)), ("R21", ("A1", 19)), ("D5", ("A1", 19)), ("SW1", ("A1", 20)),
+  ("R20", ("A1", 17)),
+  ("D4", ("A1", 17)),
+  ("R21", ("A1", 19)),
+  ("D5", ("A1", 19)),
+  ("SW1", ("A1", 20)),
 ]
 
 for ref, target in NEAR:

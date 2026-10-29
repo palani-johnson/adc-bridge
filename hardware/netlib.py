@@ -2,6 +2,7 @@
 
 No dependencies. Pin types follow KiCad names so the exported netlist carries them.
 """
+
 import csv
 import datetime
 import uuid
@@ -30,8 +31,20 @@ class Pin:
 
 
 class Part:
-  def __init__(self, design, ref, value, footprint, pins, mpn="", lcsc="",
-               note="", dnp=False, lib="AdcBridge", sym=None):
+  def __init__(
+    self,
+    design,
+    ref,
+    value,
+    footprint,
+    pins,
+    mpn="",
+    lcsc="",
+    note="",
+    dnp=False,
+    lib="AdcBridge",
+    sym=None,
+  ):
     self.design = design
     self.ref = ref
     self.value = value
@@ -135,23 +148,30 @@ class Design:
   def kicad_netlist(self, path):
     def q(s):
       return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
     now = datetime.date.today().isoformat()
     out = []
     out.append('(export (version "E")')
-    out.append(f"  (design (source {q('adc_bridge.py')}) (date {q(now)}) (tool {q('adc-bridge netlib')})")
-    out.append(f"    (sheet (number \"1\") (name \"/\") (tstamps \"/\") (title_block (title {q(self.title)}) (rev {q(self.rev)}))))")
+    out.append(
+      f"  (design (source {q('adc_bridge.py')}) (date {q(now)}) (tool {q('adc-bridge netlib')})"
+    )
+    out.append(
+      f'    (sheet (number "1") (name "/") (tstamps "/") (title_block (title {q(self.title)}) (rev {q(self.rev)}))))'
+    )
     out.append("  (components")
     for ref in sorted(self.parts, key=_refkey):
       p = self.parts[ref]
       out.append(f"    (comp (ref {q(p.ref)})")
       out.append(f"      (value {q(p.value)})")
       out.append(f"      (footprint {q(p.footprint)})")
-      out.append(f"      (fields (field (name \"MPN\") {q(p.mpn)}) (field (name \"LCSC\") {q(p.lcsc)})"
-                 f" (field (name \"Note\") {q(p.note)}))")
+      out.append(
+        f'      (fields (field (name "MPN") {q(p.mpn)}) (field (name "LCSC") {q(p.lcsc)})'
+        f' (field (name "Note") {q(p.note)}))'
+      )
       out.append(f"      (libsource (lib {q(p.lib)}) (part {q(p.sym)}) (description {q(p.note)}))")
       if p.dnp:
-        out.append("      (property (name \"dnp\") (value \"\"))")
-      out.append("      (sheetpath (names \"/\") (tstamps \"/\"))")
+        out.append('      (property (name "dnp") (value ""))')
+      out.append('      (sheetpath (names "/") (tstamps "/"))')
       out.append(f"      (tstamps {q(p.tstamp)}))")
     out.append("  )")
     out.append("  (nets")
@@ -159,7 +179,9 @@ class Design:
       net = self.nets[name]
       out.append(f"    (net (code {q(code)}) (name {q('/' + name)})")
       for pin in sorted(net.pins, key=lambda x: (_refkey(x.part.ref), x.num)):
-        out.append(f"      (node (ref {q(pin.part.ref)}) (pin {q(pin.num)}) (pinfunction {q(pin.name)}) (pintype {q(pin.ptype)}))")
+        out.append(
+          f"      (node (ref {q(pin.part.ref)}) (pin {q(pin.num)}) (pinfunction {q(pin.name)}) (pintype {q(pin.ptype)}))"
+        )
       out.append("    )")
     out.append("  )")
     out.append(")")
@@ -186,8 +208,10 @@ class Design:
     lines = [f"# {self.title}: net list for review", ""]
     for name in sorted(self.nets):
       net = self.nets[name]
-      nodes = ", ".join(f"{p.part.ref}.{p.num} ({p.name})" for p in
-                        sorted(net.pins, key=lambda x: (_refkey(x.part.ref), x.num)))
+      nodes = ", ".join(
+        f"{p.part.ref}.{p.num} ({p.name})"
+        for p in sorted(net.pins, key=lambda x: (_refkey(x.part.ref), x.num))
+      )
       lines.append(f"- **{name}**: {nodes}")
     lines.append("")
     lines.append("## Pins marked no-connect")

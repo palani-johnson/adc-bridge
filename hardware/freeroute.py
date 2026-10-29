@@ -12,10 +12,13 @@ out/adc_bridge.ses; import it; add GND pours on both layers and stitching vias w
 room; drop stitching vias the pour doesn't reach on both layers. KiCad 10.0.7's Python bindings
 misbehave after items are removed from a board, so each removal step is its own process.
 """
+
+import itertools
 import math
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pcbnew
 
@@ -24,9 +27,9 @@ PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
 DSN = os.path.join(HERE, "out", "adc_bridge.dsn")
 SES = os.path.join(HERE, "out", "adc_bridge.ses")
 LOG = os.path.join(HERE, "out", "freerouting.log")
-X0, Y0, W, H = 100.0, 100.0, 89.0, 65.0      # must match place.py
+X0, Y0, W, H = 100.0, 100.0, 89.0, 65.0  # must match place.py
 VIA_D, VIA_DRILL = 0.8, 0.4
-STITCH_STEP, STITCH_ROOM = 5.0, 1.0          # grid pitch, free space around a stitching via (mm)
+STITCH_STEP, STITCH_ROOM = 5.0, 1.0  # grid pitch, free space around a stitching via (mm)
 MAX_PASSES = 100
 
 # Links Freerouting can't make with the current placement, added after import as top-layer
@@ -44,9 +47,11 @@ FIXES = [
 # exclusion). The exclusions are the branches to C1 (bulk cap) and C2 (Miller cap), which carry
 # little current; like FIXES they depend on the current routing.
 WIDE = 2.5
-HIGH_CURRENT = [("/VIN_RAW", None, None),
-                ("/VMON", None, (8.5, 20, 16, 28.1)),
-                ("/VIN", (0, 0, 22, 26), (6.4, 19, 22, 20))]
+HIGH_CURRENT = [
+  ("/VIN_RAW", None, None),
+  ("/VMON", None, (8.5, 20, 16, 28.1)),
+  ("/VIN", (0, 0, 22, 26), (6.4, 19, 22, 20)),
+]
 LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
 mm, unmm = pcbnew.FromMM, pcbnew.ToMM
 
@@ -65,7 +70,7 @@ def fixes():
   board = pcbnew.LoadBoard(PCB)
   for name, w, pts in FIXES:
     net = board.FindNet(name)
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+    for (ax, ay), (bx, by) in itertools.pairwise(pts):
       t = pcbnew.PCB_TRACK(board)
       t.SetStart(pcbnew.VECTOR2I(mm(X0 + ax), mm(Y0 + ay)))
       t.SetEnd(pcbnew.VECTOR2I(mm(X0 + bx), mm(Y0 + by)))
@@ -84,10 +89,27 @@ def export_and_route():
   if os.path.exists(SES):
     os.remove(SES)
   with open(LOG, "w") as log:
-    subprocess.run(["freerouting", "-de", DSN, "-do", SES, "-mp", str(MAX_PASSES),
-                    "--gui.enabled=false", "--api_server.enabled=false"],
-                   stdout=log, stderr=subprocess.STDOUT, check=True)
-  summary = [l.split("] ", 1)[-1].strip() for l in open(LOG) if "session completed" in l or "unrouted connection" in l]
+    subprocess.run(
+      [
+        "freerouting",
+        "-de",
+        DSN,
+        "-do",
+        SES,
+        "-mp",
+        str(MAX_PASSES),
+        "--gui.enabled=false",
+        "--api_server.enabled=false",
+      ],
+      stdout=log,
+      stderr=subprocess.STDOUT,
+      check=True,
+    )
+  summary = [
+    l.split("] ", 1)[-1].strip()
+    for l in Path(LOG).read_text().splitlines()
+    if "session completed" in l or "unrouted connection" in l
+  ]
   print("\n".join(summary))
 
 
@@ -107,15 +129,22 @@ def in_region(t, region, default):
   if region is None:
     return default
   x0, y0, x1, y1 = region
-  return all(x0 <= unmm(p.x) - X0 <= x1 and y0 <= unmm(p.y) - Y0 <= y1 for p in (t.GetStart(), t.GetEnd()))
+  return all(
+    x0 <= unmm(p.x) - X0 <= x1 and y0 <= unmm(p.y) - Y0 <= y1 for p in (t.GetStart(), t.GetEnd())
+  )
 
 
 def high_current(board):
   segs = []
   for name, keep, skip in HIGH_CURRENT:
-    segs += [t for t in board.GetTracks()
-             if t.GetClass() == "PCB_TRACK" and str(t.GetNetname()) == name
-             and in_region(t, keep, True) and not in_region(t, skip, False)]
+    segs += [
+      t
+      for t in board.GetTracks()
+      if t.GetClass() == "PCB_TRACK"
+      and str(t.GetNetname()) == name
+      and in_region(t, keep, True)
+      and not in_region(t, skip, False)
+    ]
   return segs
 
 
@@ -125,7 +154,9 @@ def widen(board):
   for t in high_current(board):
     key = (str(t.GetNetname()), t.GetLayer())
     poly = shapes.setdefault(key, pcbnew.SHAPE_POLY_SET())
-    t.TransformShapeToPolygon(poly, t.GetLayer(), mm(WIDE / 2) - t.GetWidth() // 2, mm(0.005), pcbnew.ERROR_INSIDE)
+    t.TransformShapeToPolygon(
+      poly, t.GetLayer(), mm(WIDE / 2) - t.GetWidth() // 2, mm(0.005), pcbnew.ERROR_INSIDE
+    )
   for (name, layer), poly in shapes.items():
     poly.Simplify()
     z = pcbnew.ZONE(board)
@@ -185,15 +216,22 @@ def import_and_pour():
     board.Add(z)
   pcbnew.ZONE_FILLER(board).Fill(board.Zones())
   pcbnew.SaveBoard(PCB, board)
-  print(f"imported {len(tracks)} tracks and vias; {wide} 24 V pours; GND pours on both layers; {n} stitching vias placed")
+  print(
+    f"imported {len(tracks)} tracks and vias; {wide} 24 V pours; GND pours on both layers; {n} stitching vias placed"
+  )
 
 
 def prune():
   board = pcbnew.LoadBoard(PCB)
   zones = {z.GetLayer(): z for z in board.Zones() if str(z.GetNetname()) == "/GND"}
-  gone = [t for t in board.GetTracks()
-          if t.GetClass() == "PCB_VIA" and str(t.GetNetname()) == "/GND" and not t.GetLength()
-          and not all(zones[l].HitTestFilledArea(l, t.GetPosition()) for l in LAYERS)]
+  gone = [
+    t
+    for t in board.GetTracks()
+    if t.GetClass() == "PCB_VIA"
+    and str(t.GetNetname()) == "/GND"
+    and not t.GetLength()
+    and not all(zones[l].HitTestFilledArea(l, t.GetPosition()) for l in LAYERS)
+  ]
   for t in gone:
     board.Remove(t)
   pcbnew.ZONE_FILLER(board).Fill(board.Zones())
@@ -220,11 +258,18 @@ def check_width():
       w = 0.0
       for side in (1, -1):
         d = 0.0
-        while d < WIDE and z.HitTestFilledArea(t.GetLayer(), pcbnew.VECTOR2I(int(cx - side * uy * mm(d)), int(cy + side * ux * mm(d)))):
+        while d < WIDE and z.HitTestFilledArea(
+          t.GetLayer(), pcbnew.VECTOR2I(int(cx - side * uy * mm(d)), int(cy + side * ux * mm(d)))
+        ):
           d += 0.05
         w += d
       if w < WIDE - 0.1 and (t.m_Uuid.AsString() not in worst or w < worst[t.m_Uuid.AsString()][1]):
-        worst[t.m_Uuid.AsString()] = (str(t.GetNetname()), round(w, 2), round(unmm(int(cx)) - X0, 1), round(unmm(int(cy)) - Y0, 1))
+        worst[t.m_Uuid.AsString()] = (
+          str(t.GetNetname()),
+          round(w, 2),
+          round(unmm(int(cx)) - X0, 1),
+          round(unmm(int(cy)) - Y0, 1),
+        )
       s += mm(0.25)
   for name, w, x, y in sorted(worst.values()):
     print(f"{name}: {w} mm at ({x}, {y})")
@@ -232,8 +277,14 @@ def check_width():
     print(f"24 V copper is {WIDE} mm wide all along")
 
 
-STEPS = {"clear": clear, "fixes": fixes, "route": export_and_route, "pour": import_and_pour, "prune": prune,
-         "check": check_width}
+STEPS = {
+  "clear": clear,
+  "fixes": fixes,
+  "route": export_and_route,
+  "pour": import_and_pour,
+  "prune": prune,
+  "check": check_width,
+}
 ORDER = ["clear", "fixes", "route", "pour", "prune", "check"]
 
 if __name__ == "__main__":

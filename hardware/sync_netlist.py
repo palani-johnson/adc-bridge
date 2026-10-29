@@ -12,9 +12,12 @@ KiCad 10.0.7's Python bindings hand back unusable objects after a board has been
 had footprints removed in the same process, so the work runs in two processes: the first
 adds and removes footprints, the second (started automatically) sets values, fields and nets.
 """
+
 import os
 import re
 import sys
+from pathlib import Path
+
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +42,7 @@ def parse(s):
       pos += 1
       return out
     return t[1:-1].replace('\\"', '"') if t.startswith('"') else t
+
   return rd()
 
 
@@ -50,14 +54,19 @@ def one(node, key):
   return kids(node, key)[0][1]
 
 
-tree = parse(open(NET).read())
+tree = parse(Path(NET).read_text())
 comps = {}
 for c in kids(kids(tree, "components")[0], "comp"):
   fl = kids(c, "fields")
   fields = {f[1][1]: (f[2] if len(f) > 2 else "") for f in kids(fl[0], "field")} if fl else {}
   dnp = any(p[1][1] == "dnp" for p in kids(c, "property"))
-  comps[one(c, "tstamps")] = dict(ref=one(c, "ref"), value=one(c, "value"), fpid=one(c, "footprint"),
-                                  fields=fields, dnp=dnp)
+  comps[one(c, "tstamps")] = {
+    "ref": one(c, "ref"),
+    "value": one(c, "value"),
+    "fpid": one(c, "footprint"),
+    "fields": fields,
+    "dnp": dnp,
+  }
 nets = {}
 for n in kids(kids(tree, "nets")[0], "net"):
   for node in kids(n, "node"):
@@ -66,8 +75,11 @@ for n in kids(kids(tree, "nets")[0], "net"):
 
 def footprints():
   board = pcbnew.LoadBoard(PCB)
-  on_board = {f.GetPath().AsString().strip("/"): f.GetFPIDAsString()
-              for f in board.GetFootprints() if not f.IsBoardOnly()}
+  on_board = {
+    f.GetPath().AsString().strip("/"): f.GetFPIDAsString()
+    for f in board.GetFootprints()
+    if not f.IsBoardOnly()
+  }
   fresh = {}
   for uid, c in comps.items():
     if on_board.get(uid) != c["fpid"]:
@@ -85,14 +97,17 @@ def footprints():
       board.Remove(f)
   for uid, f in fresh.items():
     lib, name = comps[uid]["fpid"].split(":")
-    f.SetFPID(pcbnew.LIB_ID(lib, name))     # FootprintLoad leaves out the library nickname
+    f.SetFPID(pcbnew.LIB_ID(lib, name))  # FootprintLoad leaves out the library nickname
     f.SetPath(pcbnew.KIID_PATH("/" + uid))
     f.SetReference(comps[uid]["ref"])
     f.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(100), pcbnew.FromMM(100)))
     board.Add(f)
   pcbnew.SaveBoard(PCB, board)
-  print(f"removed {len(removed)} {sorted(removed)}, added {len(fresh)} "
-        f"{sorted(comps[u]['ref'] for u in fresh)}", flush=True)
+  print(
+    f"removed {len(removed)} {sorted(removed)}, added {len(fresh)} "
+    f"{sorted(comps[u]['ref'] for u in fresh)}",
+    flush=True,
+  )
 
 
 def details():
@@ -114,7 +129,7 @@ def details():
         fld.SetLayer(pcbnew.F_Fab)
         f.Add(fld)
     f.SetDNP(c["dnp"])
-    if c["ref"].startswith("TP"):          # bare pads: nothing to buy or place
+    if c["ref"].startswith("TP"):  # bare pads: nothing to buy or place
       f.SetExcludedFromBOM(True)
       f.SetExcludedFromPosFiles(True)
   netinfo = {}

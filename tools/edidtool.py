@@ -8,12 +8,14 @@ On Linux you can dump the display's EDID through the DP-to-VGA dongle with
 `cat /sys/class/drm/card*-DP-*/edid > studio.bin`. If the PC offers modes the CRT cannot sync,
 load a sanitised copy as an EDID override (Linux: drm.edid_firmware=; Windows: CRU).
 """
+
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "firmware"))
-import config  # noqa: E402
-import edid  # noqa: E402
+import config
+import edid
 
 # Same experimental-mode policy the board uses.
 edid.configure(config.ALLOW_INTERLACED, config.PCLK_MAX_MHZ, config.EXTRA_MODES)
@@ -25,20 +27,20 @@ def main(argv):
     return 2
   cmd = argv[1]
   if cmd == "show":
-    data = open(argv[2], "rb").read()
+    data = Path(argv[2]).read_bytes()
     print("\n".join(edid.describe(data)))
   elif cmd == "sanitize":
-    data = open(argv[2], "rb").read()
+    data = Path(argv[2]).read_bytes()
     out, report = edid.sanitize(data)
     print("\n".join(report))
     if out is None:
       print("nothing usable; writing the fallback EDID instead")
       out = edid.fallback()
-    open(argv[3], "wb").write(bytes(out))
+    Path(argv[3]).write_bytes(bytes(out))
     print("\n".join(edid.describe(out)))
   elif cmd == "fallback":
     out = edid.fallback()
-    open(argv[2], "wb").write(bytes(out))
+    Path(argv[2]).write_bytes(bytes(out))
     print("\n".join(edid.describe(out)))
   else:
     print(__doc__)

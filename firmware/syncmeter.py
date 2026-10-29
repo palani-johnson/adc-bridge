@@ -4,8 +4,10 @@ GPIO7 is channel B of PWM slice 3. With DIVMODE = rising edge of B, the slice co
 advances once per HSYNC edge, so counts over a gate time give the frequency directly.
 Register map: RP2040 datasheet, PWM chapter (base 0x40050000, 0x14 bytes per slice).
 """
-import machine
+
 import time
+
+import machine
 
 PWM_BASE = 0x40050000
 EN_REG = PWM_BASE + 0xA0
@@ -21,7 +23,7 @@ class HsyncMeter:
     self.csr, self.div, self.ctr, self.top = base, base + 0x04, base + 0x08, base + 0x10
     machine.Pin(gpio, machine.Pin.ALT, alt=machine.Pin.ALT_PWM)
     machine.mem32[self.csr] = 0
-    machine.mem32[self.div] = 1 << 4      # integer divider 1
+    machine.mem32[self.div] = 1 << 4  # integer divider 1
     machine.mem32[self.top] = 0xFFFF
     machine.mem32[self.ctr] = 0
     machine.mem32[self.csr] = (DIVMODE_RISE << 4) | 1

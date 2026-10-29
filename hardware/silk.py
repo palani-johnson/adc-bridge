@@ -9,21 +9,27 @@ left and right of its part's courtyard, inside it, then at its corners, then the
 90 degrees. The first spot that touches nothing wins; if none is free, the one with the least
 overlap. Mounting-hole labels are hidden.
 """
+
 import os
 
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
-X0, Y0, W, H = 100.0, 100.0, 89.0, 65.0      # must match place.py
+X0, Y0, W, H = 100.0, 100.0, 89.0, 65.0  # must match place.py
 TEXT, THICK = 0.8, 0.15
-GAP = 0.2                                    # spacing kept around every label
+GAP = 0.2  # spacing kept around every label
 EDGE = 0.4
 mm, unmm = pcbnew.FromMM, pcbnew.ToMM
 
 
 def rect(bb, grow=0.0):
-  return (unmm(bb.GetX()) - grow, unmm(bb.GetY()) - grow, unmm(bb.GetRight()) + grow, unmm(bb.GetBottom()) + grow)
+  return (
+    unmm(bb.GetX()) - grow,
+    unmm(bb.GetY()) - grow,
+    unmm(bb.GetRight()) + grow,
+    unmm(bb.GetBottom()) + grow,
+  )
 
 
 def overlap(a, b):
@@ -34,7 +40,10 @@ def overlap(a, b):
 
 def main():
   board = pcbnew.LoadBoard(PCB)
-  fps = sorted(board.GetFootprints(), key=lambda f: -rect(f.GetBoundingBox(False))[2] + rect(f.GetBoundingBox(False))[0])
+  fps = sorted(
+    board.GetFootprints(),
+    key=lambda f: -rect(f.GetBoundingBox(False))[2] + rect(f.GetBoundingBox(False))[0],
+  )
   obstacles = []
   for f in board.GetFootprints():
     for p in f.Pads():
@@ -67,13 +76,33 @@ def main():
       hw, hh = (b[2] - b[0]) / 2, (b[3] - b[1]) / 2
       top, bot = c[1] - hh - GAP, c[3] + hh + GAP
       lft, rgt = c[0] - hw - GAP, c[2] + hw + GAP
-      spots = [(cx, top), (cx, bot), (lft, cym), (rgt, cym), (cx, cym),
-               (c[0] + hw, top), (c[2] - hw, top), (c[0] + hw, bot), (c[2] - hw, bot),
-               (lft, c[1] + hh), (lft, c[3] - hh), (rgt, c[1] + hh), (rgt, c[3] - hh),
-               (lft, top), (rgt, top), (lft, bot), (rgt, bot)]
+      spots = [
+        (cx, top),
+        (cx, bot),
+        (lft, cym),
+        (rgt, cym),
+        (cx, cym),
+        (c[0] + hw, top),
+        (c[2] - hw, top),
+        (c[0] + hw, bot),
+        (c[2] - hw, bot),
+        (lft, c[1] + hh),
+        (lft, c[3] - hh),
+        (rgt, c[1] + hh),
+        (rgt, c[3] - hh),
+        (lft, top),
+        (rgt, top),
+        (lft, bot),
+        (rgt, bot),
+      ]
       for x, y in spots:
         box = (x - hw, y - hh, x + hw, y + hh)
-        if box[0] < X0 + EDGE or box[1] < Y0 + EDGE or box[2] > X0 + W - EDGE or box[3] > Y0 + H - EDGE:
+        if (
+          box[0] < X0 + EDGE
+          or box[1] < Y0 + EDGE
+          or box[2] > X0 + W - EDGE
+          or box[3] > Y0 + H - EDGE
+        ):
           continue
         cost = sum(overlap(box, o) for o in obstacles) + sum(overlap(box, o) for o in placed)
         if best is None or cost < best[0]:

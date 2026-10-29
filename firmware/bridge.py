@@ -15,11 +15,12 @@ State machine, run at 10 Hz from main.py:
 The wake is DDC/CI Set VCP 0xD6 = 0x01 written blind to 0x37 on the display's DDC pins. The
 display gives no confirmation, so every attempt sends all WAKE_RETRIES writes.
 """
-import machine
+
 import time
 
 import config as cfg
 import ddcci
+import machine
 from syncmeter import HsyncMeter, VsyncCounter
 
 OFF, SETTLING, STANDBY, WAKING, ACTIVE, HELD_OFF, FAULT = range(7)
@@ -42,7 +43,7 @@ class Bridge:
     self.mon_en = P(cfg.PIN_MON_EN, P.OUT, value=0)
     self.led_a = P(cfg.PIN_LED_A, P.OUT, value=0)
     self.led_b = P(cfg.PIN_LED_B, P.OUT, value=0)
-    self.softpwr = P(cfg.PIN_SOFTPWR, P.IN)          # external 10k pull-up
+    self.softpwr = P(cfg.PIN_SOFTPWR, P.IN)  # external 10k pull-up
     self.btn = P(cfg.PIN_BTN, P.IN, P.PULL_UP)
     self.i2c_mon = machine.I2C(1, sda=P(cfg.PIN_MON_SDA), scl=P(cfg.PIN_MON_SCL), freq=50000)
     self.adc_vin = machine.ADC(cfg.ADC_VIN)
@@ -102,8 +103,11 @@ class Bridge:
 
   def send_wake(self):
     ok = self.ddcci_write(ddcci.power_on())
-    log("wake %d/%d: VCP D6=01" % (self.attempt, cfg.WAKE_RETRIES), "sent" if ok else "NACK",
-        "H=%.2f kHz" % self.hk)
+    log(
+      "wake %d/%d: VCP D6=01" % (self.attempt, cfg.WAKE_RETRIES),
+      "sent" if ok else "NACK",
+      "H=%.2f kHz" % self.hk,
+    )
     return ok
 
   def send_soft_off(self):
@@ -122,6 +126,7 @@ class Bridge:
 
   def show_edid(self):
     import edid
+
     raw = self.read_edid()
     if raw is None:
       print("display did not answer at 0x50 (is it powered?)")
@@ -179,14 +184,16 @@ class Bridge:
     elif s in (SETTLING, WAKING):
       self.led_b.value(1 if t % 10 < 5 else 0)
     elif s == STANDBY and present and not in_range:
-      self.led_b.value(1 if t % 10 in (0, 2) else 0)     # double blink: unsupported mode
+      self.led_b.value(1 if t % 10 in (0, 2) else 0)  # double blink: unsupported mode
     else:
       self.led_b.value(0)
 
   # ------------------------------------------------------------- main loop
   def boot(self):
     host = self.host_on()
-    log("ADC bridge rev B starting, VIN=%.1f V, host +5 V %s" % (self.vin(), "on" if host else "off"))
+    log(
+      "ADC bridge rev B starting, VIN=%.1f V, host +5 V %s" % (self.vin(), "on" if host else "off")
+    )
     self.host_was = self.host_seen = host
     self.t_seen = -cfg.SIGNAL_LOSS_S - 1
     if host:
@@ -214,8 +221,12 @@ class Bridge:
       self.t_host_gone = None
     elif self.host_seen and self.t_host_gone is None:
       self.t_host_gone = t
-    if (cfg.HOST_LOSS_S and self.t_host_gone is not None and t - self.t_host_gone >= cfg.HOST_LOSS_S
-        and self.mon_en.value()):
+    if (
+      cfg.HOST_LOSS_S
+      and self.t_host_gone is not None
+      and t - self.t_host_gone >= cfg.HOST_LOSS_S
+      and self.mon_en.value()
+    ):
       log("host +5 V gone")
       self.shut_down(OFF)
 
@@ -249,7 +260,7 @@ class Bridge:
       if lost:
         self.lose_signal()
       elif present and not in_range:
-        self.goto(STANDBY)                     # host switched to a mode the CRT cannot sync
+        self.goto(STANDBY)  # host switched to a mode the CRT cannot sync
       elif self.attempt >= cfg.WAKE_RETRIES:
         self.goto(ACTIVE if self.acks else FAULT)
       elif in_range and t >= self.t_next:
@@ -276,9 +287,19 @@ class Bridge:
     self.goto(STANDBY)
 
   def status(self):
-    print("state %s  H %.2f kHz  V %.1f Hz  VIN %.1f V  host +5 V %.2f V  display %s  wakes %d/%d" % (
-      NAMES[self.state], self.hk, self.vhz, self.vin(), self.host_volts(),
-      "ON" if self.mon_en.value() else "off", self.acks, self.attempt))
+    print(
+      "state %s  H %.2f kHz  V %.1f Hz  VIN %.1f V  host +5 V %.2f V  display %s  wakes %d/%d"
+      % (
+        NAMES[self.state],
+        self.hk,
+        self.vhz,
+        self.vin(),
+        self.host_volts(),
+        "ON" if self.mon_en.value() else "off",
+        self.acks,
+        self.attempt,
+      )
+    )
 
   def run(self):
     self.boot()

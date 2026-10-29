@@ -18,9 +18,9 @@ V_MAX_HZ = 160
 PCLK_MAX_MHZ = 180
 
 # Experimental policy, normally set from config.py through configure().
-ALLOW_INTERLACED = False   # keep interlaced DTDs that sit inside the H window
-EXTRA_MODES = ()           # mode tuples (see below) added to the EDID after the preferred mode
-MAX_DTDS = 3               # the fourth descriptor slot always holds the range limits
+ALLOW_INTERLACED = False  # keep interlaced DTDs that sit inside the H window
+EXTRA_MODES = ()  # mode tuples (see below) added to the EDID after the preferred mode
+MAX_DTDS = 3  # the fourth descriptor slot always holds the range limits
 
 # Mode tuple: (name, pclk kHz, hact, hblank, hfp, hsync, vact, vblank, vfp, vsync[, interlaced])
 # For an interlaced mode the vertical numbers are per field, as in the EDID itself.
@@ -57,8 +57,16 @@ def parse_dtd(d):
   vtotal = vact + vblank
   hfreq = pclk_khz / htotal if htotal else 0.0
   vfreq = hfreq * 1000.0 / vtotal if vtotal else 0.0
-  return {"pclk_khz": pclk_khz, "hact": hact, "vact": vact, "htotal": htotal, "vtotal": vtotal,
-          "hfreq_khz": hfreq, "vfreq_hz": vfreq, "interlaced": bool(d[17] & 0x80)}
+  return {
+    "pclk_khz": pclk_khz,
+    "hact": hact,
+    "vact": vact,
+    "htotal": htotal,
+    "vtotal": vtotal,
+    "hfreq_khz": hfreq,
+    "vfreq_hz": vfreq,
+    "interlaced": bool(d[17] & 0x80),
+  }
 
 
 def configure(allow_interlaced=False, pclk_max_mhz=180, extra_modes=()):
@@ -153,13 +161,22 @@ def encode_std(w, h, refresh):
 
 
 def in_window(t):
-  return (t is not None and (ALLOW_INTERLACED or not t["interlaced"])
-          and H_MIN_KHZ <= t["hfreq_khz"] <= H_MAX_KHZ and t["pclk_khz"] <= PCLK_MAX_MHZ * 1000)
+  return (
+    t is not None
+    and (ALLOW_INTERLACED or not t["interlaced"])
+    and H_MIN_KHZ <= t["hfreq_khz"] <= H_MAX_KHZ
+    and t["pclk_khz"] <= PCLK_MAX_MHZ * 1000
+  )
 
 
 def mode_label(t):
-  return "%dx%d%s %.2f kHz %.1f Hz" % (t["hact"], t["vact"] * (2 if t["interlaced"] else 1),
-                                       "i" if t["interlaced"] else "", t["hfreq_khz"], t["vfreq_hz"])
+  return "%dx%d%s %.2f kHz %.1f Hz" % (
+    t["hact"],
+    t["vact"] * (2 if t["interlaced"] else 1),
+    "i" if t["interlaced"] else "",
+    t["hfreq_khz"],
+    t["vfreq_hz"],
+  )
 
 
 def extra_dtds(report):
@@ -216,7 +233,7 @@ def sanitize(edid):
   dtds, others, have_range = [], [], False
   for i in range(4):
     o = 54 + 18 * i
-    d = bytearray(e[o:o + 18])
+    d = bytearray(e[o : o + 18])
     t = parse_dtd(d)
     if t is not None:
       label = mode_label(t)
@@ -241,7 +258,7 @@ def sanitize(edid):
   while len(slots) < 4:
     slots.append(dummy_descriptor())
   for i, d in enumerate(slots):
-    e[54 + 18 * i:54 + 18 * (i + 1)] = d
+    e[54 + 18 * i : 54 + 18 * (i + 1)] = d
 
   e[24] |= 0x02  # preferred timing is DTD 1
   if e[126]:
@@ -260,28 +277,28 @@ def fallback():
   """Minimal analog EDID 1.3 with the two DMT modes that sync on the CRT."""
   e = bytearray(128)
   e[0:8] = HEADER
-  e[8:10] = pack_mfg("XXX")       # placeholder vendor; the real one comes from the display
-  e[10:12] = b"\x17\xad"           # product code (arbitrary)
-  e[16] = 1                        # week
-  e[17] = 2026 - 1990              # year
+  e[8:10] = pack_mfg("XXX")  # placeholder vendor; the real one comes from the display
+  e[10:12] = b"\x17\xad"  # product code (arbitrary)
+  e[16] = 1  # week
+  e[17] = 2026 - 1990  # year
   e[18] = 1
   e[19] = 3
-  e[20] = 0x08                     # analog, 0.7/0.3 V, separate sync
-  e[21] = 32                       # cm
+  e[20] = 0x08  # analog, 0.7/0.3 V, separate sync
+  e[21] = 32  # cm
   e[22] = 24
-  e[23] = 120                      # gamma 2.2
-  e[24] = 0xE0 | 0x08 | 0x02       # DPMS standby/suspend/off, RGB colour, preferred = DTD 1
+  e[23] = 120  # gamma 2.2
+  e[24] = 0xE0 | 0x08 | 0x02  # DPMS standby/suspend/off, RGB colour, preferred = DTD 1
   e[25:35] = b"\xee\x91\xa3\x54\x4c\x99\x26\x0f\x50\x54"  # generic sRGB-like chromaticity
-  e[0x24] = 0x01                   # established 1280x1024@75
+  e[0x24] = 0x01  # established 1280x1024@75
   stds = encode_std(1600, 1200, 65) + encode_std(1280, 1024, 75)
-  e[0x26:0x26 + 4] = stds
+  e[0x26 : 0x26 + 4] = stds
   for i in range(2, 8):
     e[0x26 + 2 * i] = 0x01
     e[0x26 + 2 * i + 1] = 0x01
   dtds = order_dtds([build_dtd(DMT_1600x1200_65), build_dtd(DMT_1280x1024_75)], extra_dtds([]))
   slots = dtds + [range_descriptor(), text_descriptor(0xFC, "Studio17 ADC")]
   for i, d in enumerate(slots[:4]):
-    e[54 + 18 * i:54 + 18 * (i + 1)] = d
+    e[54 + 18 * i : 54 + 18 * (i + 1)] = d
   e[126] = 0
   fix_checksum(e)
   return e
@@ -293,20 +310,32 @@ def describe(edid):
     return ["not an EDID"]
   v = (edid[8] << 8) | edid[9]
   mfg = "".join(chr(((v >> s) & 0x1F) + 64) for s in (10, 5, 0))
-  lines.append("vendor %s product %04x year %d version 1.%d checksum %s" % (
-    mfg, edid[10] | (edid[11] << 8), edid[17] + 1990, edid[19], "ok" if checksum_ok(edid) else "BAD"))
+  lines.append(
+    "vendor %s product %04x year %d version 1.%d checksum %s"
+    % (
+      mfg,
+      edid[10] | (edid[11] << 8),
+      edid[17] + 1990,
+      edid[19],
+      "ok" if checksum_ok(edid) else "BAD",
+    )
+  )
   for i in range(8):
     s = decode_std(edid[0x26 + 2 * i], edid[0x27 + 2 * i], edid[19])
     if s:
       lines.append("standard %dx%d@%d" % s)
   for i in range(4):
-    d = edid[54 + 18 * i:72 + 18 * i]
+    d = edid[54 + 18 * i : 72 + 18 * i]
     t = parse_dtd(d)
     if t:
-      lines.append("DTD %s pclk %.2f MHz%s" % (
-        mode_label(t), t["pclk_khz"] / 1000, "" if in_window(t) else "  (outside window)"))
+      lines.append(
+        "DTD %s pclk %.2f MHz%s"
+        % (mode_label(t), t["pclk_khz"] / 1000, "" if in_window(t) else "  (outside window)")
+      )
     elif d[3] == 0xFD:
-      lines.append("range V %d-%d Hz H %d-%d kHz pclk <= %d MHz" % (d[5], d[6], d[7], d[8], d[9] * 10))
+      lines.append(
+        "range V %d-%d Hz H %d-%d kHz pclk <= %d MHz" % (d[5], d[6], d[7], d[8], d[9] * 10)
+      )
     elif d[3] in (0xFC, 0xFE, 0xFF):
       lines.append("text %02x: %s" % (d[3], bytes(d[5:18]).decode("ascii", "replace").strip()))
   lines.append("extension blocks: %d" % edid[126])

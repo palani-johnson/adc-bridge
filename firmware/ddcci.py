@@ -4,9 +4,9 @@ The Studio Display 17" ADC only acts on VCP 0xD6 (power mode) over I2C and does 
 answer the capability probe, so we write the packet blind and never wait for a reply.
 """
 
-DDCCI_ADDR = 0x37     # 7-bit I2C address of the DDC/CI endpoint
-HOST_ADDR = 0x51      # source address byte sent by the host
-DEST_WRITE = 0x6E     # 0x37 << 1, included in the checksum
+DDCCI_ADDR = 0x37  # 7-bit I2C address of the DDC/CI endpoint
+HOST_ADDR = 0x51  # source address byte sent by the host
+DEST_WRITE = 0x6E  # 0x37 << 1, included in the checksum
 
 OP_SET_VCP = 0x03
 VCP_POWER_MODE = 0xD6

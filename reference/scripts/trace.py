@@ -3,9 +3,11 @@
 Builds each copper layer as polygons (strokes buffered by aperture, flashes), unions them,
 ties layers together at drilled holes, and reports which holes share a net.
 """
+
 import re
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
@@ -17,7 +19,7 @@ SCALE = 1e-4  # 2.4 format, inches
 def parse_gerber(path):
   aps, shapes = {}, []
   cur, x, y = None, 0, 0
-  for line in open(path):
+  for line in Path(path).read_text().splitlines():
     line = line.strip()
     m = re.match(r"%ADD(\d+)([CR]),([\d.]+)(?:X([\d.]+))?\*%", line)
     if m:
@@ -50,7 +52,7 @@ def parse_gerber(path):
 
 def parse_drill(path):
   tools, holes, cur = {}, [], None
-  for line in open(path):
+  for line in Path(path).read_text().splitlines():
     line = line.strip()
     m = re.match(r"^T(\d+)C([\d.]+)$", line)
     if m:
@@ -119,4 +121,8 @@ names = {}
 for i, (hx, hy, dia) in enumerate(holes):
   names[i] = f"({hx:.4f},{hy:.4f}) d{dia}"
 for k, members in sorted(nets.items(), key=lambda kv: -len(kv[1])):
-  print(len(members), "|", "; ".join(names[i] for i in sorted(members, key=lambda i: (holes[i][0], holes[i][1]))))
+  print(
+    len(members),
+    "|",
+    "; ".join(names[i] for i in sorted(members, key=lambda i: (holes[i][0], holes[i][1]))),
+  )

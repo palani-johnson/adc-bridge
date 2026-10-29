@@ -2,6 +2,7 @@
 
 A Board object holds the simulated world: sync frequency, host +5 V, the display on DDC.
 """
+
 import sys
 import types
 
@@ -16,7 +17,7 @@ class Board:
     self.host_5v = False
     self.display_on = False
     self.display_answers = True
-    self.writes = []             # every DDC/CI packet the display ACKed
+    self.writes = []  # every DDC/CI packet the display ACKed
     self.edid = None
     self.pins = {}
     self.hsync_count = 0
@@ -42,7 +43,7 @@ class Pin:
     if value is not None:
       B.pins[n] = value
     elif n in (11, 15):
-      B.pins.setdefault(n, 1)    # buttons idle high
+      B.pins.setdefault(n, 1)  # buttons idle high
 
   def value(self, v=None):
     if v is None:
@@ -73,7 +74,7 @@ class I2C:
   def readfrom_mem(self, addr, off, n):
     if not self._ok(addr) or B.edid is None:
       raise OSError(5)
-    return bytes(B.edid[off:off + n])
+    return bytes(B.edid[off : off + n])
 
 
 class ADC:
