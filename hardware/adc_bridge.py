@@ -4,7 +4,7 @@
 # ///
 """ADC bridge, rev B: VGA + USB + 24 V in, Apple Display Connector out.
 
-Run:  uv run hardware/adc_bridge.py
+Run:  just netlist  (uv run hardware/adc_bridge.py)
 Writes hardware/out/{adc_bridge.net, bom.csv, connections.md} and fails on ERC errors.
 
 Rev B is the simple, hand-solderable version. A store-bought DisplayPort-to-VGA dongle makes

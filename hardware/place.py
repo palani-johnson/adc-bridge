@@ -1,7 +1,7 @@
 """First-pass placement for the ADC bridge board.
 
 Run with KiCad's own Python (the pcbnew module is not on PyPI), with the PCB editor closed:
-  python3 hardware/place.py
+  just place  (python3 hardware/place.py)
 
 Draws the outline and mounting holes, puts the connectors on the board edges, places the
 big parts at fixed spots, then places every other part as close as it can get to the pin it

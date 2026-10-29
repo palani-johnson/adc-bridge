@@ -2,7 +2,7 @@
 another part's outline, another label or the board edge.
 
 Run with KiCad's own Python, with the PCB editor closed, after freeroute.py:
-  python3 hardware/silk.py
+  just silk  (python3 hardware/silk.py)
 
 Each label is set to 0.8 mm text (PCBWay's minimum height) and tried, in order, above, below,
 left and right of its part's courtyard, inside it, then at its corners, then the same rotated

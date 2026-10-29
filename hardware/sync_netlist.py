@@ -1,7 +1,7 @@
 """Update the board from out/adc_bridge.net, like KiCad's File > Import > Netlist.
 
 Run with KiCad's own Python, with the PCB editor closed:
-  python3 hardware/sync_netlist.py
+  just sync  (python3 hardware/sync_netlist.py)
 
 Footprints are matched to netlist components by their unique ID (the netlist's tstamps), as
 KiCad does. A match with the same footprint keeps its position; parts no longer in the

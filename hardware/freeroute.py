@@ -1,7 +1,7 @@
 """Route the board with Freerouting, then pour GND on both layers.
 
 Run with KiCad's own Python, with the PCB editor closed, after place.py:
-  python3 hardware/freeroute.py
+  just route  (python3 hardware/freeroute.py)
 
 Needs `freerouting` on PATH (tested with freerouting-bin 2.2.4 from the AUR; command-line options:
 https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).

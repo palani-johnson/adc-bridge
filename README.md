@@ -33,6 +33,7 @@ Next:
 ## Layout
 
 ```
+justfile                      every command (`just` lists them)
 hardware/adc_bridge.py        schematic as code (parts, nets, values, notes)
 hardware/netlib.py            tiny netlist library: ERC, KiCad netlist, BOM
 hardware/check_footprints.py  every footprint exists and its pads match the pins
@@ -54,30 +55,28 @@ reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint p
 
 ## Commands
 
-```
-uv run hardware/adc_bridge.py                 # netlist + BOM; fails on ERC errors
-uv run hardware/check_footprints.py           # 0 problems expected
-uv run --with pytest pytest -q tests          # 20 passed expected
-uv run tools/edidtool.py show studio.bin
-```
-
-The board scripts need KiCad's own Python (the `pcbnew` module ships with KiCad 10, not PyPI)
-and the PCB editor closed. `freeroute.py` also needs `freerouting` on PATH (AUR
-`freerouting-bin`; options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
-After a schematic change, run all four in order:
+Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested
+with 1.59.0). `just` lists them.
 
 ```
-python3 hardware/sync_netlist.py
-python3 hardware/place.py
-python3 hardware/freeroute.py
-python3 hardware/silk.py
+just check          # netlist + BOM (fails on ERC errors), footprint check, 20 firmware tests
+just board          # after a schematic change: netlist, sync, place, route, silk, drc
+just drc            # DRC summary; full report in hardware/out/drc.rpt
+just kicad          # open the project in KiCad
+just flash          # copy the firmware to the Pico
+just repl           # the Pico's REPL
+just edid show studio.bin
 ```
 
-`place.py` and `freeroute.py` start over, so hand edits made in KiCad are lost. The `FIXES` and
+`just sync`, `place`, `route` and `silk` run the board steps one at a time. They need KiCad's
+own Python (the `pcbnew` module ships with KiCad 10, not PyPI; the `kicad_python` variable at
+the top of the justfile) and the PCB editor closed. `route` also needs `freerouting` on PATH
+(AUR `freerouting-bin`; options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
+
+`place` and `route` start over, so hand edits made in KiCad are lost. The `FIXES` and
 `HIGH_CURRENT` tables in `freeroute.py` depend on the current placement and routing.
 
-To look at the board, open `hardware/adc_bridge.kicad_pro` in KiCad, then the PCB. There is no
-KiCad schematic: `adc_bridge.py` is the schematic.
+There is no KiCad schematic: `adc_bridge.py` is the schematic.
 
 ## Wiring off the board
 
@@ -93,8 +92,9 @@ KiCad schematic: `adc_bridge.py` is the schematic.
 
 1. Hold the Pico's BOOTSEL button, plug its USB in, copy the stock MicroPython UF2 for the
    Raspberry Pi Pico onto the drive that appears.
-2. Copy the firmware: `uv tool install mpremote`, then `mpremote cp firmware/*.py :`.
-3. For REPL debugging set `USE_WATCHDOG = False` in `config.py`, then Ctrl-C and `bridge.status()`.
+2. Copy the firmware: `just flash` (runs mpremote through uvx).
+3. For REPL debugging set `USE_WATCHDOG = False` in `config.py`, then `just repl`, Ctrl-C and
+   `bridge.status()`.
 
 Python files use 2-space indentation.
 

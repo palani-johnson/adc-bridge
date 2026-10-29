@@ -215,8 +215,8 @@ PC-side override (CRU on Windows, `drm.edid_firmware` on Linux) if the PC picks 
 ## Layout and ordering
 
 KiCad 10 project `hardware/adc_bridge.kicad_pro`, 2 layers, 1.6 mm, 89 × 65 mm with an M3 hole
-in each corner. After a schematic change: `uv run hardware/adc_bridge.py`, then, with KiCad's
-Python and the PCB editor closed, `python3 hardware/sync_netlist.py`, `python3 hardware/place.py`, `python3 hardware/freeroute.py`, `python3 hardware/silk.py`. Design rules are PCBWay's published limits;
+in each corner. After a schematic change, with the PCB editor closed: `just board` (netlist, sync,
+place, route, silk, DRC). Design rules are PCBWay's published limits;
 the net classes route at 0.16 mm clearance (0.3 mm for 24 V) so Freerouting's rounding stays
 inside them.
 
@@ -266,7 +266,7 @@ Connect the CRT only at step 5.
 
 1. Bare board: VIN, 5 V and 3.3 V not shorted to ground.
 2. Without the Pico: 24 V from a bench supply at 0.5 A. 5.0 V at the TSR output, nothing on ADC 1/2.
-3. Fit the Pico, flash stock MicroPython, copy `firmware/*.py` (`mpremote cp firmware/*.py :`),
+3. Fit the Pico, flash stock MicroPython, copy `firmware/*.py` (`just flash`),
    set `USE_WATCHDOG = False`. `bridge.status()` shows VIN ≈ 24 V.
 4. 10 Ω 50 W load on ADC 1/2, toggle the display on: 24 V ramps in ~10–20 ms.
 5. Dongle and CRT connected, PC set to 1600×1200@65 or 1280×1024@75: the Pico sees ~80 kHz,
@@ -312,7 +312,7 @@ Not to be reopened without new evidence.
 - KiCad 10.0.7's Python bindings misbehave after a board save or a footprint removal in the same
   process, so `sync_netlist.py` and `freeroute.py` run each step in its own process.
 - `reference/scripts/symcheck.py` compares the design's pins with a KiCad symbols folder:
-  `python3 reference/scripts/symcheck.py /usr/share/kicad/symbols hardware MCU_Module:RaspberryPi_Pico ...`
+  `just symcheck MCU_Module:RaspberryPi_Pico Transistor_FET:BSS138 ...`
 - `reference/scripts/trace.py` traces copper connectivity in Jason's Gerbers (needs shapely);
   that is how the ADC pin map was derived. `reference/scripts/plot_fp.py` drew
   `reference/adc_footprint_plot.png`.
