@@ -1,0 +1,23 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      rp2040js:
+        specifier: 1.4.0
+        version: 1.4.0
+
+packages:
+
+  rp2040js@1.4.0:
+    resolution: {integrity: sha512-knEMw0SRP9JPVLvhhYB3rjP4gLQhcWs9UOXKvxFU9Rn5eWvmlPzObMhEjfeLZ6H8FGepd6ZtMAYzGEtCaB9qYg==}
+    engines: {node: '>=18.0.0'}
+
+snapshots:
+
+  rp2040js@1.4.0: {}

@@ -1,0 +1,2 @@
+# Raspberry Pi's RP2040 boot ROM, downloaded by `just firmware sim-bootrom` (see board.js)
+b2.elf

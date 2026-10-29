@@ -1,0 +1,9 @@
+{
+  "name": "adc-bridge-sim",
+  "private": true,
+  "description": "Runs the compiled Pico firmware in the rp2040js emulator against a simulated board",
+  "type": "module",
+  "dependencies": {
+    "rp2040js": "1.4.0"
+  }
+}

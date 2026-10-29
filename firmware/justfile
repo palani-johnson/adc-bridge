@@ -15,6 +15,27 @@ test:
 build:
   cd pico && cargo build --release
 
+# Run the built firmware in the rp2040js emulator against a simulated board (sim/)
+sim: build sim-bootrom
+  cd sim && node --test --test-timeout=60000
+
+# Download Raspberry Pi's RP2040 boot ROM (B2) for the emulator, once
+# (https://github.com/raspberrypi/pico-bootrom-rp2040/releases/tag/b2)
+sim-bootrom:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  rom=sim/b2.elf
+  [ -f "$rom" ] && exit 0
+  curl --fail --location --silent --show-error --output "$rom.part" \
+    https://github.com/raspberrypi/pico-bootrom-rp2040/releases/download/b2/b2.elf
+  if [ "$(head -c 4 "$rom.part" | od -An -tx1 | tr -d ' ')" != "7f454c46" ]; then
+    rm -f "$rom.part"
+    echo "downloaded file is not an ELF" >&2
+    exit 1
+  fi
+  mv "$rom.part" "$rom"
+  echo "saved $rom ($(stat -c %s "$rom") bytes)"
+
 # Flash a Pico held in BOOTSEL mode, then show its USB log (Ctrl-C to stop)
 flash:
   cd pico && cargo run --release
