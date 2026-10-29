@@ -11,7 +11,7 @@ Rev B is the simple, hand-solderable version. A store-bought DisplayPort-to-VGA 
 the analog video; this 2-layer board wires its VGA output, a USB-C breakout and the 24 V brick
 to the display's ADC receptacle. A Raspberry Pi Pico module switches the display's 24 V and
 sends the DDC/CI wake command (VCP 0xD6 = 0x01) when it sees video. Rev A (custom DP bridge,
-4-layer, factory assembly) is kept in archive/rev-a/.
+4-layer, factory assembly) is in git history under the rev-a tag.
 
 Through-hole parts throughout, except the two BSS138 level shifters (SOT-23) and the fuse holder.
 Pin numbers were checked against the KiCad 10 symbols (Pico, IRF4905, 2N7000, BSS138, TSR 1).

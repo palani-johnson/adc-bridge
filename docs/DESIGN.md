@@ -1,9 +1,9 @@
 # ADC Bridge for the Apple Studio Display 17" CRT
 
-Design notes for rev B, 27 Oct 2026. Rev A (custom DP-to-VGA chip, 4-layer board, factory
-assembly) is archived in `archive/rev-a/`; its research is kept below because rev B relies on it.
-The claude.ai project doc (https://claude.ai/artifact/7oonEhAUvvbB1XJtZAXULq) still describes
-rev A. Where they disagree, this file and the code are current.
+Design notes for rev B (27–29 Oct 2026). Rev A (custom DP-to-VGA chip, 4-layer board, factory
+assembly) is in git history under the `rev-a` tag; its research is kept below because rev B
+relies on it. The claude.ai project doc (https://claude.ai/artifact/7oonEhAUvvbB1XJtZAXULq)
+still describes rev A. Where they disagree, this file and the code are current.
 
 ## Summary
 
@@ -244,15 +244,21 @@ get fewer than two thermal spokes from the pour (they are also joined by GND tra
 touch part outlines (C3 on U1, D3's "K"); the ADC receptacle and terminal block outlines overhang
 the board edge by design.
 
-Order: any 2-layer service (JLCPCB, PCBWay), 1.6 mm, HASL is fine. Hand-solder everything; the
-two BSS138s first.
+Order: OSH Park standard 2-layer (1.6 mm, 1 oz, ENIG), $5 per sq in for three boards, made in
+the US with no import duty. The design meets its limits (0.15 mm trace and gap, 0.25 mm drill).
+Upload `adc_bridge.kicad_pcb` directly; OSH Park uses the saved zone fills, so refill (B) and
+save after any hand edit. Their 2 oz / 0.8 mm option is the same price but too thin for the
+heavy right-angle VGA and ADC connectors. Hand-solder everything; the two BSS138s first.
 
-Parts bought separately: DP-male-to-VGA-male converter cable (bought 29 Oct 2026; plugs straight
-into J2). 1600×1200@65 needs a 175.5 MHz pixel clock, which its listing doesn't confirm;
-1280×1024@75 (135 MHz) works on nearly any. If the cable can't do 1600×1200, the Delock 62967
-dongle (ANX9847, rated 270 MHz) plus a VGA male-to-male cable can. Also: USB-C breakout with data lines; Raspberry
-Pi Pico (or a pin-compatible USB-C Pico board) and 2×20 headers; mini blade fuse; the brick,
-DIN jack and 18 AWG wire.
+Parts: `hardware/parts_order.csv`, with exact part numbers in DigiKey upload format, plus the
+off-board brick, DIN jack, USB-C breakout and wire. The VGA socket is a Kycon K61X-E15S-NJ: its
+drawing matches the footprint's pin pitch, mounting holes and pin order; its rows are 1.95 mm
+apart against the footprint's 1.90 mm, which the 1.0 mm holes absorb.
+
+Video: a DP-male-to-VGA-male converter cable (bought 29 Oct 2026) plugs straight into J2.
+1600×1200@65 needs a 175.5 MHz pixel clock, which its listing doesn't confirm; 1280×1024@75
+(135 MHz) works on nearly any. If 1600×1200 is wanted and the cable can't do it, the Delock
+62967 dongle (ANX9847, rated 270 MHz) plus a VGA male-to-male cable can.
 
 ## Bring-up
 
@@ -274,8 +280,44 @@ Connect the CRT only at step 5.
   the wake itself, so passing DDC writes is a bonus). Test before building.
 - Whether the dongle keeps sync going while the CRT is unpowered (its EDID unreadable). If not,
   after a 30-minute power cut the display comes back with the PC's +5 V cycling or a button.
-- ADC pin 3 (LED) is unconnected in rev B.
+- ADC pin 3 (LED) is unconnected in rev B; the front button (pin 13) is read through 4.7 kΩ
+  to a 3.3 V pull-up.
 - Interlaced modes depend on the dongle; untested.
+- The service manual's USB "UUT ON" wake path is unused; its protocol is unknown.
+
+## Decisions and why
+
+Not to be reopened without new evidence.
+
+| Decision | Why | Source |
+| --- | --- | --- |
+| Rev B: off-the-shelf DP-to-VGA + simple hand-soldered board + Pico; rev A dropped | Personal use, cheap, "I just want my monitor to work"; no off-the-shelf ADC adapter powers this CRT | 27 Oct 2026 |
+| DP-male-to-VGA-male cable instead of dongle + VGA cable | Fewer parts; 1600×1200@65 unconfirmed, 1280×1024@75 is the fallback | 29 Oct 2026 |
+| Wake = Set VCP 0xD6 = 1, no capability probe first | Display ignores the probe; only D6 works over I²C | TinkerDifferent M7768 thread, ddcctl, WinI2C |
+| Wake only when H sync is 78–83 kHz; five writes, no confirmation | Fixed-frequency tube; rev B has no current sense | Apple specs; design choice |
+| Keep the DIN-4 brick (GST160A24-R7B), not a 24 V 5 A barrel brick | Barrel jacks top out at 5 A against a 4.7 A peak (113 W) | 27 Oct 2026 |
+| Power plug: pins 1,4 = +V, 2,3 = −V | An earlier assumption (1–2 = −) was wrong | Mean Well GST160A spec |
+| Panel-mount Kycon DIN jack + Phoenix MKDS terminal block | Takes cable strain off the board | Kycon listing (7.5 A, 48 V) |
+| USB through a USB-C breakout on a header | The 16-pin USB-C receptacle is hard to hand-solder | design choice |
+| Pico (not a bare RP2040) on headers; reflash over its own USB | No custom MCU layout, no debug probe; a pin-compatible USB-C Pico board also fits | 27 Oct 2026 |
+| BSS138 (not 2N7000) DDC level shifters | 2N7000 gate threshold can reach 3 V, too close to 3.3 V | 2N7000 datasheet limits |
+| Board flows back to front: inputs on the back edge, ADC alone on the front | "This is just a converter" | 27 Oct 2026 |
+| Route with Freerouting from its command line | AUR `freerouting-bin` is 2.2.4, which has no MCP server (that needs a newer release) | 28 Oct 2026 |
+| 24 V current path widened with 2.5 mm pours over 1.5 mm tracks | 2.5 mm tracks everywhere left 5 connections unrouted; IPC-2221 gives ~2.5 mm for 4.7 A at 10 °C rise | 28 Oct 2026 |
+| THT resistors on 7.62 mm pitch (not 10.16 mm) | Frees room around the Pico so everything routes; standard 1/4 W parts bend to it | 28 Oct 2026 |
+| OSH Park, standard 1.6 mm / 1 oz; hand assembly | Cheapest landed cost with no US import duty; assemblers can't source the ADC receptacle anyway; CNC milling (Nomad 3) would need a single-sided redesign | 29 Oct 2026 |
+
+## Tools and notes
+
+- KiCad 10.0.7's Python bindings misbehave after a board save or a footprint removal in the same
+  process, so `sync_netlist.py` and `freeroute.py` run each step in its own process.
+- `reference/scripts/symcheck.py` compares the design's pins with a KiCad symbols folder:
+  `python3 reference/scripts/symcheck.py /usr/share/kicad/symbols hardware MCU_Module:RaspberryPi_Pico ...`
+- `reference/scripts/trace.py` traces copper connectivity in Jason's Gerbers (needs shapely);
+  that is how the ADC pin map was derived. `reference/scripts/plot_fp.py` drew
+  `reference/adc_footprint_plot.png`.
+- The GitHub mirror `KiCad/kicad-footprints` is frozen at 2020; current libraries come from
+  GitLab or distro packages.
 
 ## References
 
@@ -297,8 +339,10 @@ Connect the CRT only at step 5.
 - Mean Well GST160A spec — https://www.meanwell.com/Upload/PDF/GST160A/GST160A-SPEC.PDF
 - GST160A24-R7B at Jameco — https://www.jameco.com/z/GST160A24-R7B-MEAN-WELL-MEAN-WELL-GST160A24-R7B-160W-24V-Industrial-Desktop-Power-Supply-with-DIN-4-Connector_2226450.html
 - Kycon KPJX-PM-4S — https://digikey.cn/en/products/detail/kycon-inc/KPJX-PM-4S/9990081
-- Littelfuse 452/454 datasheet — https://littelfuse.com/%7E/media/electronics/datasheets/fuses/littelfuse_fuse_452_454_datasheet.pdf.pdf
-- jorticus/DPSwitch — https://github.com/jorticus/DPSwitch
+- Kycon K61X-E15S-NJ drawing — https://www.kycon.com/Pub_Eng_Draw/K61X-E15S-NJ.pdf
+- OSH Park 2-layer service — https://docs.oshpark.com/services/two-layer/
+- Delock 62967 — https://www.delock.com/produkt/62967/merkmale.html
+- Milling PCBs on a Nomad 3 — https://thomer.com/pcb-nomad3/- Littelfuse 452/454 datasheet — https://littelfuse.com/%7E/media/electronics/datasheets/fuses/littelfuse_fuse_452_454_datasheet.pdf.pdf
 - TRACO TSR 1 — https://www.tme.eu/html/EN/converter-dc-dc-traco-power/ramka_14978_EN_pelny.html
 - monitorcontrol CLI — https://monitorcontrol.readthedocs.io/en/stable/cli.html
 - Analogix ANX9833 brief — https://www.analogix.com/system/files/ANX9833_product_brief_1.pdf
