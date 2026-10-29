@@ -20,8 +20,8 @@ Done:
 - Boards going to OSH Park (standard 2-layer, 1.6 mm, 1 oz); their previews of the uploaded
   board are in `hardware/oshpark/`.
 - DP-male-to-VGA-male cable bought.
-- Firmware for the Pico in Rust (Embassy); 22 tests pass on the PC, clippy clean. Builds and
-  converts to UF2; not yet run on a Pico.
+- Firmware for the Pico in Rust (Embassy); 43 tests pass on the PC, clippy clean, and the built
+  firmware passes 4 smoke tests in the rp2040js emulator. Not yet run on a real Pico.
 
 Next:
 
@@ -55,6 +55,8 @@ firmware/core/                no_std library: config, DDC/CI, EDID, the state ma
                               it on the PC against a simulated board
 firmware/pico/                the Pico program (Embassy): pins, PWM sync counter, I2C, ADC, USB log
 firmware/edidtool/            PC-side: show / sanitise / build EDIDs with the firmware's EDID code
+firmware/sim/                 the built firmware in the rp2040js emulator against a simulated
+                              board (pnpm project; Node's test runner)
 firmware/rustfmt.toml         rustfmt settings (2-space indent, 100 columns)
 reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint plot, scripts
                               (each declares its packages inline; `uv run` builds them)
@@ -68,6 +70,13 @@ on PATH to flash. The logic lives in `firmware/core`, a `no_std` library with no
 the same code runs on the Pico and in `cargo test` on the PC; the state machine reaches the
 board only through a `Hardware` trait. `firmware/pico` binds that trait to the real pins with
 Embassy (`embassy-rp` 0.10.0).
+
+`firmware/sim` runs the built firmware in [rp2040js](https://github.com/wokwi/rp2040js) 1.4.0 (needs
+Node.js, tested with 24.22.1, and pnpm, tested with 12.16.1: `cd firmware/sim && pnpm install`
+once). `just firmware sim` downloads Raspberry Pi's RP2040 boot ROM the first time
+(`sim-bootrom`). The simulated board corrects four places where rp2040js differs from the chip;
+`firmware/sim/board.js` documents each. It checks the Pico glue (pins, PWM sync counter, I2C, ADC)
+from outside; the USB log is not checked there.
 
 The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5);
 the recipes run its scripts with `--project`, and it installs `hardware/netlib.py` into its
@@ -85,7 +94,8 @@ just fmt            # format the Python with ruff and apply its safe fixes
 just board          # after a schematic change: netlist, sync, place, route, silk, drc
 just drc            # DRC summary; full report in hardware/out/drc.rpt
 just kicad          # open the project in KiCad
-just firmware test            # 22 tests on the PC
+just firmware test            # 43 tests on the PC
+just firmware sim             # the built firmware in the rp2040js emulator (4 smoke tests)
 just firmware flash           # flash a Pico in BOOTSEL mode, then show its USB log
 just firmware logs            # the USB log of a running Pico
 just firmware uf2             # adc-bridge.uf2, to copy onto the BOOTSEL drive by hand

@@ -192,16 +192,29 @@ Rust on the Raspberry Pi Pico, using Embassy (`embassy-rp` 0.10.0). It was Micro
 
 - `firmware/core`: a `no_std` library with no allocator: policy (`config.rs`), DDC/CI packets,
   EDID parsing and cleanup, and the state machine. The state machine reaches the board only
-  through a `Hardware` trait, so 22 tests in `core/tests/` run it on the PC against a simulated
-  board (`just firmware test`). Time is a `u64` of milliseconds since boot, so it cannot wrap.
-  The MicroPython version's `ticks_ms()` wrapped every ~12.4 days, which broke its timers until
-  it was fixed.
+  through a `Hardware` trait, so `core/tests/` run it on the PC against a simulated board
+  (`just firmware test`, 43 tests). They cover the state machine (including LED patterns, a
+  flaky DDC bus, the long-press boundary and the off switches for `off_after_ms` and
+  `host_loss_ms`), DDC/CI packets, EDID handling, golden copies of the fallback EDID and its
+  description, 20,000 random EDIDs (no panic, clean output always valid and stable) and the
+  sync-rate arithmetic. Time is a `u64` of milliseconds since boot, so it cannot wrap. The
+  MicroPython version's `ticks_ms()` wrapped every ~12.4 days, which broke its timers until it
+  was fixed.
 - `firmware/pico`: binds the trait to the real pins. H sync is counted by PWM slice 3 (GP7,
   channel B) in rising-edge mode and read every 100 ms step; V sync by a GPIO edge task. I2C1 runs
   at 50 kHz with the Pico's pull-ups off (the board has 4.7 kΩ pull-ups). The 8 s hardware
   watchdog is fed every step and during DDC retries. A panic resets the Pico.
 - `firmware/edidtool`: the PC EDID tool, on the same EDID code. Its output was checked byte for
   byte against the MicroPython version's (fallback EDID, a sanitised EDID and the report text).
+- `firmware/sim`: the built firmware in the rp2040js emulator (1.4.0), checked from outside:
+  host +5 V switches GP9, in-window sync brings exactly five correct wake packets, sync loss one
+  soft-off, a display that never ACKs ends in FAULT, out-of-window sync sends nothing. Moving
+  MON_EN to the wrong pin fails three of the four. rp2040js differs from the chip in four places
+  that Embassy depends on, corrected in `board.js`: USB OUT buffers released early (froze the
+  executor), PWM B-input edges ignored (`&&` for `&` in `pwm.ts`), GPIO pads reset with input
+  enable off (0x36 against the datasheet's 0x56), and no TX_EMPTY after an I2C abort (every
+  NACK hung). The last three look like plain rp2040js bugs; none was reported upstream as of
+  29 Oct 2026. The USB log is not checked in the emulator.
 
 ### The wake packet
 
