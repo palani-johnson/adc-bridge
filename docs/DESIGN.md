@@ -188,7 +188,7 @@ which checks every hole against his drill file. Its dashed Dwgs.User line is the
 ## Firmware
 
 Rust on the Raspberry Pi Pico, using Embassy (`embassy-rp` 0.10.0). It was MicroPython until
-29 Oct 2026; that version is in git history (commit `d812c9a`).
+29 Oct 2026; that version is in git history (commit `5766e61`).
 
 - `firmware/core`: a `no_std` library with no allocator: policy (`config.rs`), DDC/CI packets,
   EDID parsing and cleanup, and the state machine. The state machine reaches the board only
