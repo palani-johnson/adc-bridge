@@ -4,7 +4,7 @@
 //! go to the Pico's USB port as a serial device (any terminal at any baud rate); a status line is
 //! logged every 10 s and a long press on either button logs the display's EDID.
 //!
-//! Pin map (must match the gpio map in hardware/adc_bridge.py):
+//! Pin map (must match the gpio map in hardware/schematic/adc_bridge.py):
 //!
 //! | GPIO | Use |
 //! | --- | --- |

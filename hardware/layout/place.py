@@ -1,7 +1,7 @@
 """First-pass placement for the ADC bridge board.
 
 Run with KiCad's own Python (the pcbnew module is not on PyPI), with the PCB editor closed:
-  just place  (python3 hardware/place.py)
+  just hardware place  (python3 hardware/layout/place.py)
 
 Draws the outline and mounting holes, puts the connectors on the board edges, places the
 big parts at fixed spots, then places every other part as close as it can get to the pin it
@@ -13,8 +13,8 @@ import os
 
 import pcbnew
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
+HARDWARE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PCB = os.path.join(HARDWARE, "kicad", "adc_bridge.kicad_pcb")
 X0, Y0 = 100.0, 100.0  # board corner on the KiCad page
 W, H = 89.0, 65.0  # board size
 GAP = 0.1  # extra space between courtyards

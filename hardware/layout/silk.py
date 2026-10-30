@@ -2,7 +2,7 @@
 another part's outline, another label or the board edge.
 
 Run with KiCad's own Python, with the PCB editor closed, after freeroute.py:
-  just silk  (python3 hardware/silk.py)
+  just hardware silk  (python3 hardware/layout/silk.py)
 
 Each label is set to 0.8 mm text (PCBWay's minimum height) and tried, in order, above, below,
 left and right of its part's courtyard, inside it, then at its corners, then the same rotated
@@ -14,8 +14,8 @@ import os
 
 import pcbnew
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
+HARDWARE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PCB = os.path.join(HARDWARE, "kicad", "adc_bridge.kicad_pcb")
 X0, Y0, W, H = 100.0, 100.0, 89.0, 65.0  # must match place.py
 TEXT, THICK = 0.8, 0.15
 GAP = 0.2  # spacing kept around every label

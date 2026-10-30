@@ -1,6 +1,6 @@
 """ADC bridge, rev B: VGA + USB + 24 V in, Apple Display Connector out.
 
-Run:  just netlist  (uv run --project hardware hardware/adc_bridge.py)
+Run:  just hardware netlist  (uv run --project hardware hardware/schematic/adc_bridge.py)
 Writes hardware/out/{adc_bridge.net, bom.csv, connections.md} and fails on ERC errors.
 
 Rev B is the simple, hand-solderable version. A store-bought DisplayPort-to-VGA dongle makes
@@ -383,7 +383,7 @@ if __name__ == "__main__":
     print("WARN ", w)
   for e in errors:
     print("ERROR", e)
-  out = os.path.join(os.path.dirname(__file__), "out")
+  out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out")
   os.makedirs(out, exist_ok=True)
   d.kicad_netlist(os.path.join(out, "adc_bridge.net"))
   rows = d.bom(os.path.join(out, "bom.csv"))

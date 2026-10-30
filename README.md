@@ -18,7 +18,7 @@ Done:
 - Board placed, routed (Freerouting 2.2.4), poured and labelled by scripts. DRC: no errors,
   every pad connected, cosmetic notices only.
 - Boards going to OSH Park (standard 2-layer, 1.6 mm, 1 oz); their previews of the uploaded
-  board are in `hardware/oshpark/`.
+  board are in `hardware/order/oshpark/`.
 - DP-male-to-VGA-male cable bought.
 - Firmware for the Pico in Rust (Embassy); 43 tests pass on the PC, clippy clean, and the built
   firmware passes 4 smoke tests in the rp2040js emulator. Not yet run on a real Pico.
@@ -27,29 +27,29 @@ Next:
 
 1. Test the DP-to-VGA cable: does the PC accept a 1600×1200@65 mode through it (175.5 MHz pixel
    clock)? If not, 1280×1024@75 is the fallback.
-2. Order the parts in `hardware/parts_order.csv` (DigiKey upload format; its "Checked" column
+2. Order the parts in `hardware/order/parts_order.csv` (DigiKey upload format; its "Checked" column
    says which listings were confirmed). Swap anything DigiKey flags as unavailable.
 3. Solder the board (the two SOT-23 BSS138s first) and bring it up per `docs/DESIGN.md`.
 
 ## Layout
 
 ```
-justfile                      every command (`just` lists them); firmware/justfile is loaded as `firmware`
+justfile                      every command (`just` lists them, with the `hardware` and
+                              `firmware` modules from hardware/justfile and firmware/justfile)
 ruff.toml                     ruff settings for the Python (hardware/, reference/)
 hardware/pyproject.toml       uv project for the schematic, footprint generator and checks
-hardware/adc_bridge.py        schematic as code (parts, nets, values, notes)
-hardware/netlib.py            tiny netlist library: ERC, KiCad netlist, BOM
-hardware/check_footprints.py  every footprint exists and its pads match the pins
-hardware/out/                 generated: adc_bridge.net, bom.csv, connections.md
-hardware/parts_order.csv      shopping list with part numbers (DigiKey upload format)
-hardware/adc_bridge.kicad_*   KiCad 10 project and board
-hardware/sync_netlist.py      update the board from the netlist (like File > Import > Netlist)
-hardware/place.py             outline, holes and placement; starts over each run
-hardware/freeroute.py         route with Freerouting, widen 24 V, pour GND; starts over each run
-hardware/silk.py              place the silkscreen labels
-hardware/AdcBridge.pretty/    ADC receptacle footprint
-hardware/footprints/          generator for that footprint (checked against Jason's drill file)
-hardware/oshpark/             OSH Park's renders of the board as uploaded
+hardware/schematic/           adc_bridge.py: schematic as code (parts, nets, values, notes);
+                              netlib.py: tiny netlist library (ERC, KiCad netlist, BOM);
+                              check_footprints.py: every footprint exists, pads match pins
+hardware/kicad/               KiCad 10 project and board, fp-lib-table, AdcBridge.pretty/ (the
+                              ADC receptacle footprint)
+hardware/layout/              board scripts on KiCad's Python: sync_netlist.py (update the board
+                              from the netlist), place.py, freeroute.py (route, widen 24 V, pour
+                              GND), silk.py (labels); place and freeroute start over each run
+hardware/footprints/          generator for the ADC footprint (checked against Jason's drill file)
+hardware/order/               parts_order.csv (DigiKey upload format), oshpark/ (OSH Park's
+                              renders of the board as uploaded)
+hardware/out/                 generated: adc_bridge.net, bom.csv, connections.md, DRC report
 firmware/Cargo.toml           cargo workspace for core/ and edidtool/ (pico/ builds separately)
 firmware/core/                no_std library: config, DDC/CI, EDID, the state machine; tests/ run
                               it on the PC against a simulated board
@@ -78,22 +78,22 @@ once). `just firmware sim` downloads Raspberry Pi's RP2040 boot ROM the first ti
 `firmware/sim/board.js` documents each. It checks the Pico glue (pins, PWM sync counter, I2C, ADC)
 from outside; the USB log is not checked there.
 
-The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5);
-the recipes run its scripts with `--project`, and it installs `hardware/netlib.py` into its
-environment (editable) so `symcheck.py` can import it without touching Python's import path. The
+The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5); it
+installs `hardware/schematic/netlib.py` into its environment (editable) so `symcheck.py` can
+import it without touching Python's import path. The
 two reference scripts carry their dependencies inline (`# /// script`), so `uv run` builds a
 throwaway environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
 
 Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested
-with 1.59.0); `just` lists them, including the firmware ones from `firmware/justfile`.
+with 1.59.0); `just` lists them, including the `hardware` and `firmware` modules.
 
 ```
-just check          # netlist + BOM (fails on ERC errors), footprints, ruff, firmware tests,
-                    # clippy and rustfmt
-just fmt            # format the Python with ruff and apply its safe fixes
-just board          # after a schematic change: netlist, sync, place, route, silk, drc
-just drc            # DRC summary; full report in hardware/out/drc.rpt
-just kicad          # open the project in KiCad
+just check                    # netlist + BOM (fails on ERC errors), footprints, ruff, firmware
+                              # tests, clippy and rustfmt
+just fmt                      # format the Python with ruff and apply its safe fixes
+just hardware board           # after a schematic change: netlist, sync, place, route, silk, drc
+just hardware drc             # DRC summary; full report in hardware/out/drc.rpt
+just hardware kicad           # open the project in KiCad
 just firmware test            # 43 tests on the PC
 just firmware sim             # the built firmware in the rp2040js emulator (4 smoke tests)
 just firmware flash           # flash a Pico in BOOTSEL mode, then show its USB log
@@ -103,15 +103,15 @@ just firmware fmt             # rustfmt
 just firmware edid show studio.bin
 ```
 
-`just sync`, `place`, `route` and `silk` run the board steps one at a time. They need KiCad's
-own Python (the `pcbnew` module ships with KiCad 10, not PyPI; the `kicad_python` variable at
-the top of the justfile) and the PCB editor closed. `route` also needs `freerouting` on PATH
+`just hardware sync`, `place`, `route` and `silk` run the board steps one at a time. They need
+KiCad's own Python (the `pcbnew` module ships with KiCad 10, not PyPI; the `kicad_python` variable
+at the top of hardware/justfile) and the PCB editor closed. `route` also needs `freerouting` on PATH
 (AUR `freerouting-bin`; options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
 
 `place` and `route` start over, so hand edits made in KiCad are lost. The `FIXES` and
-`HIGH_CURRENT` tables in `freeroute.py` depend on the current placement and routing.
+`HIGH_CURRENT` tables in `layout/freeroute.py` depend on the current placement and routing.
 
-There is no KiCad schematic: `adc_bridge.py` is the schematic.
+There is no KiCad schematic: `schematic/adc_bridge.py` is the schematic.
 
 ## Wiring off the board
 

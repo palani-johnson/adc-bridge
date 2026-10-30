@@ -1,0 +1,55 @@
+# Hardware tasks; run here or from the repo root as `just hardware <recipe>`.
+#
+# schematic/ and footprints/ run in this folder's uv project. layout/ runs on KiCad's own Python
+# (`kicad_python`): pcbnew ships with KiCad 10, not PyPI. Close the PCB editor before running the
+# layout steps.
+
+kicad_python := "python3"
+pcb := "kicad/adc_bridge.kicad_pcb"
+
+# List the recipes
+default:
+  @just --list --unsorted
+
+# Regenerate netlist, BOM and connection list in out/; fails on ERC errors
+netlist:
+  uv run schematic/adc_bridge.py
+
+# Check every footprint exists and its pads match the pins (default: /usr/share/kicad/footprints)
+footprints *dir:
+  uv run schematic/check_footprints.py {{dir}}
+
+# Netlist and footprint check
+check: netlist footprints
+
+# Update the board from the netlist
+sync:
+  {{kicad_python}} layout/sync_netlist.py
+
+# Outline, holes and placement; starts the layout over
+place:
+  {{kicad_python}} layout/place.py
+
+# Route with Freerouting, widen 24 V, pour GND; starts the routing over
+route:
+  {{kicad_python}} layout/freeroute.py
+
+# Place the silkscreen labels
+silk:
+  {{kicad_python}} layout/silk.py
+
+# Run DRC and print the summary (full report in out/drc.rpt)
+drc:
+  @kicad-cli pcb drc --severity-all -o out/drc.rpt {{pcb}} > /dev/null 2>&1
+  @grep '^\*\* Found' out/drc.rpt
+
+# After a schematic change: netlist, then rebuild the whole board and check it
+board: netlist sync place route silk drc
+
+# Regenerate the ADC receptacle footprint from Jason's Gerbers (self-checks his drill file)
+gen-footprint:
+  uv run footprints/gen_adc_footprint.py
+
+# Open the project in KiCad
+kicad:
+  kicad kicad/adc_bridge.kicad_pro

@@ -1,7 +1,7 @@
 """Route the board with Freerouting, then pour GND on both layers.
 
 Run with KiCad's own Python, with the PCB editor closed, after place.py:
-  just route  (python3 hardware/freeroute.py)
+  just hardware route  (python3 hardware/layout/freeroute.py)
 
 Needs `freerouting` on PATH (tested with freerouting-bin 2.2.4 from the AUR; command-line options:
 https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
@@ -22,11 +22,11 @@ from pathlib import Path
 
 import pcbnew
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
-DSN = os.path.join(HERE, "out", "adc_bridge.dsn")
-SES = os.path.join(HERE, "out", "adc_bridge.ses")
-LOG = os.path.join(HERE, "out", "freerouting.log")
+HARDWARE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PCB = os.path.join(HARDWARE, "kicad", "adc_bridge.kicad_pcb")
+DSN = os.path.join(HARDWARE, "out", "adc_bridge.dsn")
+SES = os.path.join(HARDWARE, "out", "adc_bridge.ses")
+LOG = os.path.join(HARDWARE, "out", "freerouting.log")
 X0, Y0, W, H = 100.0, 100.0, 89.0, 65.0  # must match place.py
 VIA_D, VIA_DRILL = 0.8, 0.4
 STITCH_STEP, STITCH_ROOM = 5.0, 1.0  # grid pitch, free space around a stitching via (mm)

@@ -9,7 +9,7 @@ tails on ground.
 Origin = pin 1. +x runs along a row toward pin 10, +y runs toward the board edge (KiCad's
 y axis points down). Dimensions in inches from the Gerbers, converted to mm.
 
-  uv run --project hardware hardware/footprints/gen_adc_footprint.py
+  just hardware gen-footprint  (uv run --project hardware hardware/footprints/gen_adc_footprint.py)
 """
 
 import os
@@ -146,7 +146,7 @@ def self_check():
 if __name__ == "__main__":
   self_check()
   here = os.path.dirname(os.path.abspath(__file__))
-  lib = os.path.join(here, "..", "AdcBridge.pretty")
+  lib = os.path.join(here, "..", "kicad", "AdcBridge.pretty")
   os.makedirs(lib, exist_ok=True)
   path = os.path.join(lib, NAME + ".kicad_mod")
   with open(path, "w") as f:

@@ -1,7 +1,7 @@
 """Update the board from out/adc_bridge.net, like KiCad's File > Import > Netlist.
 
 Run with KiCad's own Python, with the PCB editor closed:
-  just sync  (python3 hardware/sync_netlist.py)
+  just hardware sync  (python3 hardware/layout/sync_netlist.py)
 
 Footprints are matched to netlist components by their unique ID (the netlist's tstamps), as
 KiCad does. A match with the same footprint keeps its position; parts no longer in the
@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pcbnew
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(HERE, "adc_bridge.kicad_pcb")
-NET = os.path.join(HERE, "out", "adc_bridge.net")
-LIBS = {"AdcBridge": os.path.join(HERE, "AdcBridge.pretty")}
+HARDWARE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PCB = os.path.join(HARDWARE, "kicad", "adc_bridge.kicad_pcb")
+NET = os.path.join(HARDWARE, "out", "adc_bridge.net")
+LIBS = {"AdcBridge": os.path.join(HARDWARE, "kicad", "AdcBridge.pretty")}
 SYSLIB = "/usr/share/kicad/footprints"
 
 

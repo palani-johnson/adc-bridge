@@ -1,7 +1,7 @@
 """Check that every footprint in the design exists and that its pad names match the part's pins.
 
-  just footprints                       # uses /usr/share/kicad/footprints
-  just footprints /path/to/footprints   # any KiCad 7-10 footprint folder
+  just hardware footprints                       # uses /usr/share/kicad/footprints
+  just hardware footprints /path/to/footprints   # any KiCad 7-10 footprint folder
 
 Rev A passes against the KiCad 10.0.5 library. KiCad 7 names the USB-B and USB-C shield pads
 "5" and "S1" instead of "SH", so use KiCad 10 (or rename those two pins).
@@ -26,7 +26,7 @@ def main(lib_root):
   for fp in sorted({p.footprint for p in d.parts.values()}):
     lib, name = fp.split(":")
     root = (
-      os.path.join(HERE, "AdcBridge.pretty")
+      os.path.join(os.path.dirname(HERE), "kicad", "AdcBridge.pretty")
       if lib == "AdcBridge"
       else os.path.join(lib_root, lib + ".pretty")
     )

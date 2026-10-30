@@ -132,7 +132,7 @@ designs"). Rev A kept the RTD2166. In rev B, interlaced output depends on the do
 
 ## Circuit (rev B)
 
-Schematic as code: `hardware/adc_bridge.py`, 42 parts, all through-hole except two BSS138s
+Schematic as code: `hardware/schematic/adc_bridge.py`, 42 parts, all through-hole except two BSS138s
 (SOT-23). Pin numbers are checked against the KiCad 10 symbols for the Pico, IRF4905, 2N7000,
 BSS138 and TSR 1.
 
@@ -181,7 +181,7 @@ J3 (VBUS unused, D−, D+, GND) and on to ADC 22, 21 and 23. The display's hub i
 
 ### ADC footprint
 
-`hardware/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA`, derived from Jason Olshefsky's BatchPCB
+`hardware/kicad/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA`, derived from Jason Olshefsky's BatchPCB
 Gerbers (`reference/jason-olshefsky-gerbers/`) by `hardware/footprints/gen_adc_footprint.py`,
 which checks every hole against his drill file. Its dashed Dwgs.User line is the board edge.
 
@@ -242,9 +242,9 @@ bad modes.
 
 ## Layout and ordering
 
-KiCad 10 project `hardware/adc_bridge.kicad_pro`, 2 layers, 1.6 mm, 89 × 65 mm with an M3 hole
-in each corner. After a schematic change, with the PCB editor closed: `just board` (netlist, sync,
-place, route, silk, DRC). Design rules are PCBWay's published limits;
+KiCad 10 project `hardware/kicad/adc_bridge.kicad_pro`, 2 layers, 1.6 mm, 89 × 65 mm with an M3
+hole in each corner. After a schematic change, with the PCB editor closed: `just hardware board`
+(netlist, sync, place, route, silk, DRC; the scripts are in `hardware/layout/`). Design rules are PCBWay's published limits;
 the net classes route at 0.16 mm clearance (0.3 mm for 24 V) so Freerouting's rounding stays
 inside them.
 
@@ -255,7 +255,7 @@ video, sync and DDC traces. The 5 V module and level shifters sit between that s
 Pico; the dividers sit to the Pico's right.
 
 Routing: Freerouting 2.2.4 (AUR `freerouting-bin`, run from its command line by
-`hardware/freeroute.py`). Widths from the net classes: 24 V 1.5 mm (0.3 mm clearance), GND and
+`hardware/layout/freeroute.py`). Widths from the net classes: 24 V 1.5 mm (0.3 mm clearance), GND and
 supplies 0.5 mm, RGB 0.5 mm, USB 0.3 mm, the rest 0.2 mm. GND pours on both layers with
 stitching vias. One link Freerouting can't make with this placement (VGA pin 12 to the DDC
 data net, boxed in on the bottom layer) is laid as a locked top-layer track first; see `FIXES`
@@ -278,7 +278,7 @@ Upload `adc_bridge.kicad_pcb` directly; OSH Park uses the saved zone fills, so r
 save after any hand edit. Their 2 oz / 0.8 mm option is the same price but too thin for the
 heavy right-angle VGA and ADC connectors. Hand-solder everything; the two BSS138s first.
 
-Parts: `hardware/parts_order.csv`, with exact part numbers in DigiKey upload format, plus the
+Parts: `hardware/order/parts_order.csv`, with exact part numbers in DigiKey upload format, plus the
 off-board brick, DIN jack, USB-C breakout and wire. The VGA socket is a Kycon K61X-E15S-NJ: its
 drawing matches the footprint's pin pitch, mounting holes and pin order; its rows are 1.95 mm
 apart against the footprint's 1.90 mm, which the 1.0 mm holes absorb.
