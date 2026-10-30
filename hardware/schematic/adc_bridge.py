@@ -66,7 +66,7 @@ j = d.part(
   "24V IN",
   "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal",
   [(1, "+24V", P), (2, "GND", P)],
-  mpn="Phoenix 1715019 (MKDS 1,5/ 2, 5.0 mm)",
+  mpn="Phoenix 1715022 (MKDS 1,5/ 2, 5.0 mm)",
   note="from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3",
   lib="Connector",
   sym="Screw_Terminal_01x02",

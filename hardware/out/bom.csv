@@ -10,7 +10,7 @@ D3,1,1N5817,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,1N5817,,,
 D4,1,LED green,LED_THT:LED_D3.0mm,,,,ACTIVE
 D5,1,LED amber,LED_THT:LED_D3.0mm,,,,STATUS
 F1,1,7.5A mini blade,Fuse:Fuseholder_Blade_Mini_Keystone_3568,Keystone 3568 holder + 7.5 A mini blade fuse,,,standard car mini blade fuse
-J1,1,24V IN,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal","Phoenix 1715019 (MKDS 1,5/ 2, 5.0 mm)",,,"from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"
+J1,1,24V IN,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal","Phoenix 1715022 (MKDS 1,5/ 2, 5.0 mm)",,,"from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"
 J2,1,VGA IN,Connector_Dsub:DSUB-15-HD_Socket_Horizontal_P2.29x1.90mm_EdgePinOffset3.03mm_Housed_MountingHolesOffset4.94mm,Kycon K61X-E15S-NJ,,,"right-angle DE-15 socket with 4-40 jackscrews; rows 1.95 mm on the part vs 1.90 mm in the footprint, fits the 1.0 mm holes; the DP-to-VGA cable plugs in here"
 J3,1,USB-C breakout,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,,,"to a USB-C breakout with data lines: VBUS unused, D-, D+, GND"
 J4,1,ADC female,AdcBridge:ADC_JAE_DV3R035N11_RA,JAE DV3R035N11,,,right-angle PCB-mount ADC receptacle (owned); footprint from Jason Olshefsky's board

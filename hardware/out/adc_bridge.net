@@ -1,5 +1,5 @@
 (export (version "E")
-  (design (source "adc_bridge.py") (date "2026-10-29") (tool "adc-bridge netlib")
+  (design (source "adc_bridge.py") (date "2026-10-30") (tool "adc-bridge netlib")
     (sheet (number "1") (name "/") (tstamps "/") (title_block (title "ADC bridge rev B") (rev "B"))))
   (components
     (comp (ref "A1")
@@ -82,7 +82,7 @@
     (comp (ref "J1")
       (value "24V IN")
       (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal")
-      (fields (field (name "MPN") "Phoenix 1715019 (MKDS 1,5/ 2, 5.0 mm)") (field (name "LCSC") "") (field (name "Note") "from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"))
+      (fields (field (name "MPN") "Phoenix 1715022 (MKDS 1,5/ 2, 5.0 mm)") (field (name "LCSC") "") (field (name "Note") "from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"))
       (libsource (lib "Connector") (part "Screw_Terminal_01x02") (description "from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3"))
       (sheetpath (names "/") (tstamps "/"))
       (tstamps "4b4ad19b-ff89-5a95-9ee2-24badaaa3362"))
