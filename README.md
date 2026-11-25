@@ -116,8 +116,11 @@ There is no KiCad schematic: `schematic/adc_bridge.py` is the schematic.
 ## Wiring off the board
 
 - **24 V**: Mean Well GST160A24-R7B into a panel-mount Kycon KPJX-PM-4S-S DIN jack, 18 AWG to the
-  J1 terminal block. On the R7B plug, pins 1 and 4 are +V and pins 2 and 3 are −V: jack 1+4 to
-  J1-1, 2+3 to J1-2. Fuse: 7.5 A mini blade.
+  J1 terminal block. The jack's cups form two pairs, +V and −V: seen from the back with the two
+  closer cups at the top, the left two and the right two (Mean Well numbers the plug 1+4 = +V,
+  2+3 = −V; Kycon numbers the jack differently, so go by position). Confirm
+  with a meter, then +V to the right terminal and −V to the left. Diagram and steps:
+  `docs/SOLDERING.md`, "Wiring the off-board parts". Fuse: 7.5 A mini blade.
 - **Video**: PC DisplayPort → DP-male-to-VGA-male converter cable → J2. Set the PC to
   1600×1200@65 or 1280×1024@75.
 - **USB**: Adafruit 4090 USB-C breakout, data lines wired to J3: pin 2 D−, pin 3 D+, pin 4 GND

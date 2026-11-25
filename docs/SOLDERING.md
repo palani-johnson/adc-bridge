@@ -167,7 +167,8 @@ twice.
 
 **F1, fuse holder (Keystone 3568)**
 
-- Location: back-left corner. Four pins; it only fits one way.
+- Location: back-left corner. Four pins. It is symmetric (one clip across each pair of holes),
+  so either way round works.
 - Use plenty of heat and solder: the full 24 V current goes through it. **Leave the fuse out**
   until the power test in "After soldering".
 
@@ -239,9 +240,26 @@ its headers (all 40 pins from the top) and continue with bring-up step 3.
 
 ## Wiring the off-board parts
 
-- **J1, 24 V in** (from the panel DIN jack, 18 AWG): left terminal = −V / ground (jack pins
-  2+3), right terminal = +24 V (jack pins 1+4). Don't tin stranded wire going into a screw
-  terminal (the solder creeps and the screw loosens); use a ferrule or bare twisted strands.
+![Pin diagram: the brick plug and DIN jack, and J3 to the USB-C breakout](img/off-board-pins.png)
+
+- **J1, 24 V in** (from the panel DIN jack, 18 AWG): left terminal = −V / ground, right
+  terminal = +24 V. Don't tin stranded wire going into a screw terminal (the solder creeps and
+  the screw loosens); use a ferrule or bare twisted strands.
+- **The DIN jack's 4 cups are two pairs**: two carry +24 V, two carry ground. Hold the jack as
+  in the diagram: solder cups facing you, mounting ears left and right, and the two cups that
+  sit closer together (A, B) at the top. The pairs are the **left two cups (A + C)** and the
+  **right two cups (B + D)**. Join each pair with a short wire, then run one wire per pair to J1.
+  - **Never join A to B** (the close cups: one is +24 V, one is ground), and never a diagonal
+    (A–D or B–C). Either one shorts the brick.
+  - **Ignore pin numbers.** Mean Well numbers the plug 1+4 = +V and 2+3 = −V, but Kycon numbers
+    the jack differently, with 1 and 4 on a diagonal.
+  - **Check with a meter before wiring J1.** With nothing soldered yet, plug the brick into the
+    jack and switch it on. Set the meter to DC volts. A to C should read 0 V, and B to D 0 V
+    (those are the pairs). A to B should read 24 V. Put the black probe on A and the red on B:
+    +24 V means the right pair (B + D) is +24 V; −24 V means the left pair is. Unplug the brick
+    and mark the +24 V pair with a pen before soldering. It goes to J1's right terminal, and the
+    other pair goes to the left terminal.
 - **J3, USB**: from the USB-C breakout, pin 2 = D−, pin 3 = D+, pin 4 = GND. Pin 1 (square,
-  left) is VBUS, leave it unconnected.
+  left) is VBUS, leave it unconnected. On the breakout, use the pins printed D−, D+ and GND,
+  and leave VBUS, CC1, CC2 and SBU unconnected.
 - Full details: "Wiring off the board" in `README.md`.

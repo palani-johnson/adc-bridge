@@ -140,7 +140,9 @@ BSS138 and TSR 1.
 
 - **Input**: Mean Well GST160A24-R7B (24 V 6.67 A, DIN-4) into a panel-mount Kycon KPJX-PM-4S
   jack on the enclosure, 18 AWG to the J1 terminal block. R7B plug: +V on pins 1 and 4, −V on
-  pins 2 and 3. Wire jack 1+4 → J1-1, 2+3 → J1-2.
+  pins 2 and 3, one pair per row (GST160A datasheet; −V is tied to mains earth in the brick).
+  Kycon numbers the jack differently, with 1 and 4 on a diagonal, so the jack is wired by position:
+  +V pair → J1-1, −V pair → J1-2 (`docs/SOLDERING.md`).
 - **Fuse**: 7.5 A car mini blade fuse in a Keystone 3568 holder. 220 µF 50 V bulk after it.
 - **Display switch**: IRF4905 P-FET (TO-220, ~0.45 W at 4.7 A, no heatsink). 10 kΩ holds the
   gate at the source; a 2N7000 pulls it to VIN/2 through another 10 kΩ (Vgs about −12 V, 15 V

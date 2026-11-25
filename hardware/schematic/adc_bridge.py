@@ -60,14 +60,16 @@ for s in ("GND", "VIN", "+5V", "+3V3", "PICO_VSYS"):
 
 # ================================================================ 1. 24 V in
 # The Mean Well GST160A24-R7B plugs into a panel-mount Kycon KPJX-PM-4S DIN jack on the
-# enclosure, wired with 18 AWG to this terminal block: jack pins 1+4 (+V) -> J1-1, 2+3 -> J1-2.
+# enclosure, wired with 18 AWG to this terminal block: the jack's +V pair -> J1-1, -V pair -> J1-2.
+# The pairs are by position (one row each). Mean Well numbers the plug 1+4 = +V, 2+3 = -V, but
+# Kycon numbers the jack differently, with 1 and 4 on a diagonal; see docs/SOLDERING.md.
 j = d.part(
   "J",
   "24V IN",
   "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal",
   [(1, "+24V", P), (2, "GND", P)],
   mpn="Phoenix 1715022 (MKDS 1,5/ 2, 5.0 mm)",
-  note="from the panel DIN jack: 1 = jack pins 1+4, 2 = jack pins 2+3",
+  note="from the panel DIN jack: 1 = its +V pair, 2 = its -V pair (by position, check with a meter)",
   lib="Connector",
   sym="Screw_Terminal_01x02",
 )
