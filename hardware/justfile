@@ -46,6 +46,11 @@ drc:
 # After a schematic change: netlist, then rebuild the whole board and check it
 board: netlist sync place route silk drc
 
+# Render the front silkscreen and pads to docs/img/silkscreen.png (the map in docs/SOLDERING.md)
+silk-png:
+  kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet --layers F.Mask,F.SilkS,Edge.Cuts -o out/silkscreen.svg {{pcb}}
+  rsvg-convert -w 1600 -b '#2b1d45' out/silkscreen.svg -o ../docs/img/silkscreen.png
+
 # Regenerate the ADC receptacle footprint from Jason's Gerbers (self-checks his drill file)
 gen-footprint:
   uv run footprints/gen_adc_footprint.py

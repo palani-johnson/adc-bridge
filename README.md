@@ -29,7 +29,7 @@ Next:
    clock)? If not, 1280×1024@75 is the fallback.
 2. Order the parts in `hardware/order/parts_order.csv` (DigiKey upload format; its "Checked" column
    says which listings were confirmed). Swap anything DigiKey flags as unavailable.
-3. Solder the board (the two SOT-23 BSS138s first) and bring it up per `docs/DESIGN.md`.
+3. Solder the board per `docs/SOLDERING.md` and bring it up per `docs/DESIGN.md`.
 
 ## Layout
 
