@@ -220,6 +220,11 @@ The two big connectors go last. Both have closely spaced pins, so bridges are th
 
 ## Checking your work
 
+The finished board, held the same way as the map at the top (back edge up). The Pico here is
+already soldered on and the fuse fitted; the steps below say what to do in that case.
+
+![The soldered board, back edge up, matching the silkscreen map](img/board-soldered.jpg)
+
 Before any power goes on:
 
 1. Look over every joint with the magnifier. Pay most attention to the VGA and ADC pins, the Pico
@@ -237,6 +242,11 @@ Pico**: fit the fuse, apply 24 V and check for 5.0 V at the TSR output and nothi
 1/2. If you don't have a current-limited bench supply, use the Mean Well brick with the fuse
 fitted, and unplug at once if anything gets hot or smells. Only after that, solder the Pico onto
 its headers (all 40 pins from the top) and continue with bring-up step 3.
+
+If the Pico is already soldered on, do bring-up steps 1 and 2 with it fitted. The TSR 1-2450 is a
+regulated module, so the risk is small. Probe the 5 V at C4's left pad rather than at the TSR
+pins, watch the Pico's LED and feel U1, D3 and the Pico in the first seconds, and unplug at once
+if anything gets hot. A good result is 5.0 V at C4 (the TSR output, before D3).
 
 ## Wiring the off-board parts
 
