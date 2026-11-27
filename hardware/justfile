@@ -51,7 +51,7 @@ silk-png:
   kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet --layers F.Mask,F.SilkS,Edge.Cuts -o out/silkscreen.svg {{pcb}}
   rsvg-convert -w 1600 -b '#2b1d45' out/silkscreen.svg -o ../docs/img/silkscreen.png
 
-# Laser-cut case from the board: out/case_cut.svg (cut sheet) and ../docs/img/case.png (render)
+# Laser-cut case (build123d): out/case_cut.svg (cut sheet) and ../docs/img/case.svg (drawing)
 case:
   uv run case/case.py
 

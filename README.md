@@ -47,8 +47,9 @@ hardware/layout/              board scripts on KiCad's Python: sync_netlist.py (
                               from the netlist), place.py, freeroute.py (route, widen 24 V, pour
                               GND), silk.py (labels); place and freeroute start over each run
 hardware/footprints/          generator for the ADC footprint (checked against Jason's drill file)
-hardware/case/                case.py: laser-cut 2 mm wood case from the board's connector
-                              positions; writes out/case_cut.svg and docs/img/case.png
+hardware/case/                case.py: laser-cut 2 mm wood case, modelled in build123d from the
+                              board's connector positions; writes out/case_cut.svg (cut sheet)
+                              and docs/img/case.svg (drawing); adc-bridge-case.xs (xTool Studio)
 hardware/order/               parts_order.csv (DigiKey upload format), oshpark/ (OSH Park's
                               renders of the board as uploaded)
 hardware/out/                 generated: adc_bridge.net, bom.csv, connections.md, DRC report
