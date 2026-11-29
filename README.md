@@ -4,21 +4,23 @@ This project lets a modern PC operate the Apple Studio Display 17" CRT (M7768, A
 
 This is rev B. We stopped work on rev A (custom DP chip, 4-layer, factory assembly) because of its cost and complexity. Rev A is in git history under the `rev-a` tag (`git checkout rev-a -- archive`). [`docs/DESIGN.md`](docs/DESIGN.md) tells how the design works and gives the research and the decisions.
 
-## Status (29 Oct 2026)
+## Status (29 Nov 2026)
 
 Done:
 
 - Schematic as code: 42 parts, 35 nets, no ERC errors. Each footprint is checked against KiCad 10.
 - Scripts placed, routed (Freerouting 2.2.4), poured and labelled the board. DRC: no errors, all pads connected, only cosmetic notices.
-- The boards are ordered from OSH Park (standard 2-layer, 1.6 mm, 1 oz). Their previews of the uploaded board are in [`hardware/order/oshpark/`](hardware/order/oshpark/).
-- The DP-male-to-VGA-male cable is bought.
-- The Pico firmware is in Rust (Embassy). 43 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator. It has not run on a real Pico yet.
+- The boards came from OSH Park (standard 2-layer, 1.6 mm, 1 oz). Their previews of the uploaded board are in [`hardware/order/oshpark/`](hardware/order/oshpark/).
+- The parts in [`hardware/order/parts_order.csv`](hardware/order/parts_order.csv) and the DP-male-to-VGA-male cable are bought.
+- One board is fully soldered, with the Pico installed ([`docs/SOLDERING.md`](docs/SOLDERING.md)).
+- The laser-cut wooden case is modelled in build123d ([`case/`](case/)).
+- The Pico firmware is in Rust (Embassy). 43 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator.
 
 Next:
 
-1. Test the DP-to-VGA cable. Find out if the PC accepts a 1600×1200@65 mode through it (175.5 MHz pixel clock). If not, use 1280×1024@75.
-2. Order the parts in [`hardware/order/parts_order.csv`](hardware/order/parts_order.csv) (DigiKey upload format). Its "Checked" column shows which listings are confirmed. Replace each part that DigiKey shows as unavailable.
-3. Solder the board as in [`docs/SOLDERING.md`](docs/SOLDERING.md). Check it as in [`docs/CONTINUITY.md`](docs/CONTINUITY.md). Then do the bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up).
+1. Check the soldered board with a multimeter as in [`docs/CONTINUITY.md`](docs/CONTINUITY.md).
+2. Do the bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up). This is also the first time that the firmware runs on a real Pico.
+3. Test the DP-to-VGA cable. Find out if the PC accepts a 1600×1200@65 mode through it (175.5 MHz pixel clock). If not, use 1280×1024@75.
 
 ## Layout
 
