@@ -252,23 +252,28 @@ if anything gets hot. A good result is 5.0 V at C4 (the TSR output, before D3).
 
 ![Pin diagram: the brick plug and DIN jack, and J3 to the USB-C breakout](img/off-board-pins.png)
 
-- **J1, 24 V in** (from the panel DIN jack, 18 AWG): left terminal = −V / ground, right
-  terminal = +24 V. Don't tin stranded wire going into a screw terminal (the solder creeps and
-  the screw loosens); use a ferrule or bare twisted strands.
-- **The DIN jack's 4 cups are two pairs**: two carry +24 V, two carry ground. Hold the jack as
-  in the diagram: solder cups facing you, mounting ears left and right, and the two cups that
-  sit closer together (A, B) at the top. The pairs are the **left two cups (A + C)** and the
-  **right two cups (B + D)**. Join each pair with a short wire, then run one wire per pair to J1.
+- **J1, 24 V in**: left terminal = ground, right terminal = +24 V (J1 pin 1, the square pad, is
+  +24 V). Don't tin stranded wire going into a screw terminal (the solder creeps and the screw
+  loosens); use a ferrule or bare twisted strands.
+- **The DIN jack's 4 cups are two pairs.** Hold the jack as in the diagram: solder cups facing
+  you, mounting ears left and right, and the two cups that sit closer together (A, B) at the top.
+  - **Right pair, B + D = +24 V (red). Left pair, A + C = ground (black).** OnLogic's pinout for
+    the same socket (mating plug Kycon KPPX-4P) shows, looking into the front with the closer
+    pins at the top, DC+ on the left two pins and DC− on the right two; from the back that swaps.
+  - **Wire: 20 AWG silicone stranded, one wire per cup** (the cups take up to 18 AWG, which is a
+    tight fit). Twist the two red wires together into J1's right terminal and the two black wires
+    into the left. Two 20 AWG wires per side carry more than one 18 AWG. Slide heat-shrink over
+    each cup before soldering.
   - **Never join A to B** (the close cups: one is +24 V, one is ground), and never a diagonal
     (A–D or B–C). Either one shorts the brick.
   - **Ignore pin numbers.** Mean Well numbers the plug 1+4 = +V and 2+3 = −V, but Kycon numbers
     the jack differently, with 1 and 4 on a diagonal.
-  - **Check with a meter before wiring J1.** With nothing soldered yet, plug the brick into the
+  - **Check with a meter before soldering.** With nothing soldered yet, plug the brick into the
     jack and switch it on. Set the meter to DC volts. A to C should read 0 V, and B to D 0 V
-    (those are the pairs). A to B should read 24 V. Put the black probe on A and the red on B:
-    +24 V means the right pair (B + D) is +24 V; −24 V means the left pair is. Unplug the brick
-    and mark the +24 V pair with a pen before soldering. It goes to J1's right terminal, and the
-    other pair goes to the left terminal.
+    (those are the pairs). Black probe on A, red on B: it must read **+24 V**. If it reads
+    −24 V, stop: the pairs are the other way round, so swap the colours.
+  - **After soldering, before plugging in:** with the meter on continuity, each red wire beeps to
+    J1's right screw, each black wire to the left screw, and red to black does not beep.
 - **J3, USB**: from the USB-C breakout, pin 2 = D−, pin 3 = D+, pin 4 = GND. Pin 1 (square,
   left) is VBUS, leave it unconnected. On the breakout, use the pins printed D−, D+ and GND,
   and leave VBUS, CC1, CC2 and SBU unconnected.
