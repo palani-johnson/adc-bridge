@@ -58,14 +58,14 @@ impl Default for Config {
   }
 }
 
-/// EDID tools (`edidtool` on the PC, and the long-press EDID dump on the board). The board itself does not change the EDID the PC sees; a sanitised copy can be loaded on the PC as an override.
+/// EDID tools (`edidtool` on the PC, and the long-press EDID dump on the board). The board does not change the EDID that the PC sees. You can load a sanitised copy on the PC as an override.
 ///
-/// `allow_interlaced` keeps interlaced timings that are inside the H window (the display's own EDID has none, so this matters mostly for `extra_modes`). Whether the DP-to-VGA cable passes an interlaced stream depends on the cable: test it.
-/// `pclk_max_mhz` is the EDID pixel-clock ceiling: set it to what the cable's DAC handles.
+/// `allow_interlaced` keeps interlaced timings that are in the H window. The EDID of the display has no interlaced timings, thus this setting is important mostly for `extra_modes`. Some DP-to-VGA cables pass an interlaced stream and some do not, so test the cable.
+/// `pclk_max_mhz` is the maximum EDID pixel clock. Set it to the maximum of the DAC in the cable.
 pub const EDID_POLICY: Policy<'static> =
   Policy { allow_interlaced: false, pclk_max_mhz: 180, extra_modes: EXTRA_MODES };
 
-/// Modes added to the EDID after the preferred one (the EDID has room for two extras). Vertical numbers are per field for interlaced modes. All of these are ~80 kHz horizontal.
+/// Modes that the EDID gets after the preferred mode (the EDID has space for two more). For interlaced modes, the vertical values are for each field. All of these modes are approximately 80 kHz horizontal.
 pub const EXTRA_MODES: &[Mode] = &[
   // 4:3, 151.6 MHz:
   // Mode::new("1440x1080@71", 151_600, 1440, 455, 32, 152, 1080, 45, 1, 3, false),

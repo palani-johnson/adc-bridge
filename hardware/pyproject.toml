@@ -6,8 +6,8 @@ requires-python = ">=3.11"
 dependencies = []
 
 # schematic/ (adc_bridge.py, netlib.py, check_footprints.py) and footprints/ run here (standard library only).
-# The layout/ scripts (sync_netlist, place, freeroute, silk) run on KiCad's own Python instead, because pcbnew ships with KiCad and is not on PyPI.
-# netlib is installed into this project's environment (editable), so scripts outside schematic/ that run adc_bridge.py (reference/scripts/symcheck.py) can import it.
+# The layout/ scripts (sync_netlist, place, freeroute, silk) run on the Python of KiCad, because pcbnew is part of KiCad and is not on PyPI.
+# netlib is installed into the environment of this project (editable). Thus scripts outside schematic/ that run adc_bridge.py (reference/scripts/symcheck.py) can import it.
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

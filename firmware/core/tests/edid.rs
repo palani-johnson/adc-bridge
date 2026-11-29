@@ -30,7 +30,7 @@ fn fallback_is_valid_and_in_window() {
   assert_eq!(e[126], 0);
 }
 
-/// The fallback with old established modes, a 48 kHz standard timing, a 1024x768 preferred DTD and an extension block appended.
+/// The fallback, with old established modes, a 48 kHz standard timing, a 1024x768 preferred DTD and an extension block added at the end.
 fn messy_edid() -> Vec<u8> {
   let mut e = edid::fallback(&DEFAULT);
   e[0x23] = 0xFF; // every old established mode

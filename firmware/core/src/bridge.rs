@@ -11,10 +11,10 @@
 //!                                                                          |
 //!                                                          no ACK at all   v
 //!                                                                        Fault (retry later)
-//!   Either button toggles: on -> soft-off, 24 V cut, HeldOff; HeldOff/Off -> power up again. A long press logs the display's EDID.
+//!   A short press on a button changes the state: on -> soft-off, 24 V cut, HeldOff; HeldOff/Off -> power up again. A long press logs the EDID of the display.
 //! ```
 //!
-//! The wake is DDC/CI Set VCP 0xD6 = 0x01 written blind to 0x37 on the display's DDC pins. The display gives no confirmation, so every attempt sends all `wake_retries` writes.
+//! The wake is DDC/CI Set VCP 0xD6 = 0x01, written to 0x37 on the DDC pins of the display without a check. The display sends no confirmation, thus each attempt sends all `wake_retries` writes.
 //!
 //! Time is milliseconds since boot as a `u64`: it does not wrap in any realistic uptime.
 
@@ -55,7 +55,7 @@ impl fmt::Display for State {
   }
 }
 
-/// The board as the state machine sees it. The Pico implements it with real pins; the tests implement it with a simulated board.
+/// The board, as the state machine sees it. The Pico implements it with real pins. The tests implement it with a simulated board.
 pub trait Hardware {
   /// Switches the display's 24 V (MON_EN high = on).
   fn set_display_power(&mut self, on: bool);

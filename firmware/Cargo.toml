@@ -1,4 +1,4 @@
-# Host-side crates. pico/ is built separately for the RP2040 (thumbv6m-none-eabi), with its own .cargo/config.toml, so it is excluded here.
+# Host-side crates. pico/ is not in this workspace, because it builds separately for the RP2040 (thumbv6m-none-eabi) with its own .cargo/config.toml.
 [workspace]
 resolver = "3"
 members = ["core", "edidtool"]

@@ -1,6 +1,6 @@
 //! DDC/CI (VESA DDC/CI 1.1) packet building.
 //!
-//! The Studio Display 17" ADC only acts on VCP 0xD6 (power mode) over I2C and does not answer the capability probe, so the packet is written blind and no reply is awaited.
+//! Over I2C, the Studio Display 17" ADC accepts only VCP 0xD6 (power mode), and it does not answer the capability probe. Thus the firmware writes the packet without a check and does not wait for a reply.
 
 /// 7-bit I2C address of the DDC/CI endpoint.
 pub const DDCCI_ADDR: u8 = 0x37;

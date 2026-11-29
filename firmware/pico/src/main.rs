@@ -1,6 +1,6 @@
 //! ADC bridge firmware for the Raspberry Pi Pico (RP2040), rev B board.
 //!
-//! Wires the board's pins to the state machine in `adc-bridge-core` and steps it at 10 Hz. Logs go to the Pico's USB port as a serial device (any terminal at any baud rate); a status line is logged every 10 s and a long press on either button logs the display's EDID.
+//! Connects the pins of the board to the state machine in `adc-bridge-core` and steps it at 10 Hz. The log goes to the USB port of the Pico as a serial device (any terminal, any baud rate). The log gets a status line each 10 s. A long press on a button logs the EDID of the display.
 //!
 //! Pin map (must match the gpio map in hardware/schematic/adc_bridge.py):
 //!

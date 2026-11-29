@@ -1,4 +1,4 @@
-//! EDID helper for the ADC bridge, run on a PC. Uses the same EDID code as the Pico firmware (`adc-bridge-core`), with the policy from `core/src/config.rs`.
+//! EDID tool for the ADC bridge, for use on a PC. It uses the same EDID code as the Pico firmware (`adc-bridge-core`), with the policy from `core/src/config.rs`.
 
 use std::fmt::Write as _;
 use std::process::ExitCode;

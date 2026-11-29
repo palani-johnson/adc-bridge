@@ -1,9 +1,9 @@
 """Generate the KiCad footprint for the JAE DV3R035N11 right-angle ADC receptacle.
 
-Geometry is taken from Jason Olshefsky's BatchPCB Gerbers for his ADC adapter (Eagle, 2012), whose footprint has been built and used with real ADC displays.
-The pad-to-pin map was derived by tracing that board's copper: ADC pins 9/19/10 and C1-C4 land on VGA pins 12/15/14 and 3/2/13/1, pins 1/2 on the power jack centre, pins 6/16/20/23/26 and both C5 tails on ground.
+The geometry comes from Jason Olshefsky's BatchPCB Gerbers for his ADC adapter (Eagle, 2012). People built his board and used it with real ADC displays.
+The pad-to-pin map comes from a trace of the copper on that board. ADC pins 9/19/10 and C1-C4 connect to VGA pins 12/15/14 and 3/2/13/1. Pins 1/2 connect to the centre of the power jack. Pins 6/16/20/23/26 and both C5 tails connect to ground.
 
-Origin = pin 1. +x runs along a row toward pin 10, +y runs toward the board edge (KiCad's y axis points down). Dimensions in inches from the Gerbers, converted to mm.
+Origin = pin 1. +x goes along a row toward pin 10, and +y goes toward the board edge (the KiCad y axis points down). The dimensions are in inches from the Gerbers, converted to mm.
 
   just hardware gen-footprint  (uv run --project hardware hardware/footprints/gen_adc_footprint.py)
 """
@@ -33,7 +33,7 @@ pads += [
 EDGE_Y = 0.385  # board edge / connector face, from pin 1
 BODY_X0, BODY_X1, BODY_Y0 = -0.38, 1.28, -0.069
 
-# drill / pad in mm. Jason used 0.0425" pads on 0.9 mm holes (0.09 mm ring); widened to 1.2 mm for a 0.15 mm ring, which leaves 0.70 mm between pads at the 1.905 mm pitch.
+# drill / pad in mm. Jason used 0.0425" pads on 0.9 mm holes (0.09 mm ring). These pads are 1.2 mm, for a 0.15 mm ring. This leaves 0.70 mm between pads at the 1.905 mm pitch.
 SPEC = {
   "sig": (0.90, 1.20),
   "ana": (0.70, 1.10),

@@ -1,4 +1,4 @@
-//! Puts memory.x where the linker finds it and adds the cortex-m-rt and RP2040 link scripts (from Embassy's rp examples, without defmt).
+//! Puts memory.x where the linker can find it, and adds the cortex-m-rt and RP2040 link scripts (from the Embassy rp examples, without defmt).
 
 use std::env;
 use std::fs;

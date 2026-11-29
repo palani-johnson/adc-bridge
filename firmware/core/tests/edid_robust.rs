@@ -1,4 +1,4 @@
-//! The EDID code on random input. On the Pico a panic resets the board, and the EDID comes from whatever the display (or a confused DDC bus) sends, so nothing here may panic. Tests run with overflow checks, so integer overflow counts as a panic too.
+//! The EDID code with random input. On the Pico, a panic resets the board. The EDID comes from the display or from a DDC bus with errors, and can contain any data. Thus nothing here can panic. The tests run with overflow checks, so an integer overflow is also a panic.
 
 use adc_bridge_core::edid::{self, Edid, Policy};
 
@@ -25,7 +25,7 @@ impl Rng {
   }
 }
 
-/// A plausible EDID: the fallback with random bytes in the timing, descriptor and extension fields, so more inputs get past the header and DTD checks.
+/// A plausible EDID: the fallback with random bytes in the timing, descriptor and extension fields. Thus more inputs pass the header and DTD checks.
 fn mutated(rng: &mut Rng) -> Edid {
   let mut e = edid::fallback(&Policy::DEFAULT);
   for _ in 0..(rng.next() % 12 + 1) {

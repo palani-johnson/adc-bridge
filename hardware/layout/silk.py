@@ -1,10 +1,10 @@
-"""Move reference designators so the silkscreen is readable: no label over a pad, a hole, another part's outline, another label or the board edge.
+"""Move the reference designators so the silkscreen is easy to read: no label on a pad, a hole, the outline of another part, another label or the board edge.
 
 Run with KiCad's own Python, with the PCB editor closed, after freeroute.py:
   just hardware silk  (python3 hardware/layout/silk.py)
 
-Each label is set to 0.8 mm text (PCBWay's minimum height) and tried, in order, above, below, left and right of its part's courtyard, inside it, then at its corners, then the same rotated 90 degrees.
-The first spot that touches nothing wins; if none is free, the one with the least overlap. Mounting-hole labels are hidden.
+Each label gets 0.8 mm text (the minimum height of PCBWay). The script tries these positions in sequence: above, below, left and right of the courtyard of its part, in the courtyard, at its corners, and then the same positions turned 90 degrees.
+It uses the first position that touches nothing. If no position is free, it uses the position with the least overlap. It hides the labels of the mounting holes.
 """
 
 import os

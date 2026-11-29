@@ -3,9 +3,9 @@
 Run with KiCad's own Python, with the PCB editor closed, after place.py:
   just hardware route  (python3 hardware/layout/freeroute.py)
 
-Needs `freerouting` on PATH (tested with freerouting-bin 2.2.4 from the AUR; command-line options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md). Track widths and clearances come from the net classes in adc_bridge.kicad_pro.
+Needs `freerouting` on PATH (tested with freerouting-bin 2.2.4 from the AUR; command-line options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md). The track widths and clearances come from the net classes in adc_bridge.kicad_pro.
 
-Steps: clear old tracks, vias and zones; lay the FIXES tracks; export out/adc_bridge.dsn; run Freerouting headless to out/adc_bridge.ses; import it; add GND pours on both layers and stitching vias where there is room; drop stitching vias the pour doesn't reach on both layers.
+Steps: remove old tracks, vias and zones; lay the FIXES tracks; export out/adc_bridge.dsn; run Freerouting without a window to make out/adc_bridge.ses; import it; add GND pours on both layers, and stitching vias where there is space; remove the stitching vias that the pour does not touch on both layers.
 KiCad 10.0.7's Python bindings misbehave after items are removed from a board, so each removal step is its own process.
 """
 
@@ -28,14 +28,14 @@ VIA_D, VIA_DRILL = 0.8, 0.4
 STITCH_STEP, STITCH_ROOM = 5.0, 1.0  # grid pitch, free space around a stitching via (mm)
 MAX_PASSES = 100
 
-# Links Freerouting can't make with the current placement, added after import as top-layer tracks: (net, width mm, [(x, y), ...] in board mm). They depend on place.py's positions; if the placement changes, delete them and let Freerouting try again.
+# Links that Freerouting cannot make with the current placement. The script adds them as top-layer tracks after the import: (net, width mm, [(x, y), ...] in board mm). They are correct only for the positions from place.py. If the placement changes, delete them and let Freerouting try again.
 FIXES = [
-  # VGA pin 12 sits in the row nearest the board edge, boxed in on the bottom layer. Go up into the strip between that row and the edge, along it, and down to the net's via at (46.88, 10.18).
+  # VGA pin 12 is in the row nearest to the board edge, and other tracks enclose it on the bottom layer. Go up into the strip between that row and the edge, along the strip, and down to the via of the net at (46.88, 10.18).
   ("/MON_SDA", 0.2, [(37.29, 3.03), (37.29, 1.4), (46.88, 1.4), (46.88, 10.18)]),
 ]
-# The display's current path (J1 -> fuse -> Q1 -> ADC pins 1/2, up to 4.7 A) is routed at the Power24 class's 1.5 mm, then poured over 2.5 mm wide (IPC-2221: 4.7 A, 10 C rise, 1 oz outer).
-# The pour keeps the class clearance, so it narrows where it has no room. Each entry is a net, the board region (mm) its segments must lie in (None: anywhere) and one they must not (None: no exclusion).
-# The exclusions are the branches to C1 (bulk cap) and C2 (Miller cap), which carry little current; like FIXES they depend on the current routing.
+# The current path of the display (J1 -> fuse -> Q1 -> ADC pins 1/2, a maximum of 4.7 A) is routed at 1.5 mm (the Power24 class). Then a 2.5 mm pour goes over it (IPC-2221: 4.7 A, 10 C rise, 1 oz outer).
+# The pour keeps the class clearance, so it is narrower where there is not sufficient space. Each entry is a net, the board region (mm) where its segments must be (None: anywhere), and a region where they must not be (None: no exclusion).
+# The exclusions are the branches to C1 (bulk cap) and C2 (Miller cap), which carry little current. As with FIXES, they are correct only for the current routing.
 WIDE = 2.5
 HIGH_CURRENT = [
   ("/VIN_RAW", None, None),
@@ -226,11 +226,11 @@ def prune():
     board.Remove(t)
   pcbnew.ZONE_FILLER(board).Fill(board.Zones())
   pcbnew.SaveBoard(PCB, board)
-  print(f"removed {len(gone)} stitching vias the pour didn't reach on both layers")
+  print(f"removed {len(gone)} stitching vias the pour did not reach on both layers")
 
 
 def check_width():
-  """Report each high-current segment whose copper is narrower than WIDE somewhere, sampled every 0.25 mm, ignoring the ends (pads take over there)."""
+  """Report each high-current segment where the copper is narrower than WIDE at some point. Samples each 0.25 mm and ignores the ends, where the pads carry the current."""
   board = pcbnew.LoadBoard(PCB)
   zones = {(str(z.GetNetname()), z.GetLayer()): z for z in board.Zones()}
   worst = {}

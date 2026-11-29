@@ -1,4 +1,4 @@
-//! Golden copies: the fallback EDID and its description, byte for byte. These matched the MicroPython version's output when the firmware moved to Rust (29 Oct 2026); a change here changes what a PC would be given as an EDID override, so update them only on purpose.
+//! Golden copies of the fallback EDID and its description, byte for byte. They agreed with the output of the MicroPython version when the firmware changed to Rust (29 Oct 2026). A change here changes the EDID override that a PC gets, thus change them only intentionally.
 
 use adc_bridge_core::edid::{self, Policy};
 

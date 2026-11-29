@@ -1,6 +1,6 @@
 # Firmware tasks; run here or from the repo root as `just firmware <recipe>`.
 #
-# core/ (logic, tested on the PC) and edidtool/ form a cargo workspace here; pico/ builds for the RP2040 separately (its .cargo/config.toml sets the target and the elf2uf2-rs runner).
+# core/ (logic, tested on the PC) and edidtool/ are a cargo workspace here. pico/ builds separately for the RP2040: its .cargo/config.toml sets the target and the elf2uf2-rs runner.
 
 # List the recipes
 default:
@@ -18,7 +18,7 @@ build:
 sim: build sim-bootrom
   cd sim && node --test --test-timeout=60000
 
-# Download Raspberry Pi's RP2040 boot ROM (B2) for the emulator, once (https://github.com/raspberrypi/pico-bootrom-rp2040/releases/tag/b2)
+# Download the RP2040 boot ROM (B2) from Raspberry Pi for the emulator, one time (https://github.com/raspberrypi/pico-bootrom-rp2040/releases/tag/b2)
 sim-bootrom:
   #!/usr/bin/env bash
   set -euo pipefail

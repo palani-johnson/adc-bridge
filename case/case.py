@@ -2,7 +2,7 @@
 
   just case build   (uv run --project case case/case.py)
 
-One 3D model gives both outputs: the cut sheet (case/out/case_cut.svg, every panel laid flat with the kerf applied) and a hidden-line drawing (case/out/case.svg).
+One 3D model makes the two outputs: the cut sheet (case/out/case_cut.svg) and a hidden-line drawing (case/out/case.svg). The cut sheet shows each panel flat, with the kerf applied.
 
 Construction, all 2 mm wood, nothing sticking out past the walls:
 - The walls run SKIRT mm below the floor, so they are the stand; the floor is raised inside them.
@@ -16,9 +16,9 @@ Construction, all 2 mm wood, nothing sticking out past the walls:
   3. Glue and slide the side walls on from the sides. Their corner fingers pass between the
      front and back walls' fingers, which sit at other heights, so nothing jams.
 
-Joints are made by giving one panel a tab and cutting the same tab out of the panel it goes into (a boolean cut), so the slots always match. Positions of the holes come from the KiCad board. Heights are constants below: from the part drawings where one was read, MEASURE where not.
+To make a joint, the script gives one panel a tab and cuts the same tab out of the other panel (a boolean cut). Thus the slots always agree with the tabs. The hole positions come from the KiCad board. The heights are the constants below. They come from the part drawings where a drawing was read, and have the mark MEASURE where not.
 
-Box coordinates (mm, right-handed): X to the right, Y from the front wall's inner face toward the back, Z up from the floor's top face. Board coordinates map as X = x - BOX_X0, Y = BOX_Y1 - y.
+Box coordinates (mm, right-handed): X to the right, Y from the inner face of the front wall toward the back, Z up from the top face of the floor. Board coordinates change to box coordinates as X = x - BOX_X0, Y = BOX_Y1 - y.
 
 Sources:
 - Kycon K61X-E15S-NJ drawing (VGA): flange 30.81 x 12.55 mm, bottom level with the board; D-shell
@@ -160,7 +160,7 @@ def spans(length, fractions):
 
 
 class Panel:
-  """One flat part: a slab, the tabs it sends into other panels, holes, and engraved labels. `view` is the plane of its outer face, z out of the box, x to the right of someone looking at that face: the cut sheet shows each panel that way, so the labels read right."""
+  """One flat part: a slab, the tabs that go into other panels, holes, and engraved labels. `view` is the plane of its outer face, with z out of the box and x to the right of a person who looks at that face. The cut sheet shows each panel in this view, so the labels read correctly."""
 
   def __init__(self, name, slab, view, clearance=CLEARANCE):
     self.name, self.slab, self.view, self.clearance = name, slab, view, clearance
@@ -206,7 +206,7 @@ def build(fps):
   floor = Panel("floor", block(0, W, 0, D, -T, 0), Plane(origin=(0, 0, 0)))
   lid = Panel("lid", block(0, W, 0, D, H, H + T), Plane(origin=(0, 0, H + T)), LID_CLEARANCE)
 
-  # Every edge strip (T x T, where two panels meet) is split into fingers that belong to one panel or the other. Corners, full height including the lid's thickness: the side walls take the even segments (both ends, so the top corner cubes too), front and back the odd ones.
+  # Each edge strip (T x T, where two panels meet) is divided into fingers. Each finger belongs to one of the two panels. At the corners, for the full height with the lid thickness, the side walls get the even segments (both ends, thus also the top corner cubes). The front and back walls get the odd segments.
   seg = (H + T - Z0) / CORNER_FINGERS
   for i in range(CORNER_FINGERS):
     z0, z1 = Z0 + i * seg, Z0 + (i + 1) * seg
@@ -328,7 +328,7 @@ def board_parts(fps, vga, adc, pico_x):
 
 
 def flat(p):
-  """The panel's outer face, laid in the XY plane as seen from outside, with the kerf and the joint clearance applied: the outline grows by half the kerf, every hole shrinks by it."""
+  """The outer face of the panel in the XY plane, as seen from outside, with the kerf and the joint clearance applied. The outline becomes larger by half the kerf, and each hole becomes smaller by the same distance."""
   normal = Axis(p.view.origin, p.view.z_dir)
   face = p.solid.faces().filter_by(normal).sort_by(normal)[-1]
   local = p.view.to_local_coords(face)

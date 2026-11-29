@@ -1,6 +1,6 @@
 # Hardware tasks; run here or from the repo root as `just hardware <recipe>`.
 #
-# schematic/ and footprints/ run in this folder's uv project. layout/ runs on KiCad's own Python (`kicad_python`): pcbnew ships with KiCad 10, not PyPI. Close the PCB editor before running the layout steps.
+# schematic/ and footprints/ run in the uv project of this folder. layout/ runs on the Python of KiCad (`kicad_python`), because pcbnew is part of KiCad 10 and is not on PyPI. Close the PCB editor before you run the layout steps.
 
 kicad_python := "python3"
 pcb := "kicad/adc_bridge.kicad_pcb"

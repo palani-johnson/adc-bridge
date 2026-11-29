@@ -1,5 +1,4 @@
-//! Logic for the ADC bridge, rev B, shared by the Pico firmware (`pico/`) and the PC tools (`edidtool/`). Nothing here touches hardware: the state machine talks to the board through
-//! the [`bridge::Hardware`] trait, so `cargo test` runs it against a simulated board.
+//! Logic for the ADC bridge, rev B, for the Pico firmware (`pico/`) and the PC tools (`edidtool/`). Nothing here has access to the hardware: the state machine gets access to the board only through the [`bridge::Hardware`] trait. Thus `cargo test` runs it against a simulated board.
 
 #![no_std]
 

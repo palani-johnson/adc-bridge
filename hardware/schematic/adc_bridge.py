@@ -3,10 +3,10 @@
 Run:  just hardware netlist  (uv run --project hardware hardware/schematic/adc_bridge.py)
 Writes hardware/out/{adc_bridge.net, bom.csv, connections.md} and fails on ERC errors.
 
-Rev B is the simple, hand-solderable version. A store-bought DisplayPort-to-VGA dongle makes the analog video; this 2-layer board wires its VGA output, a USB-C breakout and the 24 V brick to the display's ADC receptacle.
-A Raspberry Pi Pico module switches the display's 24 V and sends the DDC/CI wake command (VCP 0xD6 = 0x01) when it sees video. Rev A (custom DP bridge, 4-layer, factory assembly) is in git history under the rev-a tag.
+Rev B is the simple version that you can solder by hand. A store-bought DisplayPort-to-VGA dongle makes the analog video. This 2-layer board connects its VGA output, a USB-C breakout and the 24 V brick to the ADC receptacle of the display.
+A Raspberry Pi Pico module switches the 24 V of the display. When it sees video, it sends the DDC/CI wake command (VCP 0xD6 = 0x01). Rev A (custom DP bridge, 4-layer, factory assembly) is in git history under the rev-a tag.
 
-Through-hole parts throughout, except the two BSS138 level shifters (SOT-23) and the fuse holder. Pin numbers were checked against the KiCad 10 symbols (Pico, IRF4905, 2N7000, BSS138, TSR 1).
+All parts are through-hole, except the two BSS138 level shifters (SOT-23) and the fuse holder. The pin numbers are checked against the KiCad 10 symbols (Pico, IRF4905, 2N7000, BSS138, TSR 1).
 """
 
 import os
@@ -55,7 +55,7 @@ for s in ("GND", "VIN", "+5V", "+3V3", "PICO_VSYS"):
   N(s, supply=True)
 
 # ================================================================ 1. 24 V in
-# The Mean Well GST160A24-R7B plugs into a panel-mount Kycon KPJX-PM-4S DIN jack on the enclosure, wired with one 20 AWG wire per cup to this terminal block: the jack's +V pair -> J1-1, -V pair -> J1-2. The pairs are by position (one row each).
+# The Mean Well GST160A24-R7B connects to a panel-mount Kycon KPJX-PM-4S DIN jack on the enclosure. One 20 AWG wire goes from each cup to this terminal block: the +V pair of the jack -> J1-1, the -V pair -> J1-2. The pairs are by position (one row each).
 # Mean Well numbers the plug 1+4 = +V, 2+3 = -V, but Kycon numbers the jack differently, with 1 and 4 on a diagonal; see docs/SOLDERING.md.
 j = d.part(
   "J",
@@ -84,7 +84,7 @@ N("VIN").__iadd__(f[2])
 CP("220u 50V", "VIN", "GND", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
 
 # ================================================================ 2. display 24 V switch
-# IRF4905 P-FET high side (TO-220: 1 G, 2 D, 3 S). Gate held at the source by R; the 2N7000 pulls it to VIN/2 (Vgs about -12 V, zener-clamped at 15 V). The 1k + 330n Miller network slows turn-on to roughly 10-20 ms so the display's input capacitance doesn't hit the fuse.
+# IRF4905 P-FET high side (TO-220: 1 G, 2 D, 3 S). R holds the gate at the source voltage. The 2N7000 pulls the gate to VIN/2 (Vgs about -12 V, with a 15 V zener clamp). The 1k + 330n Miller network makes the turn-on slower, approximately 10-20 ms, so the input capacitance of the display does not blow the fuse.
 q = d.part(
   "Q",
   "IRF4905",
@@ -151,7 +151,7 @@ N("GND").__iadd__(u["GND"])
 N("+5V").__iadd__(u["Vout"])
 CP("10u 50V", "VIN", "GND", "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
 CP("22u 10V", "+5V", "GND", "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
-# Schottky into VSYS so the Pico's own USB (for reflashing) and this supply can both be present (Raspberry Pi Pico datasheet, "Powering Pico").
+# Schottky into VSYS, so the USB of the Pico (to flash it again) and this supply can be connected at the same time (Raspberry Pi Pico datasheet, "Powering Pico").
 diode(
   "PICO_VSYS",
   "+5V",
@@ -238,7 +238,7 @@ R("100k", "VIN", "VIN_SENSE")
 R("10k", "VIN_SENSE", "GND")
 
 # ================================================================ 5. VGA in (from the dongle)
-# DE-15 female, right angle. 1 R, 2 G, 3 B, 6/7/8 their returns, 5 and 10 ground, 9 +5 V from the host, 12 SDA, 13 H sync, 14 V sync, 15 SCL; 4 and 11 unused.
+# DE-15 female, right angle. 1 R, 2 G, 3 B, 6/7/8 their returns, 5 and 10 ground, 9 +5 V from the host, 12 SDA, 13 H sync, 14 V sync, 15 SCL; 4 and 11 not used.
 vga = d.part(
   "J",
   "VGA IN",
@@ -286,7 +286,7 @@ for sig in ("HSYNC", "VSYNC"):
   R("2.2k", sig, f"{sig}_SENSE")
   R("3.3k", f"{sig}_SENSE", "GND")
 
-# DDC: the dongle and the display share the bus directly (so the PC reads the display's EDID); the Pico joins it through two BSS138 level shifters (SOT-23: 1 G, 2 S, 3 D).
+# DDC: the dongle and the display share the bus directly, so the PC reads the EDID of the display. The Pico connects to the bus through two BSS138 level shifters (SOT-23: 1 G, 2 S, 3 D).
 for low, high in (("SDA_3V3", "MON_SDA"), ("SCL_3V3", "MON_SCL")):
   m = d.part(
     "Q",

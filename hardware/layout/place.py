@@ -3,7 +3,7 @@
 Run with KiCad's own Python (the pcbnew module is not on PyPI), with the PCB editor closed:
   just hardware place  (python3 hardware/layout/place.py)
 
-Draws the outline and mounting holes, puts the connectors on the board edges, places the big parts at fixed spots, then places every other part as close as it can get to the pin it serves without overlapping anything (courtyard to courtyard).
+Draws the outline and the mounting holes, puts the connectors on the board edges and puts the large parts at fixed positions. Then it puts each other part as near as possible to the pin that it is for, with no overlap (courtyard to courtyard).
 Rerunning it starts over. Coordinates are mm from the board's top-left corner; y grows toward the front edge.
 """
 
@@ -175,7 +175,7 @@ for ref, (x, y) in HOLES.items():
   put(ref, x, y)
 
 # ---------------------------------------------------------------- connectors
-# Signal flow is back to front: 24 V and VGA in on the back edge (y = 0), the ADC output alone on the front edge (y = H). The Pico stands on the right with its USB port at the back edge.
+# The signals go from back to front: 24 V and VGA come in on the back edge (y = 0), and the ADC output is alone on the front edge (y = H). The Pico is on the right, with its USB port at the back edge.
 put("J1", 17.0, 5.14, 180)  # wire entries face the back edge (checked in 3D)
 on_edge(
   "J2", 6.83, 180, 35.0, "back"
