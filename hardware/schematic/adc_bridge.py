@@ -55,7 +55,7 @@ for s in ("GND", "VIN", "+5V", "+3V3", "PICO_VSYS"):
   N(s, supply=True)
 
 # ================================================================ 1. 24 V in
-# The Mean Well GST160A24-R7B plugs into a panel-mount Kycon KPJX-PM-4S DIN jack on the enclosure, wired with 18 AWG to this terminal block: the jack's +V pair -> J1-1, -V pair -> J1-2. The pairs are by position (one row each).
+# The Mean Well GST160A24-R7B plugs into a panel-mount Kycon KPJX-PM-4S DIN jack on the enclosure, wired with one 20 AWG wire per cup to this terminal block: the jack's +V pair -> J1-1, -V pair -> J1-2. The pairs are by position (one row each).
 # Mean Well numbers the plug 1+4 = +V, 2+3 = -V, but Kycon numbers the jack differently, with 1 and 4 on a diagonal; see docs/SOLDERING.md.
 j = d.part(
   "J",
