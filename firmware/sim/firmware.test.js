@@ -1,7 +1,5 @@
-// Smoke tests of the compiled Pico firmware in the rp2040js emulator: the pin map, PWM sync
-// counter, ADC scaling and DDC/CI writes, checked from outside through GPIO and I2C. The logic
-// itself is tested in core/tests; the USB log is not checked here (the emulator's USB host is the
-// least faithful part, see board.js). Build first; `just firmware sim` does both.
+// Smoke tests of the compiled Pico firmware in the rp2040js emulator: the pin map, PWM sync counter, ADC scaling and DDC/CI writes, checked from outside through GPIO and I2C.
+// The logic itself is tested in core/tests; the USB log is not checked here (the emulator's USB host is the least faithful part, see board.js). Build first; `just firmware sim` does both.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

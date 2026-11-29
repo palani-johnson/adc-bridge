@@ -4,8 +4,7 @@
 # ///
 """Trace copper connectivity in Jason Olshefsky's ADC adapter Gerbers (Eagle, inches, 2.4).
 
-Builds each copper layer as polygons (strokes buffered by aperture, flashes), unions them,
-ties layers together at drilled holes, and reports which holes share a net.
+Builds each copper layer as polygons (strokes buffered by aperture, flashes), unions them, ties layers together at drilled holes, and reports which holes share a net.
 """
 
 import re

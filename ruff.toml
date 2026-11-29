@@ -1,5 +1,4 @@
-# Shared ruff settings for the Python (hardware/, reference/; hardware/pyproject.toml has no
-# [tool.ruff], so ruff finds this file). Run with `just lint` / `just fmt`.
+# Shared ruff settings for the Python (hardware/, reference/; hardware/pyproject.toml has no [tool.ruff], so ruff finds this file). Run with `just lint` / `just fmt`.
 line-length = 100
 indent-width = 2
 

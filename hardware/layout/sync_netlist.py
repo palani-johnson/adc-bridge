@@ -3,14 +3,11 @@
 Run with KiCad's own Python, with the PCB editor closed:
   just hardware sync  (python3 hardware/layout/sync_netlist.py)
 
-Footprints are matched to netlist components by their unique ID (the netlist's tstamps), as
-KiCad does. A match with the same footprint keeps its position; parts no longer in the
-netlist are deleted (board-only footprints such as mounting holes stay); new parts are added
-at the board corner for place.py to position. Every pad's net is then set from the netlist.
+Footprints are matched to netlist components by their unique ID (the netlist's tstamps), as KiCad does.
+A match with the same footprint keeps its position; parts no longer in the netlist are deleted (board-only footprints such as mounting holes stay); new parts are added at the board corner for place.py to position.
+Every pad's net is then set from the netlist.
 
-KiCad 10.0.7's Python bindings hand back unusable objects after a board has been saved or
-had footprints removed in the same process, so the work runs in two processes: the first
-adds and removes footprints, the second (started automatically) sets values, fields and nets.
+KiCad 10.0.7's Python bindings hand back unusable objects after a board has been saved or had footprints removed in the same process, so the work runs in two processes: the first adds and removes footprints, the second (started automatically) sets values, fields and nets.
 """
 
 import os

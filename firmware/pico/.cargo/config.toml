@@ -1,5 +1,4 @@
-# `cargo run --release` converts the build to UF2, copies it to a Pico held in BOOTSEL mode and
-# then shows the Pico's USB log.
+# `cargo run --release` converts the build to UF2, copies it to a Pico held in BOOTSEL mode and then shows the Pico's USB log.
 [target.'cfg(all(target_arch = "arm", target_os = "none"))']
 runner = "elf2uf2-rs --deploy --serial"
 

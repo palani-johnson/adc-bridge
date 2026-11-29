@@ -1,11 +1,8 @@
 //! EDID 1.3 helpers for the Studio Display bridge.
 //!
-//! [`sanitize`] keeps only timings the fixed-frequency CRT can sync (about 80 kHz horizontal) and
-//! rewrites the range-limits descriptor so hosts cannot invent other modes. [`fallback`] builds a
-//! minimal EDID with the two VESA modes known to work.
+//! [`sanitize`] keeps only timings the fixed-frequency CRT can sync (about 80 kHz horizontal) and rewrites the range-limits descriptor so hosts cannot invent other modes. [`fallback`] builds a minimal EDID with the two VESA modes known to work.
 //!
-//! On rev B the board does not change the EDID the PC sees. These helpers serve `edidtool` (build
-//! an EDID override for the PC) and the board's EDID dump.
+//! On rev B the board does not change the EDID the PC sees. These helpers serve `edidtool` (build an EDID override for the PC) and the board's EDID dump.
 
 use core::fmt;
 
@@ -219,8 +216,7 @@ pub fn parse_dtd(d: &[u8]) -> Option<Timing> {
   })
 }
 
-/// A DTD for `mode`, 325 x 244 mm, digital separate sync +V +H (flags 0x1E, what VESA DMT
-/// 1600x1200 and 1280x1024 use); interlaced modes also set flag bit 7.
+/// A DTD for `mode`, 325 x 244 mm, digital separate sync +V +H (flags 0x1E, what VESA DMT 1600x1200 and 1280x1024 use); interlaced modes also set flag bit 7.
 pub fn build_dtd(mode: &Mode) -> Descriptor {
   build_dtd_sized(mode, 325, 244, 0x1E)
 }
@@ -344,8 +340,7 @@ fn extra_dtds<'a>(policy: &Policy<'a>, note: &mut dyn FnMut(Note<'a>)) -> List {
   out
 }
 
-/// Preferred mode first, then the extras, then the display's other modes, at most `MAX_DTDS`.
-/// 1280x1024@75 also lives in the established and standard timings, so it survives being bumped.
+/// Preferred mode first, then the extras, then the display's other modes, at most `MAX_DTDS`. 1280x1024@75 also lives in the established and standard timings, so it survives being bumped.
 fn order_dtds(display: &[Descriptor], extras: &List) -> List {
   let mut out = List::new();
   let rest = display.iter().take(1).chain(extras.as_slice()).chain(display.iter().skip(1));
@@ -363,8 +358,7 @@ fn write_slots(e: &mut Edid, dtds: &List, others: &List) {
   }
 }
 
-/// Returns the cleaned 128-byte EDID, or `None` when nothing usable is left (use [`fallback`]).
-/// Each step is reported through `note`.
+/// Returns the cleaned 128-byte EDID, or `None` when nothing usable is left (use [`fallback`]). Each step is reported through `note`.
 pub fn sanitize<'a>(
   edid: &[u8],
   policy: &Policy<'a>,
@@ -448,8 +442,7 @@ pub fn pack_mfg(code: [u8; 3]) -> [u8; 2] {
   v.to_be_bytes()
 }
 
-/// A minimal analog EDID 1.3 with the two DMT modes that sync on the CRT (plus the policy's
-/// extra modes).
+/// A minimal analog EDID 1.3 with the two DMT modes that sync on the CRT (plus the policy's extra modes).
 pub fn fallback(policy: &Policy) -> Edid {
   let mut e: Edid = [0; 128];
   e[0..8].copy_from_slice(&HEADER);

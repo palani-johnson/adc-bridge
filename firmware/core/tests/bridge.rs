@@ -385,8 +385,7 @@ fn flaky_bus_retries_each_write() {
   assert!(br.state() == State::Active && sim.display_on);
   assert_eq!(sim.wakes(), CFG.wake_retries as usize);
 
-  // three failures before each success: attempts 1, 3 and 5 use up their three tries and are
-  // reported as NACK, 2 and 4 get through on the first try; any ACK still means Active
+  // three failures before each success: attempts 1, 3 and 5 use up their three tries and are reported as NACK, 2 and 4 get through on the first try; any ACK still means Active
   let (mut br, mut sim) = start(CFG, true);
   sim.fail_before_each = 3;
   sim.hsync_khz = 80.0;

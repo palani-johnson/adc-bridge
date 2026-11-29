@@ -1,8 +1,6 @@
-# ADC bridge tasks. `just` lists them, including the hardware (hardware/justfile) and firmware
-# (firmware/justfile) modules: `just hardware <recipe>`, `just firmware <recipe>`.
+# ADC bridge tasks. `just` lists them, including the hardware (hardware/justfile) and firmware (firmware/justfile) modules: `just hardware <recipe>`, `just firmware <recipe>`.
 #
-# The firmware is Rust (cargo, in firmware/). hardware/ is a uv project. The reference scripts
-# declare their own dependencies inline (# /// script).
+# The firmware is Rust (cargo, in firmware/). hardware/ is a uv project. The reference scripts declare their own dependencies inline (# /// script).
 
 mod hardware
 mod firmware

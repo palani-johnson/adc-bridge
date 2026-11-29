@@ -2,8 +2,7 @@
 
 use core::fmt;
 
-/// Collects text and logs it at info level one line at a time. Lines longer than the buffer are
-/// split.
+/// Collects text and logs it at info level one line at a time. Lines longer than the buffer are split.
 pub struct LogLines {
   buf: [u8; 120],
   len: usize,

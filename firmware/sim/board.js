@@ -1,15 +1,11 @@
-// The ADC bridge board around an emulated RP2040 (rp2040js): runs the compiled Pico firmware and
-// plays the PC and the display. Sync signals toggle GPIO pins on the emulator's clock, the ADC
-// pins read fixed voltages, and a fake display on I2C1 ACKs DDC/CI writes and serves an EDID.
+// The ADC bridge board around an emulated RP2040 (rp2040js): runs the compiled Pico firmware and plays the PC and the display. Sync signals toggle GPIO pins on the emulator's clock, the ADC pins read fixed voltages, and a fake display on I2C1 ACKs DDC/CI writes and serves an EDID.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ConsoleLogger, LogLevel, Simulator, USBCDC } from 'rp2040js';
 
 export const ELF = new URL('../pico/target/thumbv6m-none-eabi/release/adc-bridge-pico', import.meta.url);
-// Raspberry Pi's RP2040 boot ROM (revision B2), from
-// https://github.com/raspberrypi/pico-bootrom-rp2040/releases/tag/b2 ; not committed.
-// The firmware calls into it (e.g. the ROM's floating-point routines), as on the real chip.
+// Raspberry Pi's RP2040 boot ROM (revision B2), from https://github.com/raspberrypi/pico-bootrom-rp2040/releases/tag/b2 ; not committed. The firmware calls into it (e.g. the ROM's floating-point routines), as on the real chip.
 export const BOOTROM = new URL('./b2.elf', import.meta.url);
 
 export const WAKE = [0x51, 0x84, 0x03, 0xd6, 0x00, 0x01, 0x6f];
@@ -128,10 +124,8 @@ const EP0_OUT_BUFFER_CONTROL = 0x84; // USB DPRAM, 8 bytes per endpoint
 const BUF_CTRL_AVAILABLE = 1 << 10;
 
 /**
- * On the RP2040 an OUT buffer the device marks AVAILABLE stays that way until the host sends a
- * packet into it. rp2040js (1.4.0) clears the flag at once, and Embassy's USB driver reads that
- * as "packet received", so its CDC receive loop spins without ever yielding and stalls the
- * executor. While the host has nothing to send, put the flag back as the silicon would leave it.
+ * On the RP2040 an OUT buffer the device marks AVAILABLE stays that way until the host sends a packet into it. rp2040js (1.4.0) clears the flag at once, and Embassy's USB driver reads that as "packet received", so its CDC receive loop spins without ever yielding and stalls the executor.
+ * While the host has nothing to send, put the flag back as the silicon would leave it.
  */
 function keepOutBuffersArmed(mcu, cdc) {
   const usb = mcu.usbCtrl;
@@ -148,10 +142,8 @@ function keepOutBuffersArmed(mcu, cdc) {
 }
 
 /**
- * rp2040js (1.4.0 to 1.4.1 and main as of Oct 2026) skips PWM input edges with
- * `if (this.gpioDirection && 1 << index) return;` (src/peripherals/pwm.ts): `&&` where `&` was
- * meant, so while any PWM pin is an output, no B-input edge reaches the counter and the H sync
- * counter stays at zero. This is the same method with the bit test it intends.
+ * rp2040js (1.4.0 to 1.4.1 and main as of Oct 2026) skips PWM input edges with `if (this.gpioDirection && 1 << index) return;` (src/peripherals/pwm.ts): `&&` where `&` was meant, so while any PWM pin is an output, no B-input edge reaches the counter and the H sync counter stays at zero.
+ * This is the same method with the bit test it intends.
  */
 function fixPwmInput(mcu) {
   const pwm = mcu.pwm;
@@ -170,10 +162,8 @@ function fixPwmInput(mcu) {
 const I2C_RAW_TX_EMPTY = 1 << 4;
 
 /**
- * On a NACK the RP2040's I2C block aborts, flushes the TX FIFO and so raises TX_EMPTY. rp2040js
- * (1.4.0) flushes the FIFO but never raises TX_EMPTY when the abort comes before any command was
- * taken from it; Embassy's blocking write waits for TX_EMPTY after each byte, so every NACK hangs
- * the firmware in the emulator. Raise it after the abort, as the empty FIFO would.
+ * On a NACK the RP2040's I2C block aborts, flushes the TX FIFO and so raises TX_EMPTY. rp2040js (1.4.0) flushes the FIFO but never raises TX_EMPTY when the abort comes before any command was taken from it; Embassy's blocking write waits for TX_EMPTY after each byte, so every NACK hangs the firmware in the emulator.
+ * Raise it after the abort, as the empty FIFO would.
  */
 function fixI2cAbort(i2c) {
   const abort = i2c.abort.bind(i2c);
@@ -212,9 +202,7 @@ export class Board {
     keepOutBuffersArmed(this.mcu, this.usb);
     fixPwmInput(this.mcu);
     fixI2cAbort(this.mcu.i2c[1]);
-    // rp2040js resets the GPIO pads to 0x36 (input enable off); the RP2040 datasheet's reset value
-    // for PADS_BANK0 GPIOx is 0x56 (IE on, 4 mA, pull-down, Schmitt). Embassy relies on IE being
-    // on for the PWM input pin, so without this the H sync counter never sees an edge.
+    // rp2040js resets the GPIO pads to 0x36 (input enable off); the RP2040 datasheet's reset value for PADS_BANK0 GPIOx is 0x56 (IE on, 4 mA, pull-down, Schmitt). Embassy relies on IE being on for the PWM input pin, so without this the H sync counter never sees an edge.
     for (const pin of this.mcu.gpio) {
       pin.padValue = PAD_RESET;
     }

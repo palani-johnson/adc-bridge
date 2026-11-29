@@ -6,8 +6,7 @@
 
   just hardware case   (uv run hardware/case/case.py)
 
-One 3D model gives both outputs: the cut sheet (hardware/out/case_cut.svg, every panel laid flat
-with the kerf applied) and a hidden-line drawing (docs/img/case.svg).
+One 3D model gives both outputs: the cut sheet (hardware/out/case_cut.svg, every panel laid flat with the kerf applied) and a hidden-line drawing (docs/img/case.svg).
 
 Construction, all 2 mm wood, nothing sticking out past the walls:
 - The walls run SKIRT mm below the floor, so they are the stand; the floor is raised inside them.
@@ -21,12 +20,9 @@ Construction, all 2 mm wood, nothing sticking out past the walls:
   3. Glue and slide the side walls on from the sides. Their corner fingers pass between the
      front and back walls' fingers, which sit at other heights, so nothing jams.
 
-Joints are made by giving one panel a tab and cutting the same tab out of the panel it goes into
-(a boolean cut), so the slots always match. Positions of the holes come from the KiCad board.
-Heights are constants below: from the part drawings where one was read, MEASURE where not.
+Joints are made by giving one panel a tab and cutting the same tab out of the panel it goes into (a boolean cut), so the slots always match. Positions of the holes come from the KiCad board. Heights are constants below: from the part drawings where one was read, MEASURE where not.
 
-Box coordinates (mm, right-handed): X to the right, Y from the front wall's inner face toward the
-back, Z up from the floor's top face. Board coordinates map as X = x - BOX_X0, Y = BOX_Y1 - y.
+Box coordinates (mm, right-handed): X to the right, Y from the front wall's inner face toward the back, Z up from the floor's top face. Board coordinates map as X = x - BOX_X0, Y = BOX_Y1 - y.
 
 Sources:
 - Kycon K61X-E15S-NJ drawing (VGA): flange 30.81 x 12.55 mm, bottom level with the board; D-shell
@@ -168,9 +164,7 @@ def spans(length, fractions):
 
 
 class Panel:
-  """One flat part: a slab, the tabs it sends into other panels, holes, and engraved labels.
-  `view` is the plane of its outer face, z out of the box, x to the right of someone looking at
-  that face: the cut sheet shows each panel that way, so the labels read right."""
+  """One flat part: a slab, the tabs it sends into other panels, holes, and engraved labels. `view` is the plane of its outer face, z out of the box, x to the right of someone looking at that face: the cut sheet shows each panel that way, so the labels read right."""
 
   def __init__(self, name, slab, view, clearance=CLEARANCE):
     self.name, self.slab, self.view, self.clearance = name, slab, view, clearance
@@ -178,8 +172,7 @@ class Panel:
     self.solid = None
 
   def hole(self, sketch):
-    """Cut a 2D shape drawn in this panel's view plane (box coordinates on that plane) straight
-    through the panel."""
+    """Cut a 2D shape drawn in this panel's view plane (box coordinates on that plane) straight through the panel."""
     self.cutters.append(extrude(self.view * sketch, amount=-3 * T, both=True))
 
   def label(self, text, u, v, size, align="centre"):
@@ -217,9 +210,7 @@ def build(fps):
   floor = Panel("floor", block(0, W, 0, D, -T, 0), Plane(origin=(0, 0, 0)))
   lid = Panel("lid", block(0, W, 0, D, H, H + T), Plane(origin=(0, 0, H + T)), LID_CLEARANCE)
 
-  # Every edge strip (T x T, where two panels meet) is split into fingers that belong to one
-  # panel or the other. Corners, full height including the lid's thickness: the side walls take
-  # the even segments (both ends, so the top corner cubes too), front and back the odd ones.
+  # Every edge strip (T x T, where two panels meet) is split into fingers that belong to one panel or the other. Corners, full height including the lid's thickness: the side walls take the even segments (both ends, so the top corner cubes too), front and back the odd ones.
   seg = (H + T - Z0) / CORNER_FINGERS
   for i in range(CORNER_FINGERS):
     z0, z1 = Z0 + i * seg, Z0 + (i + 1) * seg
@@ -230,8 +221,7 @@ def build(fps):
         else:
           owner = front if y0 < 0 else back
         owner.tabs.append(block(x0, x1, y0, y1, z0, z1))
-  # Lid edges: the walls take the even segments (both ends, next to the corners), the lid the
-  # odd ones
+  # Lid edges: the walls take the even segments (both ends, next to the corners), the lid the odd ones
   for length, walls in ((W, (front, back)), (D, (left, right))):
     n = round(length / LID_FINGER) // 2 * 2 + 1
     for i in range(n):
@@ -342,8 +332,7 @@ def board_parts(fps, vga, adc, pico_x):
 
 
 def flat(p):
-  """The panel's outer face, laid in the XY plane as seen from outside, with the kerf and the
-  joint clearance applied: the outline grows by half the kerf, every hole shrinks by it."""
+  """The panel's outer face, laid in the XY plane as seen from outside, with the kerf and the joint clearance applied: the outline grows by half the kerf, every hole shrinks by it."""
   normal = Axis(p.view.origin, p.view.z_dir)
   face = p.solid.faces().filter_by(normal).sort_by(normal)[-1]
   local = p.view.to_local_coords(face)

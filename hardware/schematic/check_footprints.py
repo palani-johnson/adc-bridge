@@ -3,8 +3,7 @@
   just hardware footprints                       # uses /usr/share/kicad/footprints
   just hardware footprints /path/to/footprints   # any KiCad 7-10 footprint folder
 
-Rev A passes against the KiCad 10.0.5 library. KiCad 7 names the USB-B and USB-C shield pads
-"5" and "S1" instead of "SH", so use KiCad 10 (or rename those two pins).
+Rev A passes against the KiCad 10.0.5 library. KiCad 7 names the USB-B and USB-C shield pads "5" and "S1" instead of "SH", so use KiCad 10 (or rename those two pins).
 """
 
 import contextlib
