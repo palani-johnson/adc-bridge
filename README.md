@@ -1,24 +1,24 @@
 # ADC bridge
 
-Runs the Apple Studio Display 17" CRT (M7768, ADC connector) from a modern PC, for personal use. A store-bought DisplayPort-to-VGA cable makes the analog video, and a small hand-soldered 2-layer board (89 × 65 mm) joins that VGA signal, USB (through a USB-C breakout) and a 24 V brick to the display's ADC receptacle. A Raspberry Pi Pico on the board switches the display's power and sends the DDC/CI wake command (VCP 0xD6 = 0x01) when it sees video.
+This project lets a modern PC operate the Apple Studio Display 17" CRT (M7768, ADC connector). It is for personal use. A store-bought DisplayPort-to-VGA cable makes the analog video. A small hand-soldered 2-layer board (89 × 65 mm) connects that VGA signal, USB (through a USB-C breakout) and a 24 V brick to the ADC receptacle of the display. A Raspberry Pi Pico on the board switches the power of the display. When the Pico sees video, it sends the DDC/CI wake command (VCP 0xD6 = 0x01).
 
-This is rev B. Rev A (custom DP chip, 4-layer, factory assembly) was dropped for cost and complexity; it is in git history under the `rev-a` tag (`git checkout rev-a -- archive`). How it works, the research behind it and every decision: `docs/DESIGN.md`.
+This is rev B. We stopped work on rev A (custom DP chip, 4-layer, factory assembly) because of its cost and complexity. Rev A is in git history under the `rev-a` tag (`git checkout rev-a -- archive`). [`docs/DESIGN.md`](docs/DESIGN.md) tells how the design works and gives the research and the decisions.
 
 ## Status (29 Oct 2026)
 
 Done:
 
-- Schematic as code, 42 parts, 35 nets, ERC clean; every footprint checked against KiCad 10.
-- Board placed, routed (Freerouting 2.2.4), poured and labelled by scripts. DRC: no errors, every pad connected, cosmetic notices only.
-- Boards going to OSH Park (standard 2-layer, 1.6 mm, 1 oz); their previews of the uploaded board are in `hardware/order/oshpark/`.
-- DP-male-to-VGA-male cable bought.
-- Firmware for the Pico in Rust (Embassy); 43 tests pass on the PC, clippy clean, and the built firmware passes 4 smoke tests in the rp2040js emulator. Not yet run on a real Pico.
+- Schematic as code: 42 parts, 35 nets, no ERC errors. Each footprint is checked against KiCad 10.
+- Scripts placed, routed (Freerouting 2.2.4), poured and labelled the board. DRC: no errors, all pads connected, only cosmetic notices.
+- The boards are ordered from OSH Park (standard 2-layer, 1.6 mm, 1 oz). Their previews of the uploaded board are in [`hardware/order/oshpark/`](hardware/order/oshpark/).
+- The DP-male-to-VGA-male cable is bought.
+- The Pico firmware is in Rust (Embassy). 43 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator. It has not run on a real Pico yet.
 
 Next:
 
-1. Test the DP-to-VGA cable: does the PC accept a 1600×1200@65 mode through it (175.5 MHz pixel clock)? If not, 1280×1024@75 is the fallback.
-2. Order the parts in `hardware/order/parts_order.csv` (DigiKey upload format; its "Checked" column says which listings were confirmed). Swap anything DigiKey flags as unavailable.
-3. Solder the board per `docs/SOLDERING.md` and bring it up per `docs/DESIGN.md`.
+1. Test the DP-to-VGA cable. Find out if the PC accepts a 1600×1200@65 mode through it (175.5 MHz pixel clock). If not, use 1280×1024@75.
+2. Order the parts in [`hardware/order/parts_order.csv`](hardware/order/parts_order.csv) (DigiKey upload format). Its "Checked" column shows which listings are confirmed. Replace each part that DigiKey shows as unavailable.
+3. Solder the board as in [`docs/SOLDERING.md`](docs/SOLDERING.md). Check it as in [`docs/CONTINUITY.md`](docs/CONTINUITY.md). Then do the bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up).
 
 ## Layout
 
@@ -28,13 +28,13 @@ justfile                      every command (`just` lists them, with the `hardwa
 ruff.toml                     ruff settings for the Python (hardware/, case/, reference/)
 hardware/pyproject.toml       uv project for the schematic, footprint generator and checks
 hardware/schematic/           adc_bridge.py: schematic as code (parts, nets, values, notes);
-                              netlib.py: tiny netlist library (ERC, KiCad netlist, BOM);
-                              check_footprints.py: every footprint exists, pads match pins
+                              netlib.py: small netlist library (ERC, KiCad netlist, BOM);
+                              check_footprints.py: each footprint exists, pads match pins
 hardware/kicad/               KiCad 10 project and board, fp-lib-table, AdcBridge.pretty/ (the
                               ADC receptacle footprint)
 hardware/layout/              board scripts on KiCad's Python: sync_netlist.py (update the board
                               from the netlist), place.py, freeroute.py (route, widen 24 V, pour
-                              GND), silk.py (labels); place and freeroute start over each run
+                              GND), silk.py (labels); place and freeroute start again each run
 hardware/footprints/          generator for the ADC footprint (checked against Jason's drill file)
 hardware/order/               parts_order.csv (DigiKey upload format), oshpark/ (OSH Park's
                               renders of the board as uploaded)
@@ -46,7 +46,7 @@ firmware/Cargo.toml           cargo workspace for core/ and edidtool/ (pico/ bui
 firmware/core/                no_std library: config, DDC/CI, EDID, the state machine; tests/ run
                               it on the PC against a simulated board
 firmware/pico/                the Pico program (Embassy): pins, PWM sync counter, I2C, ADC, USB log
-firmware/edidtool/            PC-side: show / sanitise / build EDIDs with the firmware's EDID code
+firmware/edidtool/            PC side: show / sanitise / build EDIDs with the firmware's EDID code
 firmware/sim/                 the built firmware in the rp2040js emulator against a simulated
                               board (pnpm project; Node's test runner)
 firmware/rustfmt.toml         rustfmt settings (2-space indent, 100 columns)
@@ -56,13 +56,13 @@ reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint p
 
 ## Commands
 
-The firmware is Rust (tested with rustc and cargo 1.99.1 from rustup 1.29.2). It needs the RP2040 target, `rustup target add thumbv6m-none-eabi`, and [elf2uf2-rs](https://github.com/JoNil/elf2uf2-rs) on PATH to flash. The logic lives in `firmware/core`, a `no_std` library with no allocator, so the same code runs on the Pico and in `cargo test` on the PC; the state machine reaches the board only through a `Hardware` trait. `firmware/pico` binds that trait to the real pins with Embassy (`embassy-rp` 0.10.0).
+The firmware is in Rust. It is tested with rustc and cargo 1.99.1 from rustup 1.29.2. To flash it, you need the RP2040 target (`rustup target add thumbv6m-none-eabi`) and [elf2uf2-rs](https://github.com/JoNil/elf2uf2-rs) on PATH. The logic is in `firmware/core`, a `no_std` library with no allocator. Thus the same code runs on the Pico and in `cargo test` on the PC. The state machine gets access to the board only through a `Hardware` trait. `firmware/pico` binds that trait to the real pins with Embassy (`embassy-rp` 0.10.0).
 
-`firmware/sim` runs the built firmware in [rp2040js](https://github.com/wokwi/rp2040js) 1.4.0 (needs Node.js, tested with 24.22.1, and pnpm, tested with 12.16.1: `cd firmware/sim && pnpm install` once). `just firmware sim` downloads Raspberry Pi's RP2040 boot ROM the first time (`sim-bootrom`). The simulated board corrects four places where rp2040js differs from the chip; `firmware/sim/board.js` documents each. It checks the Pico glue (pins, PWM sync counter, I2C, ADC) from outside; the USB log is not checked there.
+`firmware/sim` runs the built firmware in [rp2040js](https://github.com/wokwi/rp2040js) 1.4.0. It needs Node.js (tested with 24.22.1) and pnpm (tested with 12.16.1). Run `cd firmware/sim && pnpm install` one time. The first time you run `just firmware sim`, it downloads the RP2040 boot ROM from Raspberry Pi (`sim-bootrom`). The simulated board corrects four differences between rp2040js and the chip. `firmware/sim/board.js` documents each difference. The emulator checks the Pico glue (pins, PWM sync counter, I2C, ADC) from outside. It does not check the USB log.
 
-The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5); it installs `hardware/schematic/netlib.py` into its environment (editable) so `symcheck.py` can import it without touching Python's import path. `case/` is a separate uv project for the case script (build123d, sexpdata). The two reference scripts carry their dependencies inline (`# /// script`), so `uv run` builds a throwaway environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
+The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5). It installs `hardware/schematic/netlib.py` into its environment (editable). Thus `symcheck.py` can import it, and no change to the Python import path is necessary. `case/` is a separate uv project for the case script (build123d, sexpdata). The two reference scripts declare their dependencies inline (`# /// script`), so `uv run` makes a temporary environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
 
-Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested with 1.59.0); `just` lists them, including the `hardware`, `firmware` and `case` modules.
+Each command is a recipe in the `justfile`. You need [just](https://just.systems/man/en/) (tested with 1.59.0). `just` lists the recipes, with the `hardware`, `firmware` and `case` modules.
 
 ```
 just check                    # netlist + BOM (fails on ERC errors), footprints, ruff, firmware
@@ -81,28 +81,28 @@ just firmware edid show studio.bin
 just case build               # laser-cut case: case/out/case_cut.svg and case/out/case.svg
 ```
 
-`just hardware sync`, `place`, `route` and `silk` run the board steps one at a time. They need KiCad's own Python (the `pcbnew` module ships with KiCad 10, not PyPI; the `kicad_python` variable at the top of hardware/justfile) and the PCB editor closed. `route` also needs `freerouting` on PATH (AUR `freerouting-bin`; options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
+`just hardware sync`, `place`, `route` and `silk` run the board steps one at a time. They need the Python that comes with KiCad, because the `pcbnew` module is part of KiCad 10 and is not on PyPI. The `kicad_python` variable at the top of `hardware/justfile` sets this Python. Close the PCB editor before you run these steps. `route` also needs `freerouting` on PATH (AUR `freerouting-bin`). Its options are in the [Freerouting command-line documentation](https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
 
-`place` and `route` start over, so hand edits made in KiCad are lost. The `FIXES` and `HIGH_CURRENT` tables in `layout/freeroute.py` depend on the current placement and routing.
+`place` and `route` start again from the beginning. Thus they remove the changes that you made by hand in KiCad. The `FIXES` and `HIGH_CURRENT` tables in `hardware/layout/freeroute.py` are correct only for the current placement and routing.
 
-There is no KiCad schematic: `schematic/adc_bridge.py` is the schematic.
+There is no KiCad schematic. [`hardware/schematic/adc_bridge.py`](hardware/schematic/adc_bridge.py) is the schematic.
 
 ## Wiring off the board
 
-- **24 V**: Mean Well GST160A24-R7B into a panel-mount Kycon KPJX-PM-4S-S DIN jack, one 20 AWG wire per cup to the J1 terminal block. Seen from the back with the two closer cups at the top, the right two cups are +24 V (red, to J1's right terminal) and the left two are ground (black, to the left terminal), per OnLogic's pinout for the same socket. Go by position, not pin numbers (Mean Well and Kycon number them differently), and confirm with a meter first. Diagram and steps: `docs/SOLDERING.md`, "Wiring the off-board parts". Fuse: 7.5 A mini blade.
+- **24 V**: connect the Mean Well GST160A24-R7B to a panel-mount Kycon KPJX-PM-4S-S DIN jack. Connect one 20 AWG wire from each cup to the J1 terminal block. Hold the jack with its back toward you and the two cups that are nearer together at the top. The two cups on the right are +24 V (red, to the right terminal of J1). The two cups on the left are ground (black, to the left terminal). This agrees with the OnLogic pinout for the same socket. Use the positions, not the pin numbers, because Mean Well and Kycon number the pins differently. Measure with a meter first. The diagram and the steps are in ["Wiring the off-board parts" in `docs/SOLDERING.md`](docs/SOLDERING.md#wiring-the-off-board-parts). Fuse: 7.5 A mini blade.
 - **Video**: PC DisplayPort → DP-male-to-VGA-male converter cable → J2. Set the PC to 1600×1200@65 or 1280×1024@75.
-- **USB**: Adafruit 4090 USB-C breakout, data lines wired to J3: pin 2 D−, pin 3 D+, pin 4 GND (pin 1 VBUS unused).
+- **USB**: Adafruit 4090 USB-C breakout. Connect its data lines to J3: pin 2 D−, pin 3 D+, pin 4 GND. Do not connect pin 1 (VBUS).
 
 ## Firmware install
 
-1. Hold the Pico's BOOTSEL button and plug its USB in; a drive named RPI-RP2 appears.
-2. `just firmware flash`: builds, copies the UF2 to that drive, waits for the Pico to restart and shows its USB log. Without elf2uf2-rs, `just firmware uf2` writes `adc-bridge.uf2` to copy onto the drive by hand.
-3. The log prints the start-up line (VIN, host +5 V), every state change and wake write, and a status line every 10 s. Holding either button for 5 s logs the display's EDID. `just firmware logs` reopens it later (the Pico shows up as `/dev/ttyACM0`).
+1. Push and hold the BOOTSEL button of the Pico, and connect its USB cable. A drive with the name RPI-RP2 shows.
+2. Run `just firmware flash`. It builds the firmware, copies the UF2 file to that drive, waits for the Pico to restart and shows its USB log. If you do not have elf2uf2-rs, `just firmware uf2` writes `adc-bridge.uf2`. Copy that file to the drive by hand.
+3. The log shows the start-up line (VIN, host +5 V), each state change and each wake write. It also shows a status line each 10 s. If you hold one of the buttons for 5 s, the log shows the EDID of the display. `just firmware logs` opens the log again later. The Pico shows as `/dev/ttyACM0`.
 
-Policy settings (sync window, timeouts, EDID policy) are in `firmware/core/src/config.rs`; the pin map and the watchdog switch are at the top of `firmware/pico/src/main.rs`.
+The policy settings (sync window, timeouts, EDID policy) are in [`firmware/core/src/config.rs`](firmware/core/src/config.rs). The pin map and the watchdog switch are at the top of [`firmware/pico/src/main.rs`](firmware/pico/src/main.rs).
 
-Python and Rust both use 2-space indentation and 100-column lines; `just fmt` (ruff) and `just firmware fmt` (rustfmt) apply them.
+The Python and the Rust code both use 2-space indentation and lines of 100 columns. `just fmt` (ruff) and `just firmware fmt` (rustfmt) apply these settings.
 
 ## Credit
 
-The ADC footprint is derived from Jason Olshefsky's ADC adapter Gerbers (https://jasondoesitall.com/adc/, copy in `reference/jason-olshefsky-gerbers/`). Credit him if this is published.
+The ADC footprint comes from the Gerbers of Jason Olshefsky's ADC adapter (https://jasondoesitall.com/adc/, with a copy in [`reference/jason-olshefsky-gerbers/`](reference/jason-olshefsky-gerbers/)). If you publish this project, give him credit.
