@@ -84,12 +84,10 @@ D1 and D3 are the same size and both black. Read the printing: **D1 is the 15 V 
 
 ## Step 4: small parts
 
-| Ref | Part                                      | Where                               | Orientation                                                                                                                                              |
-| --- | ----------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C2  | 330 nF ceramic (small, flat)              | back-left, right of the fuse holder | either way                                                                                                                                               |
-| SW1 | WAKE push button                          | left of middle                      | four legs; it fits two ways and both are right. Press it in until it snaps flat.                                                                         |
-| Q2  | 2N7000 (small black, three legs)          | left, right of D1                   | **flat face toward the right**. Its three pins run front-to-back; the square pad (source) is the one toward you. Leave about 3 mm of leg under the body. |
-| J3  | 4-pin header (break 4 off a 40-pin strip) | front-left, just behind D2          | short pins into the board, long pins up. Pin 1, the square pad on the left, is the unused VBUS.                                                          |
+- **C2**, 330 nF ceramic (small, flat): back-left, right of the fuse holder. Either way round.
+- **SW1**, WAKE push button: left of middle. It has four legs and fits two ways; both are correct. Push it in until it snaps flat.
+- **Q2**, 2N7000 (small, black, three legs): left, right of D1. Put the **flat face toward the right**. Its three pins run front to back; the square pad (source) is the one toward you. Leave about 3 mm of leg under the body.
+- **J3**, 4-pin header (break 4 pins off a 40-pin strip): front-left, just behind D2. Put the short pins into the board, long pins up. Pin 1, the square pad on the left, is the unused VBUS.
 
 - [ ] C2
 - [ ] SW1

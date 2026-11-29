@@ -18,13 +18,11 @@ PC ── USB ─► USB-C breakout ──────────────�
                                        └ 5 V ─► Pico: sync sense, DDC wake (via BSS138s), power
 ```
 
-| Problem | What rev B does |
-| --- | --- |
-| Display stays dark until something sends the wake command | Pico sends VCP 0xD6 = 0x01 itself when H sync is 78–83 kHz, five times, 2 s apart |
-| Host tools give up because the display ignores the capability probe | Pico writes the raw packet and never probes |
-| Modern PCs have no analog output | Off-the-shelf DP-to-VGA dongle |
-| CRT idles at 35 W | Pico sends soft-off when sync stops and cuts 24 V after 30 min without sync or when the PC turns off |
-| Earlier boards miswired USB | USB D+/D− to ADC 21/22, return on 23 |
+- **Display stays dark until something sends the wake command**: Pico sends VCP 0xD6 = 0x01 itself when H sync is 78–83 kHz, five times, 2 s apart.
+- **Host tools give up because the display ignores the capability probe**: Pico writes the raw packet and never probes.
+- **Modern PCs have no analog output**: Off-the-shelf DP-to-VGA dongle.
+- **CRT idles at 35 W**: Pico sends soft-off when sync stops and cuts 24 V after 30 min without sync or when the PC turns off.
+- **Earlier boards miswired USB**: USB D+/D− to ADC 21/22, return on 23.
 
 What rev B gives up compared with rev A: no EDID clean-up (pick 1600×1200@65 or 1280×1024@75 on the PC), no current-based wake confirmation, no inrush current sensing, and DDC shared with the dongle.
 
@@ -115,16 +113,14 @@ A USB-C breakout module (with data lines and 5.1 kΩ CC resistors) is wired to t
 
 ### Pico pins
 
-| GPIO | Use |
-| --- | --- |
-| GP2 / GP3 | I2C1 SDA / SCL to the display DDC via BSS138s |
-| GP7 | H sync (PWM slice 3 B edge counter) |
-| GP8 | V sync |
-| GP9 | 24 V to the display (high = on) |
-| GP11 | Display front button (ADC 13), active low |
-| GP13 / GP14 | Green / amber LED |
-| GP15 | On-board WAKE button |
-| GP26 / GP27 | Host +5 V / VIN (ADC) |
+- **GP2 / GP3**: I2C1 SDA / SCL to the display DDC via BSS138s.
+- **GP7**: H sync (PWM slice 3 B edge counter).
+- **GP8**: V sync.
+- **GP9**: 24 V to the display (high = on).
+- **GP11**: Display front button (ADC 13), active low.
+- **GP13 / GP14**: Green / amber LED.
+- **GP15**: On-board WAKE button.
+- **GP26 / GP27**: Host +5 V / VIN (ADC).
 
 ### ADC footprint
 
@@ -194,24 +190,22 @@ Connect the CRT only at step 5.
 
 Not to be reopened without new evidence.
 
-| Decision | Why | Source |
-| --- | --- | --- |
-| Rev B: off-the-shelf DP-to-VGA + simple hand-soldered board + Pico; rev A dropped | Personal use, cheap, "I just want my monitor to work"; no off-the-shelf ADC adapter powers this CRT | 27 Oct 2026 |
-| DP-male-to-VGA-male cable instead of dongle + VGA cable | Fewer parts; 1600×1200@65 unconfirmed, 1280×1024@75 is the fallback | 29 Oct 2026 |
-| Wake = Set VCP 0xD6 = 1, no capability probe first | Display ignores the probe; only D6 works over I²C | TinkerDifferent M7768 thread, ddcctl, WinI2C |
-| Wake only when H sync is 78–83 kHz; five writes, no confirmation | Fixed-frequency tube; rev B has no current sense | Apple specs; design choice |
-| Keep the DIN-4 brick (GST160A24-R7B), not a 24 V 5 A barrel brick | Barrel jacks top out at 5 A against a 4.7 A peak (113 W) | 27 Oct 2026 |
-| Power plug: pins 1,4 = +V, 2,3 = −V | An earlier assumption (1–2 = −) was wrong | Mean Well GST160A spec |
-| Panel-mount Kycon DIN jack + Phoenix MKDS terminal block | Takes cable strain off the board | Kycon listing (7.5 A, 48 V) |
-| USB through a USB-C breakout on a header | The 16-pin USB-C receptacle is hard to hand-solder | design choice |
-| Pico (not a bare RP2040) on headers; reflash over its own USB | No custom MCU layout, no debug probe; a pin-compatible USB-C Pico board also fits | 27 Oct 2026 |
-| BSS138 (not 2N7000) DDC level shifters | 2N7000 gate threshold can reach 3 V, too close to 3.3 V | 2N7000 datasheet limits |
-| Board flows back to front: inputs on the back edge, ADC alone on the front | "This is just a converter" | 27 Oct 2026 |
-| Route with Freerouting from its command line | AUR `freerouting-bin` is 2.2.4, which has no MCP server (that needs a newer release) | 28 Oct 2026 |
-| 24 V current path widened with 2.5 mm pours over 1.5 mm tracks | 2.5 mm tracks everywhere left 5 connections unrouted; IPC-2221 gives ~2.5 mm for 4.7 A at 10 °C rise | 28 Oct 2026 |
-| THT resistors on 7.62 mm pitch (not 10.16 mm) | Frees room around the Pico so everything routes; standard 1/4 W parts bend to it | 28 Oct 2026 |
-| Firmware in Rust (Embassy), not MicroPython | Real type checking (MicroPython ignores hints and has no `typing`), logic tested on the PC without a fake `machine` module, a clock that cannot wrap; costs the REPL (replaced by the USB log) | 29 Oct 2026 |
-| OSH Park, standard 1.6 mm / 1 oz; hand assembly | Cheapest landed cost with no US import duty; assemblers can't source the ADC receptacle anyway; CNC milling (Nomad 3) would need a single-sided redesign | 29 Oct 2026 |
+- **Rev B: off-the-shelf DP-to-VGA + simple hand-soldered board + Pico; rev A dropped**: Personal use, cheap, "I just want my monitor to work"; no off-the-shelf ADC adapter powers this CRT. Source: 27 Oct 2026.
+- **DP-male-to-VGA-male cable instead of dongle + VGA cable**: Fewer parts; 1600×1200@65 unconfirmed, 1280×1024@75 is the fallback. Source: 29 Oct 2026.
+- **Wake = Set VCP 0xD6 = 1, no capability probe first**: Display ignores the probe; only D6 works over I²C. Source: TinkerDifferent M7768 thread, ddcctl, WinI2C.
+- **Wake only when H sync is 78–83 kHz; five writes, no confirmation**: Fixed-frequency tube; rev B has no current sense. Source: Apple specs; design choice.
+- **Keep the DIN-4 brick (GST160A24-R7B), not a 24 V 5 A barrel brick**: Barrel jacks top out at 5 A against a 4.7 A peak (113 W). Source: 27 Oct 2026.
+- **Power plug: pins 1,4 = +V, 2,3 = −V**: An earlier assumption (1–2 = −) was wrong. Source: Mean Well GST160A spec.
+- **Panel-mount Kycon DIN jack + Phoenix MKDS terminal block**: Takes cable strain off the board. Source: Kycon listing (7.5 A, 48 V).
+- **USB through a USB-C breakout on a header**: The 16-pin USB-C receptacle is hard to hand-solder. Source: design choice.
+- **Pico (not a bare RP2040) on headers; reflash over its own USB**: No custom MCU layout, no debug probe; a pin-compatible USB-C Pico board also fits. Source: 27 Oct 2026.
+- **BSS138 (not 2N7000) DDC level shifters**: 2N7000 gate threshold can reach 3 V, too close to 3.3 V. Source: 2N7000 datasheet limits.
+- **Board flows back to front: inputs on the back edge, ADC alone on the front**: "This is just a converter". Source: 27 Oct 2026.
+- **Route with Freerouting from its command line**: AUR `freerouting-bin` is 2.2.4, which has no MCP server (that needs a newer release). Source: 28 Oct 2026.
+- **24 V current path widened with 2.5 mm pours over 1.5 mm tracks**: 2.5 mm tracks everywhere left 5 connections unrouted; IPC-2221 gives ~2.5 mm for 4.7 A at 10 °C rise. Source: 28 Oct 2026.
+- **THT resistors on 7.62 mm pitch (not 10.16 mm)**: Frees room around the Pico so everything routes; standard 1/4 W parts bend to it. Source: 28 Oct 2026.
+- **Firmware in Rust (Embassy), not MicroPython**: Real type checking (MicroPython ignores hints and has no `typing`), logic tested on the PC without a fake `machine` module, a clock that cannot wrap; costs the REPL (replaced by the USB log). Source: 29 Oct 2026.
+- **OSH Park, standard 1.6 mm / 1 oz; hand assembly**: Cheapest landed cost with no US import duty; assemblers can't source the ADC receptacle anyway; CNC milling (Nomad 3) would need a single-sided redesign. Source: 29 Oct 2026.
 
 ## Tools and notes
 
