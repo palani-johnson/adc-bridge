@@ -134,7 +134,7 @@ Fitting an electrolytic backward can make it vent or burst once power is on, so 
 **F1, fuse holder (Keystone 3568)**
 
 - Location: back-left corner. Four pins. It is symmetric (one clip across each pair of holes), so either way round works.
-- Use plenty of heat and solder: the full 24 V current goes through it. **Leave the fuse out** until the power test in "After soldering".
+- Use plenty of heat and solder: the full 24 V current goes through it. **Leave the fuse out** until the power test in ["Checking your work"](#checking-your-work).
 
 **J1, green terminal block**
 
