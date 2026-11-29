@@ -32,18 +32,18 @@ What rev B gives up compared with rev A: no EDID clean-up (pick 1600×1200@65 or
 
 ADC is a 30-pin + 5-coax "MicroCross" plug carrying single/dual-link TMDS, analog RGB, DDC, USB 1.1, a soft-power line and 25 V DC (rated 4 A, 100 W). The CRT uses only the analog half. Pinout from Wikipedia and pinouts.ru, cross-checked against wiring that worked on a real M7768 (Applefritter thread) and against Jason Olshefsky's board copper.
 
-| ADC pin | Signal | Used by the CRT | Board connection |
+| ADC pin | Signal | Used by the CRT | Rev B connection |
 | --- | --- | --- | --- |
-| 1, 2 | 25 V supply | Yes | Switched 24–28 V rail (VMON) |
+| 1, 2 | 25 V supply | Yes | Switched 24 V (VMON), from Q1 |
 | 11, 12 | 25 V return | Yes | GND |
-| 3 | LED | Unclear | Sensed through a divider; DNP drive option |
-| 9 / 19 | DDC data / clock | Yes | 5 V bus B, MCU master via PCA9306 |
-| 10 | Vsync | Yes | RTD2166 VSYNC, 33 Ω series |
-| C3 | Hsync | Yes | RTD2166 HSYNC, 33 Ω series |
-| C4 / C2 / C1 | Red / green / blue | Yes | RTD2166 DAC, 75 Ω source termination |
-| C5 | RGB and DDC return | Yes | Analog ground at the DAC |
-| 13 | Soft power | Yes (button) | MCU input, 10 kΩ pull-up, clamped |
-| 21 / 22 / 23 | USB D+ / D− / return | Yes | USB-C passthrough with ESD |
+| 3 | LED | Unclear | Not connected |
+| 9 / 19 | DDC data / clock | Yes | VGA 12 / 15; the Pico through the BSS138s |
+| 10 | Vsync | Yes | VGA 14 |
+| C3 | Hsync | Yes | VGA 13 |
+| C4 / C2 / C1 | Red / green / blue | Yes | VGA 1 / 2 / 3 |
+| C5 | RGB and DDC return | Yes | GND |
+| 13 | Soft power | Yes (button) | Pico GP11 through 4.7 kΩ, 10 kΩ pull-up to 3.3 V |
+| 21 / 22 / 23 | USB D+ / D− / return | Yes | J3 (USB-C breakout) D+ / D− / GND |
 | 20, 6, 16, 26 | TMDS clock return and shields | No | GND |
 | 4–5, 7–8, 14–15, 17–18, 24–25, 27–30 | TMDS pairs | No | Not connected |
 
@@ -94,7 +94,7 @@ Schematic as code: `hardware/schematic/adc_bridge.py`, 42 parts, all through-hol
 
 ### Power
 
-- **Input**: Mean Well GST160A24-R7B (24 V 6.67 A, DIN-4) into a panel-mount Kycon KPJX-PM-4S jack on the enclosure, 18 AWG to the J1 terminal block. R7B plug: +V on pins 1 and 4, −V on pins 2 and 3, one pair per row (GST160A datasheet; −V is tied to mains earth in the brick). Kycon numbers the jack differently, with 1 and 4 on a diagonal, so the jack is wired by position: +V pair → J1-1, −V pair → J1-2 (`docs/SOLDERING.md`).
+- **Input**: Mean Well GST160A24-R7B (24 V 6.67 A, DIN-4) into a panel-mount Kycon KPJX-PM-4S jack on the enclosure, one 20 AWG wire per cup to the J1 terminal block. R7B plug: +V on pins 1 and 4, −V on pins 2 and 3, one pair per row (GST160A datasheet; −V is tied to mains earth in the brick). Kycon numbers the jack differently, with 1 and 4 on a diagonal, so the jack is wired by position: +V pair → J1-1, −V pair → J1-2 (`docs/SOLDERING.md`).
 - **Fuse**: 7.5 A car mini blade fuse in a Keystone 3568 holder. 220 µF 50 V bulk after it.
 - **Display switch**: IRF4905 P-FET (TO-220, ~0.45 W at 4.7 A, no heatsink). 10 kΩ holds the gate at the source; a 2N7000 pulls it to VIN/2 through another 10 kΩ (Vgs about −12 V, 15 V zener clamp). A 1 kΩ + 330 nF Miller network ramps turn-on over roughly 10–20 ms. 100 kΩ keeps the 2N7000 off until the Pico drives GP9. A 1N5822 catches the cable's kickback at turn-off.
 - **Pico supply**: TRACO TSR 1-2450 (24 → 5 V, 1 A) into the Pico's VSYS through a 1N5817, so the Pico's own USB can be plugged in at the same time (Pico datasheet, "Powering Pico").
@@ -237,7 +237,8 @@ Not to be reopened without new evidence.
 - Kycon K61X-E15S-NJ drawing — https://www.kycon.com/Pub_Eng_Draw/K61X-E15S-NJ.pdf
 - OSH Park 2-layer service — https://docs.oshpark.com/services/two-layer/
 - Delock 62967 — https://www.delock.com/produkt/62967/merkmale.html
-- Milling PCBs on a Nomad 3 — https://thomer.com/pcb-nomad3/- Littelfuse 452/454 datasheet — https://littelfuse.com/%7E/media/electronics/datasheets/fuses/littelfuse_fuse_452_454_datasheet.pdf.pdf
+- Milling PCBs on a Nomad 3 — https://thomer.com/pcb-nomad3/
+- Littelfuse 452/454 datasheet — https://littelfuse.com/%7E/media/electronics/datasheets/fuses/littelfuse_fuse_452_454_datasheet.pdf.pdf
 - TRACO TSR 1 — https://www.tme.eu/html/EN/converter-dc-dc-traco-power/ramka_14978_EN_pelny.html
 - monitorcontrol CLI — https://monitorcontrol.readthedocs.io/en/stable/cli.html
 - Analogix ANX9833 brief — https://www.analogix.com/system/files/ANX9833_product_brief_1.pdf
