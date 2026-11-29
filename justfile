@@ -1,9 +1,10 @@
-# ADC bridge tasks. `just` lists them, including the hardware (hardware/justfile) and firmware (firmware/justfile) modules: `just hardware <recipe>`, `just firmware <recipe>`.
+# ADC bridge tasks. `just` lists them, including the hardware (hardware/justfile), firmware (firmware/justfile) and case (case/justfile) modules: `just hardware <recipe>`, `just firmware <recipe>`, `just case <recipe>`.
 #
-# The firmware is Rust (cargo, in firmware/). hardware/ is a uv project. The reference scripts declare their own dependencies inline (# /// script).
+# The firmware is Rust (cargo, in firmware/). hardware/ and case/ are uv projects. The reference scripts declare their own dependencies inline (# /// script).
 
 mod hardware
 mod firmware
+mod case
 
 ruff := "uvx ruff@0.17.3"
 

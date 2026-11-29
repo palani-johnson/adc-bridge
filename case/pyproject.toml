@@ -1,0 +1,6 @@
+[project]
+name = "adc-bridge-case"
+version = "0.1.0"
+description = "ADC bridge laser-cut wooden case, modelled in build123d from the KiCad board"
+requires-python = ">=3.11"
+dependencies = ["build123d==0.13.0", "sexpdata==1.0.2"]

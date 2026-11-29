@@ -1,12 +1,8 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["build123d==0.13.0", "sexpdata==1.0.2"]
-# ///
 """Laser-cut wooden case for the ADC bridge board, modelled in build123d.
 
-  just hardware case   (uv run hardware/case/case.py)
+  just case build   (uv run --project case case/case.py)
 
-One 3D model gives both outputs: the cut sheet (hardware/out/case_cut.svg, every panel laid flat with the kerf applied) and a hidden-line drawing (docs/img/case.svg).
+One 3D model gives both outputs: the cut sheet (case/out/case_cut.svg, every panel laid flat with the kerf applied) and a hidden-line drawing (case/out/case.svg).
 
 Construction, all 2 mm wood, nothing sticking out past the walls:
 - The walls run SKIRT mm below the floor, so they are the stand; the floor is raised inside them.
@@ -63,9 +59,9 @@ from build123d import (
 )
 
 HERE = Path(__file__).resolve().parent
-PCB = HERE.parent / "kicad" / "adc_bridge.kicad_pcb"
-CUT_OUT = HERE.parent / "out" / "case_cut.svg"
-DRAWING_OUT = HERE.parent.parent / "docs" / "img" / "case.svg"
+PCB = HERE.parent / "hardware" / "kicad" / "adc_bridge.kicad_pcb"
+CUT_OUT = HERE / "out" / "case_cut.svg"
+DRAWING_OUT = HERE / "out" / "case.svg"
 
 # --- Material and fit -------------------------------------------------------------------------
 T = 2.0  # wood thickness. 2 mm keeps the VGA and ADC plugs engaging through the walls

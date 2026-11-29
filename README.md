@@ -23,9 +23,9 @@ Next:
 ## Layout
 
 ```
-justfile                      every command (`just` lists them, with the `hardware` and
-                              `firmware` modules from hardware/justfile and firmware/justfile)
-ruff.toml                     ruff settings for the Python (hardware/, reference/)
+justfile                      every command (`just` lists them, with the `hardware`, `firmware`
+                              and `case` modules from hardware/, firmware/ and case/justfile)
+ruff.toml                     ruff settings for the Python (hardware/, case/, reference/)
 hardware/pyproject.toml       uv project for the schematic, footprint generator and checks
 hardware/schematic/           adc_bridge.py: schematic as code (parts, nets, values, notes);
                               netlib.py: tiny netlist library (ERC, KiCad netlist, BOM);
@@ -36,12 +36,12 @@ hardware/layout/              board scripts on KiCad's Python: sync_netlist.py (
                               from the netlist), place.py, freeroute.py (route, widen 24 V, pour
                               GND), silk.py (labels); place and freeroute start over each run
 hardware/footprints/          generator for the ADC footprint (checked against Jason's drill file)
-hardware/case/                case.py: laser-cut 2 mm wood case, modelled in build123d from the
-                              board's connector positions; writes out/case_cut.svg (cut sheet)
-                              and docs/img/case.svg (drawing); adc-bridge-case.xs (xTool Studio)
 hardware/order/               parts_order.csv (DigiKey upload format), oshpark/ (OSH Park's
                               renders of the board as uploaded)
 hardware/out/                 generated: adc_bridge.net, bom.csv, connections.md, DRC report
+case/                         uv project: case.py, laser-cut 2 mm wood case modelled in build123d
+                              from the board's connector positions; writes out/case_cut.svg (cut
+                              sheet) and out/case.svg (drawing); adc-bridge-case.xs (xTool Studio)
 firmware/Cargo.toml           cargo workspace for core/ and edidtool/ (pico/ builds separately)
 firmware/core/                no_std library: config, DDC/CI, EDID, the state machine; tests/ run
                               it on the PC against a simulated board
@@ -60,9 +60,9 @@ The firmware is Rust (tested with rustc and cargo 1.99.1 from rustup 1.29.2). It
 
 `firmware/sim` runs the built firmware in [rp2040js](https://github.com/wokwi/rp2040js) 1.4.0 (needs Node.js, tested with 24.22.1, and pnpm, tested with 12.16.1: `cd firmware/sim && pnpm install` once). `just firmware sim` downloads Raspberry Pi's RP2040 boot ROM the first time (`sim-bootrom`). The simulated board corrects four places where rp2040js differs from the chip; `firmware/sim/board.js` documents each. It checks the Pico glue (pins, PWM sync counter, I2C, ADC) from outside; the USB log is not checked there.
 
-The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5); it installs `hardware/schematic/netlib.py` into its environment (editable) so `symcheck.py` can import it without touching Python's import path. The two reference scripts carry their dependencies inline (`# /// script`), so `uv run` builds a throwaway environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
+The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5); it installs `hardware/schematic/netlib.py` into its environment (editable) so `symcheck.py` can import it without touching Python's import path. `case/` is a separate uv project for the case script (build123d, sexpdata). The two reference scripts carry their dependencies inline (`# /// script`), so `uv run` builds a throwaway environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
 
-Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested with 1.59.0); `just` lists them, including the `hardware` and `firmware` modules.
+Every command is a recipe in the `justfile` (needs [just](https://just.systems/man/en/), tested with 1.59.0); `just` lists them, including the `hardware`, `firmware` and `case` modules.
 
 ```
 just check                    # netlist + BOM (fails on ERC errors), footprints, ruff, firmware
@@ -78,6 +78,7 @@ just firmware logs            # the USB log of a running Pico
 just firmware uf2             # adc-bridge.uf2, to copy onto the BOOTSEL drive by hand
 just firmware fmt             # rustfmt
 just firmware edid show studio.bin
+just case build               # laser-cut case: case/out/case_cut.svg and case/out/case.svg
 ```
 
 `just hardware sync`, `place`, `route` and `silk` run the board steps one at a time. They need KiCad's own Python (the `pcbnew` module ships with KiCad 10, not PyPI; the `kicad_python` variable at the top of hardware/justfile) and the PCB editor closed. `route` also needs `freerouting` on PATH (AUR `freerouting-bin`; options: https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).

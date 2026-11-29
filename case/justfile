@@ -1,0 +1,9 @@
+# Case tasks; run here or from the repo root as `just case <recipe>`.
+
+# List the recipes
+default:
+  @just --list --unsorted
+
+# Laser-cut case (build123d): out/case_cut.svg (cut sheet) and out/case.svg (drawing)
+build:
+  uv run case.py

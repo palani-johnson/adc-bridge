@@ -49,9 +49,6 @@ silk-png:
   kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet --layers F.Mask,F.SilkS,Edge.Cuts -o out/silkscreen.svg {{pcb}}
   rsvg-convert -w 1600 -b '#2b1d45' out/silkscreen.svg -o ../docs/img/silkscreen.png
 
-# Laser-cut case (build123d): out/case_cut.svg (cut sheet) and ../docs/img/case.svg (drawing)
-case:
-  uv run case/case.py
 
 # Regenerate the ADC receptacle footprint from Jason's Gerbers (self-checks his drill file)
 gen-footprint:
