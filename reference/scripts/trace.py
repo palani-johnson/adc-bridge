@@ -78,7 +78,6 @@ def components(geom):
 top = components(unary_union(parse_gerber(f"{D}/ADC_Adapter_BatchPCB.GTL")))
 bot = components(unary_union(parse_gerber(f"{D}/ADC_Adapter_BatchPCB.GBL")))
 holes = parse_drill(f"{D}/ADC_Adapter_BatchPCB.XLN")
-# dedupe holes
 seen, uniq = set(), []
 for h in holes:
   k = (round(h[0], 4), round(h[1], 4))

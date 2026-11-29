@@ -273,7 +273,7 @@ fn power_cut_when_host_5v_goes_away() {
   assert!(sim.mon_en); // short dropouts are ignored
   run(&mut br, &mut sim, 2.0);
   assert!(br.state() == State::Off && !sim.mon_en);
-  sim.host_5v = true; // PC back on
+  sim.host_5v = true;
   run(&mut br, &mut sim, 0.5);
   assert!(sim.mon_en && br.state() == State::Settling);
 }
@@ -415,11 +415,11 @@ fn held_off_powers_up_when_the_pc_comes_back() {
   run(&mut br, &mut sim, woken(&CFG));
   press(&mut br, &mut sim, Button::Front);
   assert_eq!(br.state(), State::HeldOff);
-  sim.host_5v = false; // PC off
+  sim.host_5v = false;
   sim.hsync_khz = 0.0;
   run(&mut br, &mut sim, 5.0);
   assert!(br.state() == State::HeldOff && !sim.mon_en);
-  sim.host_5v = true; // PC on again
+  sim.host_5v = true;
   run(&mut br, &mut sim, 0.5);
   assert!(br.state() == State::Settling && sim.mon_en);
 }
