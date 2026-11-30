@@ -9,7 +9,7 @@ pub struct Config {
   pub vin_scale: f32,
   /// VGA pin 9 (+5 V from the dongle) through 10k/15k.
   pub host_5v_scale: f32,
-  /// Above this the PC (or the dongle) is on.
+  /// Above this the PC (or the dongle) is on. The DP-to-VGA cable in use gives only 3.13–3.28 V on pin 9 (measured on the board, 29 Nov 2026), thus the limit is well below 5 V.
   pub host_5v_min_v: f32,
   /// Sync window the CRT accepts (kHz). Outside it the bridge does not send the wake command.
   pub h_min_khz: f32,
@@ -37,7 +37,7 @@ impl Config {
   pub const DEFAULT: Config = Config {
     vin_scale: 11.0,
     host_5v_scale: 25.0 / 15.0,
-    host_5v_min_v: 4.0,
+    host_5v_min_v: 2.5,
     h_min_khz: 78.0,
     h_max_khz: 83.0,
     h_present_khz: 10.0,

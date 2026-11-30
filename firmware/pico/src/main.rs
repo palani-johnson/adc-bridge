@@ -72,22 +72,32 @@ async fn logger_task(driver: Driver<'static, USB>) {
   embassy_usb_logger::run!(1024, log::LevelFilter::Info, driver, Commands);
 }
 
-/// Diagnostic for the H sync input: reads the level of GP7 directly from the pad, without the PWM counter. It reads for `samples` loops and returns (rising edges per ms, fraction of samples high, elapsed µs). The SIO input register shows the level of each pad, whatever peripheral the pin is assigned to (RP2040 datasheet, 2.3.1.2 "GPIO Control").
-fn gp7_pad_scan(samples: u32) -> (f32, f32, u64) {
-  const GP7: u32 = 1 << 7;
+/// Diagnostic for the sync inputs: reads the level of one GPIO directly from its pad, without the PWM counter or the edge task. It reads for `samples` loops and returns (rising edges, fraction of samples high, elapsed µs). The SIO input register shows the level of each pad, whatever peripheral the pin is assigned to (RP2040 datasheet, 2.3.1.2 "GPIO Control").
+fn pad_scan(gpio: u32, samples: u32) -> (u32, f32, u64) {
+  let mask = 1 << gpio;
   let sio = embassy_rp::pac::SIO;
   let (mut edges, mut high) = (0u32, 0u32);
-  let mut last = sio.gpio_in(0).read() & GP7 != 0;
+  let mut last = sio.gpio_in(0).read() & mask != 0;
   let t0 = Instant::now();
   for _ in 0..samples {
-    let now = sio.gpio_in(0).read() & GP7 != 0;
+    let now = sio.gpio_in(0).read() & mask != 0;
     edges += u32::from(now && !last);
     high += u32::from(now);
     last = now;
   }
   let us = (Instant::now() - t0).as_micros();
-  let khz = if us == 0 { 0.0 } else { edges as f32 * 1000.0 / us as f32 };
-  (khz, high as f32 / samples as f32, us)
+  (edges, high as f32 / samples as f32, us)
+}
+
+/// Logs a pad scan of GP7 (H sync, about 2 ms: about 160 edges at 80 kHz) and GP8 (V sync, about 100 ms: about 7 edges at 75 Hz). GP8 has a working sync signal, so its line shows that the scan itself is correct.
+fn log_sync_pads(pwm_count: u16) {
+  let (h_edges, h_high, h_us) = pad_scan(7, 20_000);
+  let (v_edges, v_high, v_us) = pad_scan(8, 1_000_000);
+  log::info!(
+    "pads: GP7 {h_edges} edges, high {:.1} % in {h_us} us (PWM counter {pwm_count})  GP8 {v_edges} edges, high {:.1} % in {v_us} us",
+    h_high * 100.0,
+    v_high * 100.0
+  );
 }
 
 /// Counts V sync edges (about 65 per second) for the status line.
@@ -242,13 +252,8 @@ async fn main(spawner: Spawner) {
       let hz = sync::vsync_hz(v_last, edges, (t - v_t).as_micros());
       (v_last, v_t) = (edges, t);
       log::info!("{}  V {hz:.1} Hz", bridge.status(&mut board));
-      // H sync diagnostic: the PWM counter value, and the GP7 pad read directly (about 2 ms).
-      let (pad_khz, pad_high, pad_us) = gp7_pad_scan(20_000);
-      log::info!(
-        "GP7: PWM counter {}  pad {pad_khz:.2} kHz, high {:.0} % ({pad_us} us)",
-        hsync.counter(),
-        pad_high * 100.0
-      );
+      log_sync_pads(hsync.counter());
+      board.feed();
     }
   }
 }
