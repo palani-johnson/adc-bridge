@@ -97,8 +97,9 @@ There is no KiCad schematic. [`hardware/schematic/adc_bridge.py`](hardware/schem
 
 ## Firmware install
 
-1. Push and hold the BOOTSEL button of the Pico, and connect its USB cable. A drive with the name RPI-RP2 shows.
-2. Run `just firmware flash`. It builds the firmware, copies the UF2 file to that drive, waits for the Pico to restart and shows its USB log. If you do not have elf2uf2-rs, `just firmware uf2` writes `adc-bridge.uf2`. Copy that file to the drive by hand.
+1. Connect the USB cable of the Pico (the FIRMWARE hole in the case) to the PC.
+2. Run `just firmware flash`. It builds the firmware and writes `bootsel` to the serial port of the Pico. The firmware then restarts the Pico as a drive with the name RPI-RP2. The recipe mounts that drive if the desktop does not, copies the UF2 file to it, waits for the Pico to restart and shows its USB log. If you do not have elf2uf2-rs, `just firmware uf2` writes `adc-bridge.uf2`. Copy that file to the drive by hand.
+   - The first flash, or a Pico whose firmware does not start: disconnect the 24 V and the USB cable, because the 24 V also supplies the Pico (through D3). Push and hold the BOOTSEL button, connect the USB cable, then release the button. The RPI-RP2 drive shows. Then run `just firmware flash`.
 3. The log shows the start-up line (VIN, host +5 V), each state change and each wake write. It also shows a status line each 10 s. If you hold one of the buttons for 5 s, the log shows the EDID of the display. `just firmware logs` opens the log again later. The Pico shows as `/dev/ttyACM0`.
 
 The policy settings (sync window, timeouts, EDID policy) are in [`firmware/core/src/config.rs`](firmware/core/src/config.rs). The pin map and the watchdog switch are at the top of [`firmware/pico/src/main.rs`](firmware/pico/src/main.rs).

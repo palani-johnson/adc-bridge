@@ -32,6 +32,7 @@ use embassy_rp::pwm::{self, InputMode, Pwm};
 use embassy_rp::usb::{self, Driver};
 use embassy_rp::watchdog::Watchdog;
 use embassy_time::{Duration, Instant, Ticker, Timer, block_for};
+use embassy_usb_logger::ReceiverHandler;
 use panic_reset as _;
 use portable_atomic::{AtomicU32, Ordering};
 
@@ -47,9 +48,46 @@ const I2C_HZ: u32 = 50_000;
 
 static VSYNC_EDGES: AtomicU32 = AtomicU32::new(0);
 
+/// Text that the PC writes to the USB serial port to restart the Pico in BOOTSEL mode. Thus `just firmware flash` can flash a running Pico without the BOOTSEL button.
+const BOOTSEL_COMMAND: &[u8] = b"bootsel";
+
+/// Receives data from the PC on the USB serial port of the logger.
+struct Commands;
+
+impl ReceiverHandler for Commands {
+  async fn handle_data(&self, data: &[u8]) {
+    if data.windows(BOOTSEL_COMMAND.len()).any(|w| w == BOOTSEL_COMMAND) {
+      // The ROM function restarts the chip into the USB bootloader (the RPI-RP2 drive) and does not return.
+      embassy_rp::rom_data::reset_to_usb_boot(0, 0);
+    }
+  }
+
+  fn new() -> Self {
+    Self
+  }
+}
+
 #[embassy_executor::task]
 async fn logger_task(driver: Driver<'static, USB>) {
-  embassy_usb_logger::run!(1024, log::LevelFilter::Info, driver);
+  embassy_usb_logger::run!(1024, log::LevelFilter::Info, driver, Commands);
+}
+
+/// Diagnostic for the H sync input: reads the level of GP7 directly from the pad, without the PWM counter. It reads for `samples` loops and returns (rising edges per ms, fraction of samples high, elapsed µs). The SIO input register shows the level of each pad, whatever peripheral the pin is assigned to (RP2040 datasheet, 2.3.1.2 "GPIO Control").
+fn gp7_pad_scan(samples: u32) -> (f32, f32, u64) {
+  const GP7: u32 = 1 << 7;
+  let sio = embassy_rp::pac::SIO;
+  let (mut edges, mut high) = (0u32, 0u32);
+  let mut last = sio.gpio_in(0).read() & GP7 != 0;
+  let t0 = Instant::now();
+  for _ in 0..samples {
+    let now = sio.gpio_in(0).read() & GP7 != 0;
+    edges += u32::from(now && !last);
+    high += u32::from(now);
+    last = now;
+  }
+  let us = (Instant::now() - t0).as_micros();
+  let khz = if us == 0 { 0.0 } else { edges as f32 * 1000.0 / us as f32 };
+  (khz, high as f32 / samples as f32, us)
 }
 
 /// Counts V sync edges (about 65 per second) for the status line.
@@ -204,6 +242,13 @@ async fn main(spawner: Spawner) {
       let hz = sync::vsync_hz(v_last, edges, (t - v_t).as_micros());
       (v_last, v_t) = (edges, t);
       log::info!("{}  V {hz:.1} Hz", bridge.status(&mut board));
+      // H sync diagnostic: the PWM counter value, and the GP7 pad read directly (about 2 ms).
+      let (pad_khz, pad_high, pad_us) = gp7_pad_scan(20_000);
+      log::info!(
+        "GP7: PWM counter {}  pad {pad_khz:.2} kHz, high {:.0} % ({pad_us} us)",
+        hsync.counter(),
+        pad_high * 100.0
+      );
     }
   }
 }

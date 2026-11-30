@@ -34,9 +34,28 @@ sim-bootrom:
   mv "$rom.part" "$rom"
   echo "saved $rom ($(stat -c %s "$rom") bytes)"
 
-# Flash a Pico held in BOOTSEL mode, then show its USB log (Ctrl-C to stop)
-flash:
-  cd pico && cargo run --release
+# Flash the Pico, then show its USB log (Ctrl-C to stop). A running Pico gets the `bootsel` command on its serial port and restarts as the RPI-RP2 drive; a Pico that was plugged in with BOOTSEL held is already that drive.
+flash port="/dev/ttyACM0":
+  #!/usr/bin/env bash
+  set -euo pipefail
+  cd pico
+  cargo build --release
+  drive=/dev/disk/by-label/RPI-RP2
+  if [ ! -e "$drive" ] && [ -e "{{port}}" ]; then
+    echo "sending bootsel to {{port}}"
+    stty -F "{{port}}" raw -echo
+    printf bootsel > "{{port}}"
+  fi
+  for _ in $(seq 50); do [ -e "$drive" ] && break; sleep 0.2; done
+  if [ ! -e "$drive" ]; then
+    echo "no RPI-RP2 drive: hold BOOTSEL while you plug in the Pico, then run this again" >&2
+    exit 1
+  fi
+  # The desktop does not always mount the drive; elf2uf2-rs needs it mounted.
+  if [ -z "$(lsblk -no MOUNTPOINT "$drive")" ]; then
+    udisksctl mount -b "$drive"
+  fi
+  cargo run --release
 
 # Write the firmware as a UF2 file to copy onto the Pico's BOOTSEL drive by hand
 uf2 out="adc-bridge.uf2": build
