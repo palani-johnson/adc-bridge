@@ -12,15 +12,17 @@ Done:
 - Scripts placed, routed (Freerouting 2.2.4), poured and labelled the board. DRC: no errors, all pads connected, only cosmetic notices.
 - The boards came from OSH Park (standard 2-layer, 1.6 mm, 1 oz). Their previews of the uploaded board are in [`hardware/order/oshpark/`](hardware/order/oshpark/).
 - The parts in [`hardware/order/parts_order.csv`](hardware/order/parts_order.csv) and the DP-male-to-VGA-male cable are bought.
-- One board is fully soldered, with the Pico installed ([`docs/SOLDERING.md`](docs/SOLDERING.md)).
+- One board is fully soldered, with the Pico installed ([`docs/SOLDERING.md`](docs/SOLDERING.md)), and checked with a multimeter ([`docs/CONTINUITY.md`](docs/CONTINUITY.md)).
 - The laser-cut wooden case is modelled in build123d ([`case/`](case/)).
-- The Pico firmware is in Rust (Embassy). 43 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator.
+- The Pico firmware is in Rust (Embassy). 45 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator.
+- The display operates on the board. The firmware runs on the real Pico and wakes the CRT at 1280×1024@75 (H sync 79.98 kHz). The display shows the PC desktop. Its USB hub, its HID device and a keyboard and mouse on it show in `lsusb`. After the screens sleep and the 24 V is cut, V sync powers the display again ([`docs/DESIGN.md`](docs/DESIGN.md#decisions-and-why)).
+- `just firmware flash` flashes a running Pico without the BOOTSEL button.
 
 Next:
 
-1. Check the soldered board with a multimeter as in [`docs/CONTINUITY.md`](docs/CONTINUITY.md).
-2. Do the bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up). This is also the first time that the firmware runs on a real Pico.
-3. Test the DP-to-VGA cable. Find out if the PC accepts a 1600×1200@65 mode through it (175.5 MHz pixel clock). If not, use 1280×1024@75.
+1. Do bring-up step 6 in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up): push the front button of the display and make sure that the log shows the switch.
+2. Find out if the PC accepts a 1600×1200@65 mode through the DP-to-VGA cable (175.5 MHz pixel clock). At this time the PC does not offer that mode, so the display uses 1280×1024@75.
+3. Make sure that the 24 V plug cannot go into the jack the wrong way round. The board has no reverse-polarity protection.
 
 ## Layout
 
@@ -73,7 +75,7 @@ just fmt                      # format the Python with ruff and apply its safe f
 just hardware board           # after a schematic change: netlist, sync, place, route, silk, drc
 just hardware drc             # DRC summary; full report in hardware/out/drc.rpt
 just hardware kicad           # open the project in KiCad
-just firmware test            # 43 tests on the PC
+just firmware test            # 45 tests on the PC
 just firmware sim             # the built firmware in the rp2040js emulator (4 smoke tests)
 just firmware flash           # flash a Pico in BOOTSEL mode, then show its USB log
 just firmware logs            # the USB log of a running Pico

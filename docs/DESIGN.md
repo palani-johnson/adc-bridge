@@ -145,7 +145,7 @@ The footprint is `hardware/kicad/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA`. [`hard
 
 The firmware is in Rust on the Raspberry Pi Pico, with Embassy (`embassy-rp` 0.10.0). Until 29 Oct 2026 it was in MicroPython. That version is in git history (commit `5766e61`).
 
-- `firmware/core` is a `no_std` library with no allocator. It contains the policy (`config.rs`), the DDC/CI packets, EDID parsing and clean-up, and the state machine. The state machine gets access to the board only through a `Hardware` trait. Thus `core/tests/` run it on the PC against a simulated board (`just firmware test`, 43 tests).
+- `firmware/core` is a `no_std` library with no allocator. It contains the policy (`config.rs`), the DDC/CI packets, EDID parsing and clean-up, and the state machine. The state machine gets access to the board only through a `Hardware` trait. Thus `core/tests/` run it on the PC against a simulated board (`just firmware test`, 45 tests).
   - The tests cover the state machine, the DDC/CI packets, the EDID functions, golden copies of the fallback EDID and its description, and the sync-rate arithmetic.
   - The state machine tests include the LED patterns, a DDC bus that is not reliable, the long-press limit, and the off switches for `off_after_ms` and `host_loss_ms`.
   - 20,000 random EDIDs cause no panic, and the clean output is always valid and stable.
