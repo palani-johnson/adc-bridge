@@ -17,7 +17,7 @@ Done:
 - The Pico firmware is in Rust (Embassy). 45 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator.
 - The display operates on the board. The firmware runs on the real Pico and wakes the CRT at 1280×1024@75 (H sync 79.98 kHz). The display shows the PC desktop. Its USB hub, its HID device and a keyboard and mouse on it show in `lsusb`. After the screens sleep and the 24 V is cut, V sync powers the display again ([`docs/DESIGN.md`](docs/DESIGN.md#decisions-and-why)).
 - `just firmware flash` flashes a running Pico without the BOOTSEL button.
-- All bring-up steps in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up) are done. The front button of the display only wakes it; the WAKE button on the board turns it on or off.
+- The bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up) is done, except two steps: step 2 (the TSR check without the Pico, because the Pico was already soldered) and step 4 (the 10 Ω load; the CRT was the first load). The front button of the display only wakes it; the WAKE button on the board turns it on or off.
 
 Next:
 
