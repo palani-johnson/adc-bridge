@@ -19,10 +19,7 @@ Done:
 - `just firmware flash` flashes a running Pico without the BOOTSEL button.
 - The bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up) is done, except two steps: step 2 (the TSR check without the Pico, because the Pico was already soldered) and step 4 (the 10 Ω load; the CRT was the first load). The front button of the display only wakes it; the WAKE button on the board turns it on or off.
 
-Next:
-
-1. Find out if the PC accepts a 1600×1200@65 mode through the DP-to-VGA cable (175.5 MHz pixel clock). At this time the PC does not offer that mode, so the display uses 1280×1024@75.
-2. Make sure that the 24 V plug cannot go into the jack the wrong way round. The board has no reverse-polarity protection.
+Next: see [`TODO.md`](TODO.md).
 
 ## Layout
 
