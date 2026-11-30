@@ -218,7 +218,7 @@ Connect the CRT only at step 5.
 
 ## Open items
 
-- The DP-to-VGA cable: confirm that it outputs 1600×1200@65 and passes the EDID read. The Pico sends the wake itself, thus it is not necessary for the cable to pass DDC writes. Test the cable before you build.
+- The DP-to-VGA cable outputs 1600×1200@64.33 (168.75 MHz, the CRT's preferred mode) and passes the EDID read, but only if the CRT has 24 V when the cable reads the EDID. Otherwise it gives its own EDID ("RGT"). See [`pc/README.md`](../pc/README.md#the-pc-sees-the-edid-of-the-crt-only-if-the-crt-has-power) and [`TODO.md`](../TODO.md). The Pico sends the wake itself, thus it is not necessary for the cable to pass DDC writes. Tested 29 Nov 2026.
 - ADC pin 3 (LED) is not connected in rev B. The firmware reads the front button (pin 13) through 4.7 kΩ, with a pull-up to 3.3 V.
 - Interlaced modes depend on the dongle. They are not tested.
 - Rev B does not use the USB "UUT ON" wake path from the service manual. Its protocol is not known.

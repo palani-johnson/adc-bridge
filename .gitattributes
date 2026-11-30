@@ -1,2 +1,5 @@
 # xTool Studio project files are zip archives
 *.xs binary
+# ICC profile and EDID dump in pc/
+*.icc binary
+*.bin binary
