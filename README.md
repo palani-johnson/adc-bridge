@@ -17,12 +17,12 @@ Done:
 - The Pico firmware is in Rust (Embassy). 45 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator.
 - The display operates on the board. The firmware runs on the real Pico and wakes the CRT at 1280×1024@75 (H sync 79.98 kHz). The display shows the PC desktop. Its USB hub, its HID device and a keyboard and mouse on it show in `lsusb`. After the screens sleep and the 24 V is cut, V sync powers the display again ([`docs/DESIGN.md`](docs/DESIGN.md#decisions-and-why)).
 - `just firmware flash` flashes a running Pico without the BOOTSEL button.
+- All bring-up steps in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up) are done. The front button of the display only wakes it; the WAKE button on the board turns it on or off.
 
 Next:
 
-1. Do bring-up step 6 in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up): push the front button of the display and make sure that the log shows the push. The front button only wakes the display; the WAKE button on the board turns it on or off.
-2. Find out if the PC accepts a 1600×1200@65 mode through the DP-to-VGA cable (175.5 MHz pixel clock). At this time the PC does not offer that mode, so the display uses 1280×1024@75.
-3. Make sure that the 24 V plug cannot go into the jack the wrong way round. The board has no reverse-polarity protection.
+1. Find out if the PC accepts a 1600×1200@65 mode through the DP-to-VGA cable (175.5 MHz pixel clock). At this time the PC does not offer that mode, so the display uses 1280×1024@75.
+2. Make sure that the 24 V plug cannot go into the jack the wrong way round. The board has no reverse-polarity protection.
 
 ## Layout
 
