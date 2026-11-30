@@ -234,6 +234,7 @@ async fn main(spawner: Spawner) {
   let mut ticker = Ticker::every(Duration::from_millis(STEP_MS));
   let (mut h_last, mut h_t) = (hsync.counter(), Instant::now());
   let (mut v_last, mut v_t) = (VSYNC_EDGES.load(Ordering::Relaxed), Instant::now());
+  let (mut vs_last, mut vs_t) = (v_last, v_t);
   let mut steps: u32 = 0;
   loop {
     ticker.next().await;
@@ -242,8 +243,12 @@ async fn main(spawner: Spawner) {
     let (count, t) = (hsync.counter(), Instant::now());
     let khz = sync::hsync_khz(h_last, count, (t - h_t).as_micros());
     (h_last, h_t) = (count, t);
+    // V sync over the same step (about 7 edges at 75 Hz), for the power-up check.
+    let (edges, t) = (VSYNC_EDGES.load(Ordering::Relaxed), Instant::now());
+    let v_step_hz = sync::vsync_hz(vs_last, edges, (t - vs_t).as_micros());
+    (vs_last, vs_t) = (edges, t);
 
-    bridge.step(&mut board, now_ms(), khz);
+    bridge.step(&mut board, now_ms(), khz, v_step_hz);
     board.feed();
 
     steps = steps.wrapping_add(1);

@@ -3,7 +3,7 @@
 //! State machine, stepped at 10 Hz by the Pico's main loop:
 //!
 //! ```text
-//!   Off --host +5 V appears / sync appears / button--> Settling --settled--> Standby
+//!   Off --host +5 V appears / H or V sync appears / button--> Settling --settled--> Standby
 //!    ^                                                                        |  ^
 //!    |                                               H sync inside the window |  | sync lost: soft-off
 //!    |                                                                        v  |
@@ -318,12 +318,14 @@ impl Bridge {
     }
   }
 
-  /// One 10 Hz step. `now` is milliseconds since boot, `hsync_khz` the H sync rate measured over the last step.
-  pub fn step(&mut self, hw: &mut impl Hardware, now: u64, hsync_khz: f32) {
+  /// One 10 Hz step. `now` is milliseconds since boot. `hsync_khz` and `vsync_hz` are the sync rates measured over the last step.
+  pub fn step(&mut self, hw: &mut impl Hardware, now: u64, hsync_khz: f32, vsync_hz: f32) {
     let cfg = self.cfg;
     self.tick = self.tick.wrapping_add(1);
     self.hk = hsync_khz;
     let present = self.hk > cfg.h_present_khz;
+    // Used only to power up from OFF: an unpowered CRT holds H sync low, but V sync gets through.
+    let v_present = vsync_hz > cfg.v_present_hz;
     let in_range = (cfg.h_min_khz..=cfg.h_max_khz).contains(&self.hk);
     if present {
       self.t_seen = Some(now);
@@ -379,7 +381,10 @@ impl Bridge {
 
     match self.state {
       State::Off => {
-        if host_rose || present {
+        if host_rose || present || v_present {
+          if v_present && !present && !host_rose {
+            log::info!("V sync {vsync_hz:.0} Hz with no H sync: power up so the CRT passes H");
+          }
           self.power_up(hw, now);
         }
       }

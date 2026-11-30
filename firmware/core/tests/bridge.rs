@@ -13,6 +13,9 @@ struct Sim {
   hsync_khz: f32,
   /// H sync rate over the last step, as the PWM counter would measure it.
   measured_khz: f32,
+  vsync_hz: f32,
+  /// The real CRT: while it has no 24 V it holds H sync low, so the Pico measures 0 kHz. V sync gets through.
+  crt_holds_h_low: bool,
   host_5v: bool,
   mon_en: bool,
   display_on: bool,
@@ -35,6 +38,8 @@ impl Sim {
       t_ms: 0,
       hsync_khz: 0.0,
       measured_khz: 0.0,
+      vsync_hz: 0.0,
+      crt_holds_h_low: false,
       host_5v: false,
       mon_en: false,
       display_on: false,
@@ -51,7 +56,8 @@ impl Sim {
 
   fn advance(&mut self, ms: u64) {
     self.t_ms += ms;
-    self.measured_khz = self.hsync_khz;
+    let held_low = self.crt_holds_h_low && !self.mon_en;
+    self.measured_khz = if held_low { 0.0 } else { self.hsync_khz };
     if !self.mon_en {
       self.display_on = false;
     }
@@ -146,8 +152,8 @@ fn start_at(cfg: Config, host_5v: bool, t_ms: u64) -> (Bridge, Sim) {
 
 fn run(br: &mut Bridge, sim: &mut Sim, seconds: f32) {
   for _ in 0..(seconds * 10.0) as u32 {
-    let (now, khz) = (sim.t_ms, sim.measured_khz);
-    br.step(sim, now, khz);
+    let (now, khz, hz) = (sim.t_ms, sim.measured_khz, sim.vsync_hz);
+    br.step(sim, now, khz, hz);
     sim.advance(STEP_MS);
   }
 }
@@ -251,6 +257,42 @@ fn power_cut_after_idle_and_rewake() {
 }
 
 #[test]
+fn vsync_powers_display_after_idle_cut_while_crt_holds_h_low() {
+  // As measured on the board: the host +5 V stays on while the PC sleeps, and the unpowered CRT holds H sync low. Thus only V sync can show that the PC is awake again.
+  let cfg = Config { off_after_ms: 60_000, ..CFG };
+  let (mut br, mut sim) = start(cfg, true);
+  sim.crt_holds_h_low = true;
+  sim.hsync_khz = 80.0;
+  sim.vsync_hz = 75.0;
+  run(&mut br, &mut sim, woken(&cfg));
+  assert_eq!(br.state(), State::Active);
+  // PC sleeps: no sync, power cut after off_after_ms
+  sim.hsync_khz = 0.0;
+  sim.vsync_hz = 0.0;
+  run(&mut br, &mut sim, 65.0);
+  assert!(br.state() == State::Off && !sim.mon_en);
+  // PC wakes: the dongle sends both syncs, but the Pico sees only V until the CRT has power
+  sim.hsync_khz = 80.0;
+  sim.vsync_hz = 75.0;
+  run(&mut br, &mut sim, 0.5);
+  assert!(br.state() == State::Settling && sim.mon_en);
+  run(&mut br, &mut sim, woken(&cfg));
+  assert!(br.state() == State::Active && sim.display_on);
+  assert_eq!(sim.wakes(), 2 * cfg.wake_retries as usize);
+}
+
+#[test]
+fn vsync_does_not_undo_held_off() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  sim.vsync_hz = 75.0;
+  run(&mut br, &mut sim, woken(&CFG));
+  press(&mut br, &mut sim, Button::Front);
+  run(&mut br, &mut sim, 10.0);
+  assert!(br.state() == State::HeldOff && !sim.mon_en);
+}
+
+#[test]
 fn timers_work_past_u32_milliseconds() {
   // A u32 millisecond clock would wrap after ~49.7 days; time here is a u64.
   let cfg = Config { off_after_ms: 60_000, ..CFG };
@@ -330,8 +372,8 @@ fn reads_display_edid() {
 fn leds_on(br: &mut Bridge, sim: &mut Sim, seconds: f32) -> (usize, usize, usize) {
   let (mut green, mut amber, mut steps) = (0, 0, 0);
   for _ in 0..(seconds * 10.0) as u32 {
-    let (now, khz) = (sim.t_ms, sim.measured_khz);
-    br.step(sim, now, khz);
+    let (now, khz, hz) = (sim.t_ms, sim.measured_khz, sim.vsync_hz);
+    br.step(sim, now, khz, hz);
     sim.advance(STEP_MS);
     green += sim.leds.0 as usize;
     amber += sim.leds.1 as usize;

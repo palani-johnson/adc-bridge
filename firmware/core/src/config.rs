@@ -16,6 +16,8 @@ pub struct Config {
   pub h_max_khz: f32,
   /// Anything above this counts as "video present".
   pub h_present_khz: f32,
+  /// V sync above this, in OFF, powers the display. An unpowered CRT holds H sync low, but V sync still gets through, so after the idle power cut only V sync shows that the PC is sending video again (measured on the board, 29 Nov 2026).
+  pub v_present_hz: f32,
   /// After applying 24 V, before talking to the display.
   pub power_settle_ms: u64,
   /// Wake writes per attempt; the display gives no confirmation, so all are sent.
@@ -41,6 +43,7 @@ impl Config {
     h_min_khz: 78.0,
     h_max_khz: 83.0,
     h_present_khz: 10.0,
+    v_present_hz: 40.0,
     power_settle_ms: 2_000,
     wake_retries: 5,
     wake_spacing_ms: 2_000,

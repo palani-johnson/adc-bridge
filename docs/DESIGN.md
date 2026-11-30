@@ -166,7 +166,8 @@ I2C write to 0x37: `51 84 03 D6 00 01 6F` (source 0x51, length 4, Set VCP, code 
 
 ### Behaviour
 
-- The firmware turns the 24 V on when host +5 V comes on, when sync starts while the display is off, or when you push a button.
+- The firmware turns the 24 V on when host +5 V comes on, when H or V sync starts while the display is off, or when you push a button. V sync is necessary because an unpowered CRT holds H sync low (see "Decisions and why").
+- The "host +5 V on" limit is 2.5 V. The DP-to-VGA cable in use gives only 3.1–3.3 V on VGA pin 9.
 - When H sync is in the window (78–83 kHz), the firmware waits 2 s after power-up. Then it sends the wake packet five times, at intervals of 2 s. If no ACK comes, the state is FAULT, and the firmware tries again after 30 s.
 - If sync stops for 2 s, the firmware sends soft-off one time. When sync starts again, it sends the wake again.
 - If there is no sync for 30 min, or no host +5 V for 3 s, the firmware cuts the 24 V.
@@ -218,7 +219,6 @@ Connect the CRT only at step 5.
 ## Open items
 
 - The DP-to-VGA cable: confirm that it outputs 1600×1200@65 and passes the EDID read. The Pico sends the wake itself, thus it is not necessary for the cable to pass DDC writes. Test the cable before you build.
-- It is not known if the dongle keeps sync while the CRT has no power (when its EDID cannot be read). If not, after a 30-minute power cut, the display comes on again only when the +5 V of the PC turns off and on, or when you push a button.
 - ADC pin 3 (LED) is not connected in rev B. The firmware reads the front button (pin 13) through 4.7 kΩ, with a pull-up to 3.3 V.
 - Interlaced modes depend on the dongle. They are not tested.
 - Rev B does not use the USB "UUT ON" wake path from the service manual. Its protocol is not known.
@@ -230,6 +230,8 @@ Do not change these decisions without new evidence.
 - **Rev B: off-the-shelf DP-to-VGA, a simple board soldered by hand, and a Pico. Stop work on rev A.** It is for personal use, and it must be cheap ("I just want my monitor to work"). No off-the-shelf ADC adapter supplies power to this CRT. Source: 27 Oct 2026.
 - **A DP-male-to-VGA-male cable, not a dongle and a VGA cable.** It has fewer parts. 1600×1200@65 is not confirmed; 1280×1024@75 is the alternative. Source: 29 Oct 2026.
 - **Wake = Set VCP 0xD6 = 1, with no capability probe first.** The display does not answer the probe, and only D6 operates over I²C. Source: TinkerDifferent M7768 thread, ddcctl, WinI2C.
+- **Power up from OFF on V sync too, not only on H sync or host +5 V.** While the CRT has no 24 V, it holds H sync at 0 V, but V sync gets through. The host +5 V of the cable stays on while the PC sleeps. Thus after the 30-minute power cut, V sync is the only signal that shows that the PC is awake again. The wake still needs H sync in the window, which shows when the CRT has power. Source: board tests, 29 Nov 2026 (H 0 kHz with the CRT unpowered, 79.98 kHz with it powered; V 75 Hz in both cases; a 20 s power cut followed by a PC wake came back to ACTIVE in 11 s).
+- **Host +5 V limit 2.5 V, not 4.0 V.** The DP-to-VGA cable gives 3.1–3.3 V on VGA pin 9. With a 4.0 V limit, the Pico never powered the display. Source: board tests, 29 Nov 2026.
 - **Wake only when H sync is 78–83 kHz; five writes, no confirmation.** The tube has a fixed frequency, and rev B has no current sense. Source: Apple specifications; design decision.
 - **Keep the DIN-4 brick (GST160A24-R7B), not a 24 V 5 A barrel brick.** Barrel jacks have a maximum of 5 A, and the peak is 4.7 A (113 W). Source: 27 Oct 2026.
 - **Power plug: pins 1 and 4 = +V, 2 and 3 = −V.** An earlier assumption (1–2 = −) was incorrect. Source: Mean Well GST160A specification.
