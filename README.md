@@ -77,6 +77,7 @@ just firmware test            # 43 tests on the PC
 just firmware sim             # the built firmware in the rp2040js emulator (4 smoke tests)
 just firmware flash           # flash a Pico in BOOTSEL mode, then show its USB log
 just firmware logs            # the USB log of a running Pico
+just firmware sync-check      # one scan of the H and V sync pins (GP7, GP8) of a running Pico
 just firmware uf2             # adc-bridge.uf2, to copy onto the BOOTSEL drive by hand
 just firmware fmt             # rustfmt
 just firmware edid show studio.bin

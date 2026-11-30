@@ -34,7 +34,7 @@ use embassy_rp::watchdog::Watchdog;
 use embassy_time::{Duration, Instant, Ticker, Timer, block_for};
 use embassy_usb_logger::ReceiverHandler;
 use panic_reset as _;
-use portable_atomic::{AtomicU32, Ordering};
+use portable_atomic::{AtomicBool, AtomicU32, Ordering};
 
 bind_interrupts!(struct Irqs {
   USBCTRL_IRQ => usb::InterruptHandler<USB>;
@@ -50,15 +50,27 @@ static VSYNC_EDGES: AtomicU32 = AtomicU32::new(0);
 
 /// Text that the PC writes to the USB serial port to restart the Pico in BOOTSEL mode. Thus `just firmware flash` can flash a running Pico without the BOOTSEL button.
 const BOOTSEL_COMMAND: &[u8] = b"bootsel";
+/// Text that the PC writes to the USB serial port to get one sync pad scan (`just firmware sync-check`).
+const PADS_COMMAND: &[u8] = b"pads";
+
+/// Set by the `pads` command; the main loop does one pad scan and clears it.
+static PADS_REQUESTED: AtomicBool = AtomicBool::new(false);
 
 /// Receives data from the PC on the USB serial port of the logger.
 struct Commands;
 
+fn contains(data: &[u8], command: &[u8]) -> bool {
+  data.windows(command.len()).any(|w| w == command)
+}
+
 impl ReceiverHandler for Commands {
   async fn handle_data(&self, data: &[u8]) {
-    if data.windows(BOOTSEL_COMMAND.len()).any(|w| w == BOOTSEL_COMMAND) {
+    if contains(data, BOOTSEL_COMMAND) {
       // The ROM function restarts the chip into the USB bootloader (the RPI-RP2 drive) and does not return.
       embassy_rp::rom_data::reset_to_usb_boot(0, 0);
+    }
+    if contains(data, PADS_COMMAND) {
+      PADS_REQUESTED.store(true, Ordering::Relaxed);
     }
   }
 
@@ -89,7 +101,7 @@ fn pad_scan(gpio: u32, samples: u32) -> (u32, f32, u64) {
   (edges, high as f32 / samples as f32, us)
 }
 
-/// Logs a pad scan of GP7 (H sync, about 2 ms: about 160 edges at 80 kHz) and GP8 (V sync, about 100 ms: about 7 edges at 75 Hz). GP8 has a working sync signal, so its line shows that the scan itself is correct.
+/// Logs a pad scan of GP7 (H sync, about 3.4 ms: about 270 edges at 80 kHz) and GP8 (V sync, about 170 ms: about 13 edges at 75 Hz). GP8 has a working sync signal, so its line shows that the scan itself is correct. Only on the `pads` command, because the scan stops the main loop and the V sync count for about 170 ms.
 fn log_sync_pads(pwm_count: u16) {
   let (h_edges, h_high, h_us) = pad_scan(7, 20_000);
   let (v_edges, v_high, v_us) = pad_scan(8, 1_000_000);
@@ -257,8 +269,13 @@ async fn main(spawner: Spawner) {
       let hz = sync::vsync_hz(v_last, edges, (t - v_t).as_micros());
       (v_last, v_t) = (edges, t);
       log::info!("{}  V {hz:.1} Hz", bridge.status(&mut board));
+    }
+
+    if PADS_REQUESTED.swap(false, Ordering::Relaxed) {
       log_sync_pads(hsync.counter());
       board.feed();
+      // The V edge task did not run during the scan: start the next step's V measurement after it.
+      (vs_last, vs_t) = (VSYNC_EDGES.load(Ordering::Relaxed), Instant::now());
     }
   }
 }

@@ -61,6 +61,18 @@ flash port="/dev/ttyACM0":
 uf2 out="adc-bridge.uf2": build
   elf2uf2-rs pico/target/thumbv6m-none-eabi/release/adc-bridge-pico {{out}}
 
+# Scan the H and V sync pins of a running Pico once (about 0.2 s) and show the result: edges and % high on GP7 and GP8
+sync-check port="/dev/ttyACM0":
+  #!/usr/bin/env bash
+  set -euo pipefail
+  stty -F "{{port}}" raw -echo
+  exec 3<"{{port}}"
+  printf pads > "{{port}}"
+  if ! timeout 3 grep -a -m1 -o 'pads:.*' <&3; then
+    echo "no pads: line from {{port}} within 3 s (is the firmware running?)" >&2
+    exit 1
+  fi
+
 # Show the USB log of a running Pico without reflashing
 logs port="/dev/ttyACM0":
   stty -F {{port}} raw -echo && cat {{port}}
