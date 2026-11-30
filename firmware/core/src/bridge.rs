@@ -3,7 +3,7 @@
 //! State machine, stepped at 10 Hz by the Pico's main loop:
 //!
 //! ```text
-//!   Off --host +5 V appears / H or V sync appears / button--> Settling --settled--> Standby
+//!   Off --host +5 V appears / H or V sync appears / WAKE button--> Settling --settled--> Standby
 //!    ^                                                                        |  ^
 //!    |                                               H sync inside the window |  | sync lost: soft-off
 //!    |                                                                        v  |
@@ -11,7 +11,9 @@
 //!                                                                          |
 //!                                                          no ACK at all   v
 //!                                                                        Fault (retry later)
-//!   A short press on a button changes the state: on -> soft-off, 24 V cut, HeldOff; HeldOff/Off -> power up again. A long press logs the EDID of the display.
+//!   A short press on the WAKE button (on the board) changes the state: on -> soft-off, 24 V cut, HeldOff; HeldOff/Off -> power up again.
+//!   A short press on the front button of the display only wakes it (Standby or Fault with sync in the window). It never turns the display off, because it gives no signal while the 24 V is off.
+//!   A long press on either button logs the EDID of the display.
 //! ```
 //!
 //! The wake is DDC/CI Set VCP 0xD6 = 0x01, written to 0x37 on the DDC pins of the display without a check. The display sends no confirmation, thus each attempt sends all `wake_retries` writes.
@@ -82,6 +84,14 @@ pub trait Hardware {
 enum Press {
   Short,
   Long,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Button {
+  /// The display's front button (ADC pin 13).
+  Front,
+  /// The WAKE button on the board.
+  Wake,
 }
 
 /// One status line: state, sync, supplies, display power and wake count.
@@ -357,14 +367,23 @@ impl Bridge {
     let front = hw.front_button();
     let wake = hw.wake_button();
     let presses = [
-      Self::press(&mut self.front_held, front, long_ticks),
-      Self::press(&mut self.btn_held, wake, long_ticks),
+      (Self::press(&mut self.front_held, front, long_ticks), Button::Front),
+      (Self::press(&mut self.btn_held, wake, long_ticks), Button::Wake),
     ];
-    for p in presses {
+    for (p, button) in presses {
       match p {
         Some(Press::Long) => {
           log::info!("long press: display EDID");
           self.log_edid(hw);
+        }
+        Some(Press::Short) if button == Button::Front => {
+          // The display's own button gives a signal only while the display has 24 V (board test, 29 Nov 2026). As an on/off switch it could turn the display off but not on again, so it only wakes.
+          if matches!(self.state, State::Standby | State::Fault) && in_range {
+            log::info!("front button: wake");
+            self.start_wake(now);
+          } else {
+            log::info!("front button: no action in {}", self.state);
+          }
         }
         Some(Press::Short) => {
           if hw.display_power() {

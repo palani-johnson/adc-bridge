@@ -55,7 +55,10 @@ flash port="/dev/ttyACM0":
   if [ -z "$(lsblk -no MOUNTPOINT "$drive")" ]; then
     udisksctl mount -b "$drive"
   fi
-  cargo run --release
+  elf2uf2-rs --deploy target/thumbv6m-none-eabi/release/adc-bridge-pico
+  # The firmware waits 1.5 s for the PC to open the port, so the start-up line gets into the log.
+  for _ in $(seq 50); do [ -e "{{port}}" ] && break; sleep 0.1; done
+  cd .. && just logs "{{port}}"
 
 # Write the firmware as a UF2 file to copy onto the Pico's BOOTSEL drive by hand
 uf2 out="adc-bridge.uf2": build
@@ -73,9 +76,17 @@ sync-check port="/dev/ttyACM0":
     exit 1
   fi
 
-# Show the USB log of a running Pico without reflashing
+# Show the USB log of a running Pico (Ctrl-C to stop), and save it with a time on each line to logs/ (git-ignored)
 logs port="/dev/ttyACM0":
-  stty -F {{port}} raw -echo && cat {{port}}
+  #!/usr/bin/env bash
+  set -euo pipefail
+  mkdir -p logs
+  file="logs/pico-$(date +%Y-%m-%d_%H%M%S).log"
+  echo "saving the log to firmware/$file"
+  stty -F "{{port}}" raw -echo
+  while IFS= read -r line; do
+    printf '%s %s\n' "$(date +%T)" "${line%$'\r'}"
+  done < "{{port}}" | tee "$file"
 
 # Clippy and rustfmt checks on every crate
 lint:

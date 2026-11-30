@@ -90,7 +90,8 @@ impl Hardware for Sim {
   }
 
   fn front_button(&mut self) -> bool {
-    self.front_pressed
+    // As on the board: the display's button gives a signal only while the display has 24 V.
+    self.front_pressed && self.mon_en
   }
 
   fn wake_button(&mut self) -> bool {
@@ -202,14 +203,37 @@ fn sync_powers_display_when_off() {
 }
 
 #[test]
-fn buttons_power_display_when_off() {
-  for b in [Button::Front, Button::Wake] {
-    let (mut br, mut sim) = start(CFG, false);
-    press(&mut br, &mut sim, b);
-    assert!(sim.mon_en && br.state() == State::Settling);
-    run(&mut br, &mut sim, CFG.power_settle_ms as f32 / 1000.0 + 0.5);
-    assert!(br.state() == State::Standby && sim.wakes() == 0); // no sync yet, nothing sent
-  }
+fn wake_button_powers_display_when_off() {
+  let (mut br, mut sim) = start(CFG, false);
+  press(&mut br, &mut sim, Button::Wake);
+  assert!(sim.mon_en && br.state() == State::Settling);
+  run(&mut br, &mut sim, CFG.power_settle_ms as f32 / 1000.0 + 0.5);
+  assert!(br.state() == State::Standby && sim.wakes() == 0); // no sync yet, nothing sent
+}
+
+#[test]
+fn front_button_never_turns_display_off() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG));
+  press(&mut br, &mut sim, Button::Front);
+  run(&mut br, &mut sim, 2.0);
+  assert!(br.state() == State::Active && sim.mon_en && sim.display_on);
+  assert_eq!(sim.soft_offs(), 0);
+}
+
+#[test]
+fn front_button_wakes_from_fault_without_waiting_for_the_retry() {
+  let (mut br, mut sim) = start(CFG, true);
+  sim.display_answers = false;
+  sim.hsync_khz = 80.0;
+  run(&mut br, &mut sim, woken(&CFG) + 1.0);
+  assert_eq!(br.state(), State::Fault);
+  sim.display_answers = true;
+  press(&mut br, &mut sim, Button::Front);
+  // well before fault_retry_ms (30 s)
+  run(&mut br, &mut sim, (CFG.wake_spacing_ms * CFG.wake_retries as u64) as f32 / 1000.0 + 1.0);
+  assert!(br.state() == State::Active && sim.display_on);
 }
 
 #[test]
@@ -287,7 +311,7 @@ fn vsync_does_not_undo_held_off() {
   sim.hsync_khz = 80.0;
   sim.vsync_hz = 75.0;
   run(&mut br, &mut sim, woken(&CFG));
-  press(&mut br, &mut sim, Button::Front);
+  press(&mut br, &mut sim, Button::Wake);
   run(&mut br, &mut sim, 10.0);
   assert!(br.state() == State::HeldOff && !sim.mon_en);
 }
@@ -325,7 +349,7 @@ fn button_toggles_off_and_back_on() {
   let (mut br, mut sim) = start(CFG, true);
   sim.hsync_khz = 80.0;
   run(&mut br, &mut sim, woken(&CFG));
-  press(&mut br, &mut sim, Button::Front);
+  press(&mut br, &mut sim, Button::Wake);
   assert!(br.state() == State::HeldOff && !sim.mon_en);
   assert_eq!(sim.soft_offs(), 1);
   run(&mut br, &mut sim, 10.0);
@@ -455,7 +479,7 @@ fn held_off_powers_up_when_the_pc_comes_back() {
   let (mut br, mut sim) = start(CFG, true);
   sim.hsync_khz = 80.0;
   run(&mut br, &mut sim, woken(&CFG));
-  press(&mut br, &mut sim, Button::Front);
+  press(&mut br, &mut sim, Button::Wake);
   assert_eq!(br.state(), State::HeldOff);
   sim.host_5v = false;
   sim.hsync_khz = 0.0;

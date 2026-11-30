@@ -20,7 +20,7 @@ Done:
 
 Next:
 
-1. Do bring-up step 6 in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up): push the front button of the display and make sure that the log shows the switch.
+1. Do bring-up step 6 in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up): push the front button of the display and make sure that the log shows the push. The front button only wakes the display; the WAKE button on the board turns it on or off.
 2. Find out if the PC accepts a 1600×1200@65 mode through the DP-to-VGA cable (175.5 MHz pixel clock). At this time the PC does not offer that mode, so the display uses 1280×1024@75.
 3. Make sure that the 24 V plug cannot go into the jack the wrong way round. The board has no reverse-polarity protection.
 

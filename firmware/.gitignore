@@ -1,1 +1,3 @@
 target/
+# Saved USB logs of the Pico (just firmware logs / flash)
+logs/

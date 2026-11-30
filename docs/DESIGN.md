@@ -166,12 +166,12 @@ I2C write to 0x37: `51 84 03 D6 00 01 6F` (source 0x51, length 4, Set VCP, code 
 
 ### Behaviour
 
-- The firmware turns the 24 V on when host +5 V comes on, when H or V sync starts while the display is off, or when you push a button. V sync is necessary because an unpowered CRT holds H sync low (see "Decisions and why").
+- The firmware turns the 24 V on when host +5 V comes on, when H or V sync starts while the display is off, or when you push the WAKE button on the board. V sync is necessary because an unpowered CRT holds H sync low (see "Decisions and why").
 - The "host +5 V on" limit is 2.5 V. The DP-to-VGA cable in use gives only 3.1–3.3 V on VGA pin 9.
 - When H sync is in the window (78–83 kHz), the firmware waits 2 s after power-up. Then it sends the wake packet five times, at intervals of 2 s. If no ACK comes, the state is FAULT, and the firmware tries again after 30 s.
 - If sync stops for 2 s, the firmware sends soft-off one time. When sync starts again, it sends the wake again.
 - If there is no sync for 30 min, or no host +5 V for 3 s, the firmware cuts the 24 V.
-- A short push of a button turns the display on or off. If you hold a button for 5 s, the firmware logs the EDID of the display. The states are OFF, SETTLING, STANDBY, WAKING, ACTIVE, HELD_OFF and FAULT.
+- A short push of the WAKE button on the board turns the display on or off. A short push of the front button of the display only wakes it (from STANDBY or FAULT, when H sync is in the window). It does not turn the display off. If you hold a button for 5 s, the firmware logs the EDID of the display. The states are OFF, SETTLING, STANDBY, WAKING, ACTIVE, HELD_OFF and FAULT.
 - LEDs: green is on when the display is on and awake, and blinks briefly in standby. Amber blinks during the wake, blinks two times for a mode out of range, and flashes quickly for a fault.
 
 The USB port of the Pico is a serial log (`just firmware logs`). It shows the start-up line with VIN and host +5 V, each state change and each DDC write. Each 10 s it shows a status line with the state, the H and V sync rates, VIN, host +5 V and the wake count. If the PC selects bad modes, use `just firmware edid` on the PC. It changes a dumped EDID into a clean EDID for an override (CRU on Windows, `drm.edid_firmware` on Linux).
@@ -213,7 +213,7 @@ Connect the CRT only at step 5.
 3. Install the Pico. Hold BOOTSEL while you connect its USB, then run `just firmware flash`. The start-up line in the USB log shows VIN ≈ 24 V.
 4. Connect a 10 Ω 50 W load to ADC 1 and 2, and turn the display on. The 24 V increases in approximately 10–20 ms.
 5. Connect the dongle and the CRT, and set the PC to 1600×1200@65 or 1280×1024@75. The Pico sees approximately 80 kHz and sends the wake. The tube comes on.
-6. Push the front button of the display. The log shows that the display switches (ADC pin 13 seen).
+6. Push the front button of the display. The log shows "front button: no action in ACTIVE" (ADC pin 13 seen), and the display stays on.
 7. `lsusb` shows the hub and the HID of the display. ddcutil gets access to them over USB.
 
 ## Open items
@@ -231,6 +231,7 @@ Do not change these decisions without new evidence.
 - **A DP-male-to-VGA-male cable, not a dongle and a VGA cable.** It has fewer parts. 1600×1200@65 is not confirmed; 1280×1024@75 is the alternative. Source: 29 Oct 2026.
 - **Wake = Set VCP 0xD6 = 1, with no capability probe first.** The display does not answer the probe, and only D6 operates over I²C. Source: TinkerDifferent M7768 thread, ddcctl, WinI2C.
 - **Power up from OFF on V sync too, not only on H sync or host +5 V.** While the CRT has no 24 V, it holds H sync at 0 V, but V sync gets through. The host +5 V of the cable stays on while the PC sleeps. Thus after the 30-minute power cut, V sync is the only signal that shows that the PC is awake again. The wake still needs H sync in the window, which shows when the CRT has power. Source: board tests, 29 Nov 2026 (H 0 kHz with the CRT unpowered, 79.98 kHz with it powered; V 75 Hz in both cases; a 20 s power cut followed by a PC wake came back to ACTIVE in 11 s).
+- **The front button of the display only wakes it; it does not turn it off.** The button gives a signal on ADC pin 13 only while the display has 24 V. As an on/off switch, it turned the display off, and then the next pushes did not get to the Pico. The PC's sleep and the 30-minute power cut control the power. The WAKE button on the board stays an on/off switch. Source: board test, 29 Nov 2026 (after the 24 V cut, GP11 stayed high through two more pushes).
 - **Host +5 V limit 2.5 V, not 4.0 V.** The DP-to-VGA cable gives 3.1–3.3 V on VGA pin 9. With a 4.0 V limit, the Pico never powered the display. Source: board tests, 29 Nov 2026.
 - **Wake only when H sync is 78–83 kHz; five writes, no confirmation.** The tube has a fixed frequency, and rev B has no current sense. Source: Apple specifications; design decision.
 - **Keep the DIN-4 brick (GST160A24-R7B), not a 24 V 5 A barrel brick.** Barrel jacks have a maximum of 5 A, and the peak is 4.7 A (113 W). Source: 27 Oct 2026.

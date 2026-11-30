@@ -101,14 +101,22 @@ fn pad_scan(gpio: u32, samples: u32) -> (u32, f32, u64) {
   (edges, high as f32 / samples as f32, us)
 }
 
+/// Level of one GPIO pad, read the same way as `pad_scan`.
+fn pad_high(gpio: u32) -> bool {
+  embassy_rp::pac::SIO.gpio_in(0).read() & (1 << gpio) != 0
+}
+
 /// Logs a pad scan of GP7 (H sync, about 3.4 ms: about 270 edges at 80 kHz) and GP8 (V sync, about 170 ms: about 13 edges at 75 Hz). GP8 has a working sync signal, so its line shows that the scan itself is correct. Only on the `pads` command, because the scan stops the main loop and the V sync count for about 170 ms.
 fn log_sync_pads(pwm_count: u16) {
   let (h_edges, h_high, h_us) = pad_scan(7, 20_000);
   let (v_edges, v_high, v_us) = pad_scan(8, 1_000_000);
+  let level = |gpio| if pad_high(gpio) { "high" } else { "LOW" };
   log::info!(
-    "pads: GP7 {h_edges} edges, high {:.1} % in {h_us} us (PWM counter {pwm_count})  GP8 {v_edges} edges, high {:.1} % in {v_us} us",
+    "pads: GP7 {h_edges} edges, high {:.1} % in {h_us} us (PWM counter {pwm_count})  GP8 {v_edges} edges, high {:.1} % in {v_us} us  GP11 front {}  GP15 wake {}",
     h_high * 100.0,
-    v_high * 100.0
+    v_high * 100.0,
+    level(11),
+    level(15)
   );
 }
 
