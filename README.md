@@ -10,7 +10,7 @@ Open work is in the [GitHub issues](https://github.com/palani-johnson/adc-bridge
 
 - [`justfile`](justfile): every command. `just` lists them, with the `hardware`, `firmware` and `case` modules from the `justfile` in each of those folders.
 - [`ruff.toml`](ruff.toml): ruff settings for the Python in `hardware/`, `case/` and `reference/`.
-- [`docs/`](docs/): [`DESIGN.md`](docs/DESIGN.md) (how the design works, the research and the decisions), [`SOLDERING.md`](docs/SOLDERING.md) (the soldering procedure) and [`CONTINUITY.md`](docs/CONTINUITY.md) (the multimeter check before power-on).
+- [`docs/`](docs/): [`DESIGN.md`](docs/DESIGN.md) (how the design works, the research and the decisions), [`SOLDERING.md`](docs/SOLDERING.md) (the soldering procedure), [`CONTINUITY.md`](docs/CONTINUITY.md) (the multimeter check before power-on) and [`rev-a/DESIGN.md`](docs/rev-a/DESIGN.md) (the design of rev A, which was not built).
 - [`hardware/`](hardware/): uv project ([`pyproject.toml`](hardware/pyproject.toml)) for the schematic, the footprint generator and the checks.
   - [`schematic/`](hardware/schematic/): [`adc_bridge.py`](hardware/schematic/adc_bridge.py) is the schematic as code (parts, nets, values, notes). [`netlib.py`](hardware/schematic/netlib.py) is a small netlist library (ERC, KiCad netlist, BOM). [`check_footprints.py`](hardware/schematic/check_footprints.py) makes sure that each footprint exists and that its pads agree with the pins.
   - [`kicad/`](hardware/kicad/): the KiCad 10 project and board, `fp-lib-table`, and `AdcBridge.pretty/` (the ADC receptacle footprint).
