@@ -4,59 +4,28 @@ This project lets a modern PC operate the Apple Studio Display 17" CRT (M7768, A
 
 This is rev B. We stopped work on rev A (custom DP chip, 4-layer, factory assembly) because of its cost and complexity. Rev A is in git history under the `rev-a` tag (`git checkout rev-a -- archive`). [`docs/DESIGN.md`](docs/DESIGN.md) tells how the design works and gives the research and the decisions.
 
-## Status (29 Nov 2026)
-
-Done:
-
-- Schematic as code: 42 parts, 35 nets, no ERC errors. Each footprint is checked against KiCad 10.
-- Scripts placed, routed (Freerouting 2.2.4), poured and labelled the board. DRC: no errors, all pads connected, only cosmetic notices.
-- The boards came from OSH Park (standard 2-layer, 1.6 mm, 1 oz). Their previews of the uploaded board are in [`hardware/order/oshpark/`](hardware/order/oshpark/).
-- The parts in [`hardware/order/parts_order.csv`](hardware/order/parts_order.csv) and the DP-male-to-VGA-male cable are bought.
-- One board is fully soldered, with the Pico installed ([`docs/SOLDERING.md`](docs/SOLDERING.md)), and checked with a multimeter ([`docs/CONTINUITY.md`](docs/CONTINUITY.md)).
-- The laser-cut wooden case is modelled in build123d ([`case/`](case/)).
-- The Pico firmware is in Rust (Embassy). 45 tests pass on the PC and clippy shows no warnings. The built firmware passes 4 smoke tests in the rp2040js emulator.
-- The display operates on the board. The firmware runs on the real Pico and wakes the CRT at 1280×1024@75 (H sync 79.98 kHz). The display shows the PC desktop. Its USB hub, its HID device and a keyboard and mouse on it show in `lsusb`. After the screens sleep and the 24 V is cut, V sync powers the display again ([`docs/DESIGN.md`](docs/DESIGN.md#decisions-and-why)).
-- `just firmware flash` flashes a running Pico without the BOOTSEL button.
-- The display operates at its native 1600×1200@64.33 through the cable, with its own name and a colour profile made from its EDID. Its geometry controls operate over USB with usbmonctl. The cable gives the CRT's EDID only if the CRT is on when the cable reads it. See [`pc/README.md`](pc/README.md).
-- The bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up) is done, except two steps: step 2 (the TSR check without the Pico, because the Pico was already soldered) and step 4 (the 10 Ω load; the CRT was the first load). The front button of the display only wakes it; the WAKE button on the board turns it on or off.
-
 Open work is in the [GitHub issues](https://github.com/palani-johnson/adc-bridge/issues).
 
 ## Layout
 
-```
-justfile                      every command (`just` lists them, with the `hardware`, `firmware`
-                              and `case` modules from hardware/, firmware/ and case/justfile)
-ruff.toml                     ruff settings for the Python (hardware/, case/, reference/)
-hardware/pyproject.toml       uv project for the schematic, footprint generator and checks
-hardware/schematic/           adc_bridge.py: schematic as code (parts, nets, values, notes);
-                              netlib.py: small netlist library (ERC, KiCad netlist, BOM);
-                              check_footprints.py: each footprint exists, pads match pins
-hardware/kicad/               KiCad 10 project and board, fp-lib-table, AdcBridge.pretty/ (the
-                              ADC receptacle footprint)
-hardware/layout/              board scripts on KiCad's Python: sync_netlist.py (update the board
-                              from the netlist), place.py, freeroute.py (route, widen 24 V, pour
-                              GND), silk.py (labels); place and freeroute start again each run
-hardware/footprints/          generator for the ADC footprint (checked against Jason's drill file)
-hardware/order/               parts_order.csv (DigiKey upload format), oshpark/ (OSH Park's
-                              renders of the board as uploaded)
-hardware/out/                 generated: adc_bridge.net, bom.csv, connections.md, DRC report
-case/                         uv project: case.py, laser-cut 2 mm wood case modelled in build123d
-                              from the board's connector positions; writes out/case_cut.svg (cut
-                              sheet) and out/case.svg (drawing); adc-bridge-case.xs (xTool Studio)
-firmware/Cargo.toml           cargo workspace for core/ and edidtool/ (pico/ builds separately)
-firmware/core/                no_std library: config, DDC/CI, EDID, the state machine; tests/ run
-                              it on the PC against a simulated board
-firmware/pico/                the Pico program (Embassy): pins, PWM sync counter, I2C, ADC, USB log
-firmware/edidtool/            PC side: show / sanitise / build EDIDs with the firmware's EDID code
-firmware/sim/                 the built firmware in the rp2040js emulator against a simulated
-                              board (pnpm project; Node's test runner)
-firmware/rustfmt.toml         rustfmt settings (2-space indent, 100 columns)
-pc/                           PC side of the display: its EDID, the ICC profile, the udev rule
-                              for its USB controls, and the notes (pc/README.md)
-reference/                    Jason Olshefsky's ADC adapter Gerbers, footprint plot, scripts
-                              (each declares its packages inline; `uv run` builds them)
-```
+- [`justfile`](justfile): every command. `just` lists them, with the `hardware`, `firmware` and `case` modules from the `justfile` in each of those folders.
+- [`ruff.toml`](ruff.toml): ruff settings for the Python in `hardware/`, `case/` and `reference/`.
+- [`docs/`](docs/): [`DESIGN.md`](docs/DESIGN.md) (how the design works, the research and the decisions), [`SOLDERING.md`](docs/SOLDERING.md) (the soldering procedure) and [`CONTINUITY.md`](docs/CONTINUITY.md) (the multimeter check before power-on).
+- [`hardware/`](hardware/): uv project ([`pyproject.toml`](hardware/pyproject.toml)) for the schematic, the footprint generator and the checks.
+  - [`schematic/`](hardware/schematic/): [`adc_bridge.py`](hardware/schematic/adc_bridge.py) is the schematic as code (parts, nets, values, notes). [`netlib.py`](hardware/schematic/netlib.py) is a small netlist library (ERC, KiCad netlist, BOM). [`check_footprints.py`](hardware/schematic/check_footprints.py) makes sure that each footprint exists and that its pads agree with the pins.
+  - [`kicad/`](hardware/kicad/): the KiCad 10 project and board, `fp-lib-table`, and `AdcBridge.pretty/` (the ADC receptacle footprint).
+  - [`layout/`](hardware/layout/): board scripts on the Python of KiCad. [`sync_netlist.py`](hardware/layout/sync_netlist.py) updates the board from the netlist, [`place.py`](hardware/layout/place.py) places the parts, [`freeroute.py`](hardware/layout/freeroute.py) routes, widens the 24 V tracks and pours GND, and [`silk.py`](hardware/layout/silk.py) adds the labels. `place` and `freeroute` start again each run.
+  - [`footprints/`](hardware/footprints/): the generator for the ADC footprint, checked against the drill file of Jason Olshefsky's board.
+  - [`order/`](hardware/order/): [`parts_order.csv`](hardware/order/parts_order.csv) (DigiKey upload format) and `oshpark/` (OSH Park's renders of the board as uploaded).
+  - [`out/`](hardware/out/): generated files: `adc_bridge.net`, `bom.csv`, [`connections.md`](hardware/out/connections.md) and the DRC report.
+- [`case/`](case/): uv project. [`case.py`](case/case.py) models the laser-cut 2 mm wooden case in build123d from the connector positions of the board. It writes `out/case_cut.svg` (cut sheet) and `out/case.svg` (drawing). `adc-bridge-case.xs` is the xTool Studio file.
+- [`firmware/`](firmware/): cargo workspace ([`Cargo.toml`](firmware/Cargo.toml)) for `core/` and `edidtool/`. `pico/` builds separately. [`rustfmt.toml`](firmware/rustfmt.toml) sets a 2-space indent and 100 columns.
+  - [`core/`](firmware/core/): `no_std` library with the config, DDC/CI, EDID and the state machine. Its `tests/` run it on the PC against a simulated board.
+  - [`pico/`](firmware/pico/): the Pico program (Embassy): pins, PWM sync counter, I2C, ADC and USB log.
+  - [`edidtool/`](firmware/edidtool/): PC tool to show, sanitise and build EDIDs with the EDID code of the firmware.
+  - [`sim/`](firmware/sim/): the built firmware in the rp2040js emulator against a simulated board (pnpm project, Node's test runner).
+- [`pc/`](pc/): the PC side of the display: its EDID, the ICC profile, the udev rule for its USB controls, and the notes in [`pc/README.md`](pc/README.md).
+- [`reference/`](reference/): the Gerbers of Jason Olshefsky's ADC adapter, a footprint plot and scripts. Each script declares its packages inline, so `uv run` builds them.
 
 ## Commands
 
