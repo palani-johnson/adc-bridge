@@ -32,7 +32,7 @@ treats the display as a different screen, with no name, no 1600×1200 and none o
 Test, 29 Nov 2026: with the CRT on, a disconnect and connect of the DP cable at the PC gave the
 CRT's EDID, the same bytes as `studio-display-edid.bin`, with no EDID override in the kernel.
 
-Until the firmware supplies the EDID (see [`TODO.md`](../TODO.md)): if KDE shows the display as
+Until the firmware supplies the EDID (see [issue #1](https://github.com/palani-johnson/adc-bridge/issues/1)): if KDE shows the display as
 "RGT", make sure that the CRT is on, then disconnect and connect the DP cable at the PC.
 
 The cable operates at 1600×1200@64.33 (168.75 MHz). This is now the mode in use.

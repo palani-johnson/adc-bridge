@@ -20,7 +20,7 @@ Done:
 - The display operates at its native 1600×1200@64.33 through the cable, with its own name and a colour profile made from its EDID. Its geometry controls operate over USB with usbmonctl. The cable gives the CRT's EDID only if the CRT is on when the cable reads it. See [`pc/README.md`](pc/README.md).
 - The bring-up in [`docs/DESIGN.md`](docs/DESIGN.md#bring-up) is done, except two steps: step 2 (the TSR check without the Pico, because the Pico was already soldered) and step 4 (the 10 Ω load; the CRT was the first load). The front button of the display only wakes it; the WAKE button on the board turns it on or off.
 
-Next: see [`TODO.md`](TODO.md).
+Open work is in the [GitHub issues](https://github.com/palani-johnson/adc-bridge/issues).
 
 ## Layout
 
