@@ -15,7 +15,7 @@ The display is an analog VGA monitor with a 35-pin ADC plug. It needs:
 Rev B gets the analog video from a store-bought DisplayPort-to-VGA dongle. A small 2-layer board, soldered by hand, connects that VGA signal, a USB-C breakout and the 24 V brick to the ADC receptacle. A Raspberry Pi Pico on the board switches the 24 V of the display. When the Pico sees video, it sends the wake command. Thus the PC needs no special software.
 
 ```mermaid
-flowchart LR
+flowchart TB
   pc["PC"]
   cable["DP-to-VGA cable<br/>(converter in the plug)"]
   breakout["USB-C breakout"]
