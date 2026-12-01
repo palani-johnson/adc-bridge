@@ -14,13 +14,39 @@ The display is an analog VGA monitor with a 35-pin ADC plug. It needs:
 
 Rev B gets the analog video from a store-bought DisplayPort-to-VGA dongle. A small 2-layer board, soldered by hand, connects that VGA signal, a USB-C breakout and the 24 V brick to the ADC receptacle. A Raspberry Pi Pico on the board switches the 24 V of the display. When the Pico sees video, it sends the wake command. Thus the PC needs no special software.
 
+```mermaid
+flowchart LR
+  pc["PC"]
+  cable["DP-to-VGA cable<br/>(converter in the plug)"]
+  breakout["USB-C breakout"]
+  brick["24 V brick"]
+  crt["Studio Display CRT"]
+
+  subgraph board["ADC bridge board"]
+    vga["VGA socket J2"]
+    usb["Header J3"]
+    din["DIN jack → J1 → fuse F1"]
+    fet["P-FET switch Q1"]
+    tsr["TSR 24 V → 5 V"]
+    pico["Pico"]
+    adc["ADC receptacle J4"]
+  end
+
+  pc -- DP --> cable --> vga
+  pc -- USB --> breakout --> usb
+  brick --> din
+  vga -- "RGB, H/V sync, DDC" --> adc
+  usb -- "USB D+/D−" --> adc
+  din -- "24 V" --> fet -- "24 V (VMON)" --> adc
+  din --> tsr -- "5 V" --> pico
+  vga -. "H/V sync, host +5 V" .-> pico
+  pico -. "DDC wake (BSS138s)" .-> adc
+  pico -. "on/off" .-> fet
+  adc -. "front button" .-> pico
+  adc -- "ADC cable" --> crt
 ```
-PC ── DP ──► DP-to-VGA cable (converter in plug) ──► VGA socket ─┬─ RGB, H/V sync, DDC ──► ADC ──► CRT
-PC ── USB ─► USB-C breakout ─────────────────► header ─────┼─ USB D+/D− ──────────► ADC
-24 V brick ─► DIN jack ─► terminal ─► fuse ─► P-FET switch ┴─ 24 V ───────────────► ADC
-                                       │        ▲
-                                       └ 5 V ─► Pico: sync sense, DDC wake (via BSS138s), power
-```
+
+Solid lines carry video, USB and power. Dotted lines are the Pico's sense and control signals.
 
 The problems and how rev B solves them:
 
