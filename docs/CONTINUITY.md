@@ -68,9 +68,13 @@ The signal pins are only 1.9 mm apart, so use sharp probe tips and touch the pad
 
 Each pin shows its Pico name (GP0, GND, 3V3 and so on) and its net on the board. In the top view, the green shape is the Pico, with its USB connector at the back edge.
 
-| Top (component side) | Underside (turned over sideways) |
-| --- | --- |
-| ![Pico pads seen from the top, with pin numbers, Pico pin names and nets](img/pins-a1-top.svg) | ![Pico pads seen from the underside, with pin numbers, Pico pin names and nets](img/pins-a1-bottom.svg) |
+| Top (component side)                                                                           |
+| ---------------------------------------------------------------------------------------------- |
+| ![Pico pads seen from the top, with pin numbers, Pico pin names and nets](img/pins-a1-top.svg) |
+
+| Underside (turned over sideways)                                                                        |
+| ------------------------------------------------------------------------------------------------------- |
+| ![Pico pads seen from the underside, with pin numbers, Pico pin names and nets](img/pins-a1-bottom.svg) |
 
 ## 1. Supply rails: no shorts
 
