@@ -37,23 +37,20 @@ The Python side has no top-level project. `hardware/` is a uv project (tested wi
 
 Each command is a recipe in the `justfile`. The recipes need [just](https://just.systems/man/en/) (tested with 1.59.0). `just` lists the recipes, with the `hardware`, `firmware` and `case` modules.
 
-```
-just check                    # netlist + BOM (fails on ERC errors), footprints, ruff, firmware
-                              # tests, clippy and rustfmt
-just fmt                      # format the Python with ruff and apply its safe fixes
-just hardware board           # after a schematic change: netlist, sync, place, route, silk, drc
-just hardware drc             # DRC summary; full report in hardware/out/drc.rpt
-just hardware kicad           # open the project in KiCad
-just firmware test            # 45 tests on the PC
-just firmware sim             # the built firmware in the rp2040js emulator (4 smoke tests)
-just firmware flash           # flash a Pico in BOOTSEL mode, then show its USB log
-just firmware logs            # the USB log of a running Pico
-just firmware sync-check      # one scan of the H and V sync pins (GP7, GP8) of a running Pico
-just firmware uf2             # adc-bridge.uf2, to copy onto the BOOTSEL drive by hand
-just firmware fmt             # rustfmt
-just firmware edid show studio.bin
-just case build               # laser-cut case: case/out/case_cut.svg and case/out/case.svg
-```
+- `just check`: netlist and BOM (fails on ERC errors), footprints, ruff, firmware tests, clippy and rustfmt.
+- `just fmt`: format the Python with ruff and apply its safe fixes.
+- `just hardware board`: after a schematic change, run netlist, sync, place, route, silk and DRC.
+- `just hardware drc`: DRC summary. The full report is in `hardware/out/drc.rpt`.
+- `just hardware kicad`: open the project in KiCad.
+- `just firmware test`: the firmware tests on the PC.
+- `just firmware sim`: the built firmware in the rp2040js emulator (4 smoke tests).
+- `just firmware flash`: flash the Pico (a running Pico, or one in BOOTSEL mode), then show its USB log.
+- `just firmware logs`: the USB log of a running Pico, also saved to `firmware/logs/`.
+- `just firmware sync-check`: one scan of the H and V sync pins (GP7, GP8) of a running Pico.
+- `just firmware uf2`: write `adc-bridge.uf2`, to copy onto the BOOTSEL drive by hand.
+- `just firmware fmt`: rustfmt.
+- `just firmware edid show studio.bin`: show an EDID file.
+- `just case build`: the laser-cut case, `case/out/case_cut.svg` and `case/out/case.svg`.
 
 `just hardware sync`, `place`, `route` and `silk` run the board steps one at a time. They need the Python that comes with KiCad, because the `pcbnew` module is part of KiCad 10 and is not on PyPI. The `kicad_python` variable at the top of `hardware/justfile` sets this Python. Close the PCB editor before these steps. `route` also needs `freerouting` on PATH (AUR `freerouting-bin`). Its options are in the [Freerouting command-line documentation](https://github.com/freerouting/freerouting/blob/master/docs/command_line_arguments.md).
 
