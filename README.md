@@ -111,4 +111,9 @@ The Python and the Rust code both use 2-space indentation and lines of 100 colum
 
 ## Credit
 
-The ADC footprint comes from the Gerbers of Jason Olshefsky's ADC adapter (https://jasondoesitall.com/adc/, with a copy in [`reference/jason-olshefsky-gerbers/`](reference/jason-olshefsky-gerbers/)).
+- The ADC footprint comes from the Gerbers of [Jason Olshefsky's ADC adapter](https://jasondoesitall.com/adc/), with a copy in [`reference/jason-olshefsky-gerbers/`](reference/jason-olshefsky-gerbers/).
+- [A comment by u/crt09 on r/crtgaming](https://www.reddit.com/r/crtgaming/comments/smrb3f/comment/hvy52k0/) is part of the inspiration for this project.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The files in `reference/jason-olshefsky-gerbers/` are Jason Olshefsky's work and are not part of this license.
