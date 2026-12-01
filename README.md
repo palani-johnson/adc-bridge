@@ -2,9 +2,23 @@
 
 This project lets a modern PC operate the Apple Studio Display 17" CRT (M7768, ADC connector). A store-bought DisplayPort-to-VGA cable makes the analog video. A small hand-soldered 2-layer board (89 × 65 mm) connects that VGA signal, USB (through a USB-C breakout) and a 24 V brick to the ADC receptacle of the display. A Raspberry Pi Pico on the board switches the power of the display. When the Pico sees video, it sends the DDC/CI wake command (VCP 0xD6 = 0x01).
 
+![The Apple Studio Display 17" CRT showing this README from a modern PC through the ADC bridge](docs/img/display-running.jpg)
+
 This is rev B. We stopped work on rev A (custom DP chip, 4-layer, factory assembly) because of its cost and complexity. Rev A is on the [`rev-a` branch](https://github.com/palani-johnson/adc-bridge/tree/rev-a). [`docs/DESIGN.md`](docs/DESIGN.md) tells how the design works and gives the research and the decisions.
 
 Open work is in the [GitHub issues](https://github.com/palani-johnson/adc-bridge/issues).
+
+## The board
+
+The soldered board, with the Pico installed. The VGA socket and the J1 power terminal are on the back edge (top), and the ADC receptacle is on the front edge (bottom):
+
+![The soldered rev B board](docs/img/board-soldered.jpg)
+
+The OSH Park renders of the board as uploaded, top and bottom:
+
+| Top                                                                              | Bottom                                                                                 |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| ![OSH Park render of the top of the board](hardware/order/oshpark/board_top.png) | ![OSH Park render of the bottom of the board](hardware/order/oshpark/board_bottom.png) |
 
 ## Layout
 
