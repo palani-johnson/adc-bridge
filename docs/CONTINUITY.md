@@ -38,36 +38,31 @@ Most points are easy to touch from the top of the board:
 
 The VGA socket (J2) and ADC receptacle (J4) pins are only on the **underside**. To see them, turn the board over **sideways** (move the left edge over to the right). Then the ADC is still at the near side and the VGA socket is still at the far side, but left and right are mirrored. On both connectors, **pin 1 is the square pad**. Find it first, then count from it.
 
-### VGA socket J2, seen from the underside
+The maps below show each pad with its pin number and its net (`nc` = not connected). The top view is the board as it lies component side up. The underside view is the board turned over sideways, as it is during these tests. In both, the back edge is at the top. `just hardware pinmap` makes the maps from the KiCad board.
 
-```
-            back edge (far side)
+### VGA socket J2
 
-  (post)   15  14  13  12  11       (post)
-             10   9   8   7   6
-           5   4   3   2   1■
+| Top (component side)                                                         |
+| ---------------------------------------------------------------------------- |
+| ![J2 pads seen from the top, with pin numbers and nets](img/pins-j2-top.svg) |
 
-            toward the middle of the board
-```
+| Underside (turned over sideways)                                                      |
+| ------------------------------------------------------------------------------------- |
+| ![J2 pads seen from the underside, with pin numbers and nets](img/pins-j2-bottom.svg) |
 
-The middle row is offset by half a pin. The two big holes at the ends are the mounting posts (ground).
+The middle row is offset by half a pin. The two big holes at the ends (SH) are the mounting posts (ground).
 
-### ADC receptacle J4, seen from the underside
+### ADC receptacle J4
 
-```
-                              back (toward the middle of the board)
+| Top (component side)                                                         |
+| ---------------------------------------------------------------------------- |
+| ![J4 pads seen from the top, with pin numbers and nets](img/pins-j4-top.svg) |
 
- (S)       C5         10   9   8   7   6   5   4   3   2   1■       (S)
-       C2      C1
-                      20  19  18  17  16  15  14  13  12  11
-       C4      C3
-                      30  29  28  27  26  25  24  23  22  21
-           C5
+| Underside (turned over sideways)                                                      |
+| ------------------------------------------------------------------------------------- |
+| ![J4 pads seen from the underside, with pin numbers and nets](img/pins-j4-bottom.svg) |
 
-                              front edge (near side)
-```
-
-The signal pins are only 1.9 mm apart, so use sharp probe tips and touch the pad, not the gap. C1 to C5 are the five smaller pins in a group at the left. C5 has two pins (one above the group, one below). The two big holes at the ends (S) are the shell tabs (ground).
+The signal pins are only 1.9 mm apart, so use sharp probe tips and touch the pad, not the gap. C1 to C5 are the six smaller pins in a group, at the left in the underside view. C5 has two pins (one above the group, one below). The two big holes at the ends (S) are the shell tabs (ground). The two dark holes without copper are the locating pegs of the receptacle.
 
 ## 1. Supply rails: no shorts
 
