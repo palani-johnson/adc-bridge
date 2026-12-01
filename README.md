@@ -97,7 +97,7 @@ There is no KiCad schematic. [`hardware/schematic/adc_bridge.py`](hardware/schem
 ## Wiring off the board
 
 - **24 V**: connect the Mean Well GST160A24-R7B to a panel-mount Kycon KPJX-PM-4S-S DIN jack. Connect one 20 AWG wire from each cup to the J1 terminal block. Look at the back of the jack, with the two cups that are nearer together at the top. The two cups on the right are +24 V (red, to the right terminal of J1). The two cups on the left are ground (black, to the left terminal). This agrees with the OnLogic pinout for the same socket. Use the positions, not the pin numbers, because Mean Well and Kycon number the pins differently. Measure with a meter first. The diagram and the steps are in ["Wiring the off-board parts" in `docs/SOLDERING.md`](docs/SOLDERING.md#wiring-the-off-board-parts). Fuse: 7.5 A mini blade.
-- **Video**: PC DisplayPort → DP-male-to-VGA-male converter cable → J2. Set the PC to 1600×1200@65 or 1280×1024@75.
+- **Video**: PC DisplayPort → DP-male-to-VGA-male converter cable → J2. Set the PC to 1600×1200@64.33 (the preferred mode in the EDID of the CRT) or 1280×1024@75.
 - **USB**: Adafruit 4090 USB-C breakout. Connect its data lines to J3: pin 2 D−, pin 3 D+, pin 4 GND. Do not connect pin 1 (VBUS).
 
 ## Firmware install

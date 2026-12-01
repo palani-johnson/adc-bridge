@@ -58,7 +58,7 @@ The problems and how rev B solves them:
 
 Rev B does not have these rev A functions:
 
-- EDID clean-up. Select 1600×1200@65 or 1280×1024@75 on the PC.
+- EDID clean-up. Select 1600×1200@64.33 or 1280×1024@75 on the PC. Both are in the EDID of the CRT.
 - A wake confirmation from the current.
 - Inrush current sensing.
 - A DDC bus of its own. Rev B shares DDC with the dongle.
@@ -238,7 +238,7 @@ Connect the CRT only at step 5.
 2. Without the Pico: apply 24 V from a bench supply with a 0.5 A limit. Make sure that the TSR output is 5.0 V, and that there is no voltage on ADC 1 and 2.
 3. Install the Pico. Hold BOOTSEL while the USB is connected, then run `just firmware flash`. The start-up line in the USB log shows VIN ≈ 24 V.
 4. Connect a 10 Ω 50 W load to ADC 1 and 2, and turn the display on. The 24 V increases in approximately 10–20 ms.
-5. Connect the dongle and the CRT, and set the PC to 1600×1200@65 or 1280×1024@75. The Pico sees approximately 80 kHz and sends the wake. The tube comes on.
+5. Connect the dongle and the CRT, and set the PC to 1600×1200@64.33 or 1280×1024@75. The Pico sees approximately 80 kHz and sends the wake. The tube comes on.
 6. Push the front button of the display. The log shows "front button: no action in ACTIVE" (ADC pin 13 seen), and the display stays on.
 7. `lsusb` shows the hub and the HID of the display. ddcutil gets access to them over USB.
 
@@ -254,7 +254,7 @@ Connect the CRT only at step 5.
 Do not change these decisions without new evidence.
 
 - **Rev B: off-the-shelf DP-to-VGA, a simple board soldered by hand, and a Pico. Stop work on rev A.** The board must be cheap and simple to build. No off-the-shelf ADC adapter supplies power to this CRT. Source: 27 Oct 2026.
-- **A DP-male-to-VGA-male cable, not a dongle and a VGA cable.** It has fewer parts. 1600×1200@65 is not confirmed; 1280×1024@75 is the alternative. Source: 29 Oct 2026.
+- **A DP-male-to-VGA-male cable, not a dongle and a VGA cable.** It has fewer parts. It operates at 1600×1200@64.33 (168.75 MHz) and at 1280×1024@75. Source: 29 Oct 2026; 1600×1200 tested 29 Nov 2026.
 - **Wake = Set VCP 0xD6 = 1, with no capability probe first.** The display does not answer the probe, and only D6 operates over I²C. Source: TinkerDifferent M7768 thread, ddcctl, WinI2C.
 - **Power up from OFF on V sync too, not only on H sync or host +5 V.** While the CRT has no 24 V, it holds H sync at 0 V, but V sync gets through. The host +5 V of the cable stays on while the PC sleeps. Thus after the 30-minute power cut, V sync is the only signal that shows that the PC is awake again. The wake still needs H sync in the window, which shows when the CRT has power. Source: board tests, 29 Nov 2026 (H 0 kHz with the CRT unpowered, 79.98 kHz with it powered; V 75 Hz in both cases; a 20 s power cut followed by a PC wake came back to ACTIVE in 11 s).
 - **The front button of the display only wakes it; it does not turn it off.** The button gives a signal on ADC pin 13 only while the display has 24 V. As an on/off switch, it turned the display off, and then the next pushes did not get to the Pico. The PC's sleep and the 30-minute power cut control the power. The WAKE button on the board stays an on/off switch. Source: board test, 29 Nov 2026 (after the 24 V cut, GP11 stayed high through two more pushes).
