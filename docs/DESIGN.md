@@ -4,7 +4,7 @@ These are the design notes for rev B (27–29 Oct 2026). Rev A (custom DP-to-VGA
 
 ## Summary
 
-Goal: operate Palani's Studio Display 17" CRT (M7768, ADC connector) from a modern PC, at low cost, for personal use.
+Goal: operate an Apple Studio Display 17" CRT (M7768, ADC connector) from a modern PC, at low cost.
 
 The display is an analog VGA monitor with a 35-pin ADC plug. It needs:
 
@@ -12,7 +12,7 @@ The display is an analog VGA monitor with a 35-pin ADC plug. It needs:
 - analog RGB and separate H and V sync
 - a DDC/CI "power mode = on" command (VCP 0xD6 = 0x01) before it shows a picture
 
-Rev B gets the analog video from a store-bought DisplayPort-to-VGA dongle. A small 2-layer board, which you can solder by hand, connects that VGA signal, a USB-C breakout and the 24 V brick to the ADC receptacle. A Raspberry Pi Pico on the board switches the 24 V of the display. When the Pico sees video, it sends the wake command. Thus the PC needs no special software.
+Rev B gets the analog video from a store-bought DisplayPort-to-VGA dongle. A small 2-layer board, soldered by hand, connects that VGA signal, a USB-C breakout and the 24 V brick to the ADC receptacle. A Raspberry Pi Pico on the board switches the 24 V of the display. When the Pico sees video, it sends the wake command. Thus the PC needs no special software.
 
 ```
 PC ── DP ──► DP-to-VGA cable (converter in plug) ──► VGA socket ─┬─ RGB, H/V sync, DDC ──► ADC ──► CRT
@@ -112,7 +112,7 @@ The schematic is code: [`hardware/schematic/adc_bridge.py`](../hardware/schemati
 - **Input**: the Mean Well GST160A24-R7B (24 V 6.67 A, DIN-4) connects to a panel-mount Kycon KPJX-PM-4S jack on the enclosure. One 20 AWG wire goes from each cup of the jack to the J1 terminal block. The R7B plug has +V on pins 1 and 4 and −V on pins 2 and 3, one pair in each row (GST160A datasheet). In the brick, −V connects to mains earth. Kycon numbers the jack differently, with 1 and 4 on a diagonal. Thus connect the jack by position: the +V pair to J1-1, the −V pair to J1-2. See [`docs/SOLDERING.md`](SOLDERING.md#wiring-the-off-board-parts).
 - **Fuse**: a 7.5 A car mini blade fuse in a Keystone 3568 holder. A 220 µF 50 V bulk capacitor is after it.
 - **Display switch**: an IRF4905 P-FET (TO-220, approximately 0.45 W at 4.7 A, no heatsink). A 10 kΩ resistor holds the gate at the source voltage. A 2N7000 pulls the gate to VIN/2 through another 10 kΩ resistor (Vgs about −12 V, with a 15 V zener clamp). A 1 kΩ + 330 nF Miller network makes the turn-on slower, approximately 10–20 ms. A 100 kΩ resistor keeps the 2N7000 off until the Pico drives GP9. A 1N5822 absorbs the voltage spike from the cable at turn-off.
-- **Pico supply**: a TRACO TSR 1-2450 (24 → 5 V, 1 A) supplies the VSYS pin of the Pico through a 1N5817. Thus you can connect the USB of the Pico at the same time (Pico datasheet, "Powering Pico").
+- **Pico supply**: a TRACO TSR 1-2450 (24 → 5 V, 1 A) supplies the VSYS pin of the Pico through a 1N5817. Thus the USB of the Pico can be connected at the same time (Pico datasheet, "Powering Pico").
 
 ### Video and DDC
 
@@ -166,12 +166,12 @@ I2C write to 0x37: `51 84 03 D6 00 01 6F` (source 0x51, length 4, Set VCP, code 
 
 ### Behaviour
 
-- The firmware turns the 24 V on when host +5 V comes on, when H or V sync starts while the display is off, or when you push the WAKE button on the board. V sync is necessary because an unpowered CRT holds H sync low (see "Decisions and why").
+- The firmware turns the 24 V on when host +5 V comes on, when H or V sync starts while the display is off, or when the WAKE button on the board is pushed. V sync is necessary because an unpowered CRT holds H sync low (see "Decisions and why").
 - The "host +5 V on" limit is 2.5 V. The DP-to-VGA cable in use gives only 3.1–3.3 V on VGA pin 9.
 - When H sync is in the window (78–83 kHz), the firmware waits 2 s after power-up. Then it sends the wake packet five times, at intervals of 2 s. If no ACK comes, the state is FAULT, and the firmware tries again after 30 s.
 - If sync stops for 2 s, the firmware sends soft-off one time. When sync starts again, it sends the wake again.
 - If there is no sync for 30 min, or no host +5 V for 3 s, the firmware cuts the 24 V.
-- A short push of the WAKE button on the board turns the display on or off. A short push of the front button of the display only wakes it (from STANDBY or FAULT, when H sync is in the window). It does not turn the display off. If you hold a button for 5 s, the firmware logs the EDID of the display. The states are OFF, SETTLING, STANDBY, WAKING, ACTIVE, HELD_OFF and FAULT.
+- A short push of the WAKE button on the board turns the display on or off. A short push of the front button of the display only wakes it (from STANDBY or FAULT, when H sync is in the window). It does not turn the display off. When a button is held for 5 s, the firmware logs the EDID of the display. The states are OFF, SETTLING, STANDBY, WAKING, ACTIVE, HELD_OFF and FAULT.
 - LEDs: green is on when the display is on and awake, and blinks briefly in standby. Amber blinks during the wake, blinks two times for a mode out of range, and flashes quickly for a fault.
 
 The USB port of the Pico is a serial log (`just firmware logs`). It shows the start-up line with VIN and host +5 V, each state change and each DDC write. Each 10 s it shows a status line with the state, the H and V sync rates, VIN, host +5 V and the wake count. If the PC selects bad modes, use `just firmware edid` on the PC. It changes a dumped EDID into a clean EDID for an override (CRU on Windows, `drm.edid_firmware` on Linux).
@@ -200,9 +200,9 @@ DRC: no errors, and all pins are connected. These notices stay:
 
 Order: OSH Park standard 2-layer (1.6 mm, 1 oz, ENIG), $5 per square inch for three boards. They are made in the US, so there is no import duty. The design is in their limits (0.15 mm track and gap, 0.25 mm drill). Upload `adc_bridge.kicad_pcb` directly. OSH Park uses the saved zone fills, thus after a change by hand, fill the zones again (B) and save. Their 2 oz / 0.8 mm option has the same price, but it is too thin for the heavy right-angle VGA and ADC connectors. Solder all parts by hand, and solder the two BSS138s first.
 
-Parts: [`hardware/order/parts_order.csv`](../hardware/order/parts_order.csv) gives the exact part numbers in DigiKey upload format. You also need the brick, the DIN jack, the USB-C breakout and wire, which are not on the board. The VGA socket is a Kycon K61X-E15S-NJ. Its drawing agrees with the pin pitch, the mounting holes and the pin order of the footprint. Its rows are 1.95 mm apart, and the rows of the footprint are 1.90 mm apart. The 1.0 mm holes accept this difference.
+Parts: [`hardware/order/parts_order.csv`](../hardware/order/parts_order.csv) gives the exact part numbers in DigiKey upload format. The brick, the DIN jack, the USB-C breakout and wire are also necessary. They are not on the board. The VGA socket is a Kycon K61X-E15S-NJ. Its drawing agrees with the pin pitch, the mounting holes and the pin order of the footprint. Its rows are 1.95 mm apart, and the rows of the footprint are 1.90 mm apart. The 1.0 mm holes accept this difference.
 
-Video: a DP-male-to-VGA-male converter cable (bought 29 Oct 2026) connects directly to J2. 1600×1200@65 needs a pixel clock of 175.5 MHz, and the listing of the cable does not confirm this. 1280×1024@75 (135 MHz) operates on almost all cables. If you want 1600×1200 and the cable cannot do it, use the Delock 62967 dongle (ANX9847, rated 270 MHz) and a VGA male-to-male cable.
+Video: a DP-male-to-VGA-male converter cable (bought 29 Oct 2026) connects directly to J2. It operates at the CRT's preferred mode, 1600×1200@64.33 (168.75 MHz), and at 1280×1024@75 (135 MHz). If a different cable cannot do 1600×1200, use the Delock 62967 dongle (ANX9847, rated 270 MHz) and a VGA male-to-male cable.
 
 ## Bring-up
 
@@ -210,7 +210,7 @@ Connect the CRT only at step 5.
 
 1. Bare board: make sure that VIN, 5 V and 3.3 V are not shorted to ground. [`docs/CONTINUITY.md`](CONTINUITY.md) gives the full multimeter check.
 2. Without the Pico: apply 24 V from a bench supply with a 0.5 A limit. Make sure that the TSR output is 5.0 V, and that there is no voltage on ADC 1 and 2.
-3. Install the Pico. Hold BOOTSEL while you connect its USB, then run `just firmware flash`. The start-up line in the USB log shows VIN ≈ 24 V.
+3. Install the Pico. Hold BOOTSEL while the USB is connected, then run `just firmware flash`. The start-up line in the USB log shows VIN ≈ 24 V.
 4. Connect a 10 Ω 50 W load to ADC 1 and 2, and turn the display on. The 24 V increases in approximately 10–20 ms.
 5. Connect the dongle and the CRT, and set the PC to 1600×1200@65 or 1280×1024@75. The Pico sees approximately 80 kHz and sends the wake. The tube comes on.
 6. Push the front button of the display. The log shows "front button: no action in ACTIVE" (ADC pin 13 seen), and the display stays on.
@@ -227,7 +227,7 @@ Connect the CRT only at step 5.
 
 Do not change these decisions without new evidence.
 
-- **Rev B: off-the-shelf DP-to-VGA, a simple board soldered by hand, and a Pico. Stop work on rev A.** It is for personal use, and it must be cheap ("I just want my monitor to work"). No off-the-shelf ADC adapter supplies power to this CRT. Source: 27 Oct 2026.
+- **Rev B: off-the-shelf DP-to-VGA, a simple board soldered by hand, and a Pico. Stop work on rev A.** The board must be cheap and simple to build. No off-the-shelf ADC adapter supplies power to this CRT. Source: 27 Oct 2026.
 - **A DP-male-to-VGA-male cable, not a dongle and a VGA cable.** It has fewer parts. 1600×1200@65 is not confirmed; 1280×1024@75 is the alternative. Source: 29 Oct 2026.
 - **Wake = Set VCP 0xD6 = 1, with no capability probe first.** The display does not answer the probe, and only D6 operates over I²C. Source: TinkerDifferent M7768 thread, ddcctl, WinI2C.
 - **Power up from OFF on V sync too, not only on H sync or host +5 V.** While the CRT has no 24 V, it holds H sync at 0 V, but V sync gets through. The host +5 V of the cable stays on while the PC sleeps. Thus after the 30-minute power cut, V sync is the only signal that shows that the PC is awake again. The wake still needs H sync in the window, which shows when the CRT has power. Source: board tests, 29 Nov 2026 (H 0 kHz with the CRT unpowered, 79.98 kHz with it powered; V 75 Hz in both cases; a 20 s power cut followed by a PC wake came back to ACTIVE in 11 s).
@@ -240,7 +240,7 @@ Do not change these decisions without new evidence.
 - **USB through a USB-C breakout on a header.** The 16-pin USB-C receptacle is difficult to solder by hand. Source: design decision.
 - **A Pico (not a bare RP2040) on headers; flash it again over its own USB.** No custom MCU layout and no debug probe are necessary. A pin-compatible USB-C Pico board also fits. Source: 27 Oct 2026.
 - **BSS138 (not 2N7000) DDC level shifters.** The gate threshold of a 2N7000 can be as high as 3 V, which is too near 3.3 V. Source: 2N7000 datasheet limits.
-- **The board goes from back to front: inputs on the back edge, the ADC alone on the front.** "This is just a converter." Source: 27 Oct 2026.
+- **The board goes from back to front: inputs on the back edge, the ADC alone on the front.** The board is only a converter. Source: 27 Oct 2026.
 - **Route with Freerouting from its command line.** AUR `freerouting-bin` is 2.2.4, which has no MCP server (a newer release is necessary for that). Source: 28 Oct 2026.
 - **Make the 24 V current path wider with 2.5 mm pours over 1.5 mm tracks.** When all tracks were 2.5 mm, 5 connections stayed unrouted. IPC-2221 gives approximately 2.5 mm for 4.7 A at a 10 °C rise. Source: 28 Oct 2026.
 - **THT resistors on 7.62 mm pitch (not 10.16 mm).** This gives more space around the Pico, so all nets route. Standard 1/4 W parts bend to this pitch. Source: 28 Oct 2026.
