@@ -91,7 +91,7 @@ The display has an IVAD-style EEPROM with geometry for seven timing formats ("Ca
 
 ### Known problems in earlier builds
 
-- Jason Olshefsky's ADC board is passive. Most builders copied it. Its author says that the result is not reliable, and a TinkerDifferent user found a ground wiring error on it.
+- Jason Olshefsky's ADC board is passive. Most builders copied it. Its current design is dated 3 Apr 2012, and the later updates did not change the board. Its author says that the result is not reliable (the display turns off at random; he related this to the contact of the ADC connector and to temperature). A TinkerDifferent user who built it from the OSH Park shared project found DVI pin 15 (ground) connected to DVI pin 6 instead of to ground.
 - On several builds, a green tint went away when a Mac started and sent colour settings over USB. The cause was a stored colour setting, not a wiring fault.
 - A PowerBook and a G4 both shut down when the CRT was connected to their VGA ports. Nobody found the cause. Rev A isolated the host with its DP bridge chip. In rev B the dongle is in the same position, but the grounds are still shared.
 
@@ -263,7 +263,7 @@ Do not change these decisions without new evidence.
 - TinkerDifferent M7768 thread — https://tinkerdifferent.com/threads/help-needed-my-work-on-an-apple-studio-display-m7768-the-transparent-adc-crt.2184/ (page 2: VCP 0xD6 confirmed; page 3: I²C answers only D6)
 - Applefritter: hacking the DVI to ADC converter — https://www.applefritter.com/node/4008
 - Jason Olshefsky ADC adapter board — https://jasondoesitall.com/adc/
-- TinkerDifferent ground error on that board — https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/post-23891
+- TinkerDifferent ground error on that board (first post) — https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/
 - RTD2166-CG brief (LCSC) — https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2207051802_Realtek-Semicon-RTD2166-CG_C2891522.pdf
 - RTD2166 at LCSC — https://www.lcsc.com/product-detail/Pre-ordered-Chips_Realtek-Semicon_C2891522.html
 - Rockchip RK3568 hardware design repo (NVR demo sheet 28, RTD2166 datasheet) — https://github.com/hqnicolas/RK3568-hardware-design

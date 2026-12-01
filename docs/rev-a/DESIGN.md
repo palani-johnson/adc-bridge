@@ -74,7 +74,7 @@ The display has an IVAD-style EEPROM holding geometry for seven timing formats (
 
 ### Known problems in earlier builds
 
-- [Jason Olshefsky's ADC board](https://jasondoesitall.com/adc/), the one most people copied, is passive; its author describes the result as flaky and never reliable, and a [TinkerDifferent user](https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/post-23891) found a ground wiring error on it.
+- [Jason Olshefsky's ADC board](https://jasondoesitall.com/adc/), the one most people copied, is passive; its author describes the result as flaky and never reliable, and a [TinkerDifferent user](https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/) found a ground wiring error on it.
 - A green tint seen on several builds cleared when a Mac booted and sent its colour settings over USB, so it is a stored colour setting, not a wiring fault.
 - A PowerBook and a G4 both shut down when the CRT was wired to their VGA ports. The cause was never found; this board isolates the host behind the DP bridge.
 
@@ -298,7 +298,7 @@ Footprint and symbol checks used the KiCad 10.0.5 library packages. KiCad 7 name
 - [My work on an Apple Studio Display M7768](https://tinkerdifferent.com/threads/help-needed-my-work-on-an-apple-studio-display-m7768-the-transparent-adc-crt.2184/), TinkerDifferent, 2022–2025: [page 2](https://tinkerdifferent.com/threads/help-needed-my-work-on-an-apple-studio-display-m7768-the-transparent-adc-crt.2184/page-2) (VCP 0xD6 wake confirmed), [page 3](https://tinkerdifferent.com/threads/help-needed-my-work-on-an-apple-studio-display-m7768-the-transparent-adc-crt.2184/page-3) (I2C answers only D6).
 - [hacking the DVI to ADC converter](https://www.applefritter.com/node/4008), Applefritter, 2004–2008: first working wiring, soft-power measurements, timing limits.
 - [Apple Display Connector Adapter Board](https://jasondoesitall.com/adc/), Jason Olshefsky: the passive board most builds copy.
-- [Anyone interested in VGA/DVI to ADC adapter?](https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/post-23891), TinkerDifferent: ground error on that board.
+- [Anyone interested in VGA/DVI to ADC adapter?](https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/), TinkerDifferent: ground error on that board.
 - [RTD2166-CG product brief](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2207051802_Realtek-Semicon-RTD2166-CG_C2891522.pdf), Realtek rev 1.0, 2015, via LCSC.
 - [PCA9306 datasheet](https://www.ti.com/document-viewer/lit/html/SCPS178C/GUID-D2421D40-BC5C-4E2A-A03E-9ACBA19BFA42) and [INA139/INA169 datasheet](https://edgeworker.ti.com/lit/gpn/ina169), Texas Instruments.
 - [AOD4185 datasheet](https://www.aosmd.com/pdfs/datasheet/AOD4185.pdf), Alpha & Omega.
