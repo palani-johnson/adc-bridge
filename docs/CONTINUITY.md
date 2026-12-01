@@ -64,6 +64,14 @@ The middle row is offset by half a pin. The two big holes at the ends (SH) are t
 
 The signal pins are only 1.9 mm apart, so use sharp probe tips and touch the pad, not the gap. C1 to C5 are the six smaller pins in a group, at the left in the underside view. C5 has two pins (one above the group, one below). The two big holes at the ends (S) are the shell tabs (ground). The two dark holes without copper are the locating pegs of the receptacle.
 
+### Pico A1
+
+Each pin shows its Pico name (GP0, GND, 3V3 and so on) and its net on the board. In the top view, the green shape is the Pico, with its USB connector at the back edge.
+
+| Top (component side) | Underside (turned over sideways) |
+| --- | --- |
+| ![Pico pads seen from the top, with pin numbers, Pico pin names and nets](img/pins-a1-top.svg) | ![Pico pads seen from the underside, with pin numbers, Pico pin names and nets](img/pins-a1-bottom.svg) |
+
 ## 1. Supply rails: no shorts
 
 **Do not apply power until every test in this section passes.** A short here can burn a part, a track or the brick. Use resistance mode.
