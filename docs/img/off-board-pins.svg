@@ -3,7 +3,7 @@
 
   <!-- Panel 1: DIN jack, seen from the back (solder cups) -->
   <text x="235" y="34" font-size="19" font-weight="bold" text-anchor="middle" fill="#111">24 V: DIN jack, from the back</text>
-  <text x="235" y="58" font-size="14" text-anchor="middle" fill="#444">Solder cups facing you, mounting ears left and right,</text>
+  <text x="235" y="58" font-size="14" text-anchor="middle" fill="#444">Solder cups at the near side, mounting ears left and right,</text>
   <text x="235" y="76" font-size="14" text-anchor="middle" fill="#444">the two closer cups (A, B) at the top</text>
 
   <!-- flange with ears -->
