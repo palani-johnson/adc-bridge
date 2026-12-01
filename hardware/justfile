@@ -49,6 +49,10 @@ silk-png:
   kicad-cli pcb export svg --mode-single --page-size-mode 2 --exclude-drawing-sheet --layers F.Mask,F.SilkS,Edge.Cuts -o out/silkscreen.svg {{pcb}}
   rsvg-convert -w 1600 -b '#2b1d45' out/silkscreen.svg -o ../docs/img/silkscreen.png
 
+# Draw the labelled pads of J2 and J4 to docs/img/pins-*.svg (the maps in docs/CONTINUITY.md)
+pinmap:
+  {{kicad_python}} layout/pinmap.py {{pcb}} ../docs/img
+
 
 # Regenerate the ADC receptacle footprint from Jason's Gerbers (self-checks his drill file)
 gen-footprint:
