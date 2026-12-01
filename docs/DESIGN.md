@@ -145,7 +145,7 @@ The footprint is `hardware/kicad/AdcBridge.pretty/ADC_JAE_DV3R035N11_RA`. [`hard
 
 The firmware is in Rust on the Raspberry Pi Pico, with Embassy (`embassy-rp` 0.10.0). Until 29 Oct 2026 it was in MicroPython. That version is in git history (commit `5766e61`).
 
-- `firmware/core` is a `no_std` library with no allocator. It contains the policy (`config.rs`), the DDC/CI packets, EDID parsing and clean-up, and the state machine. The state machine gets access to the board only through a `Hardware` trait. Thus `core/tests/` run it on the PC against a simulated board (`just firmware test`, 45 tests).
+- `firmware/core` is a `no_std` library with no allocator. It contains the policy (`config.rs`), the DDC/CI packets, EDID parsing and clean-up, and the state machine. The state machine gets access to the board only through a `Hardware` trait. Thus `core/tests/` run it on the PC against a simulated board (`just firmware test`).
   - The tests cover the state machine, the DDC/CI packets, the EDID functions, golden copies of the fallback EDID and its description, and the sync-rate arithmetic.
   - The state machine tests include the LED patterns, a DDC bus that is not reliable, the long-press limit, and the off switches for `off_after_ms` and `host_loss_ms`.
   - 20,000 random EDIDs cause no panic, and the clean output is always valid and stable.
@@ -156,7 +156,7 @@ The firmware is in Rust on the Raspberry Pi Pico, with Embassy (`embassy-rp` 0.1
   - The firmware feeds the 8 s hardware watchdog at each step and during DDC retries. A panic resets the Pico.
 - `firmware/edidtool` is the PC EDID tool. It uses the same EDID code. We compared its output byte for byte with the output of the MicroPython version (fallback EDID, a sanitised EDID and the report text).
 - `firmware/sim` runs the built firmware in the rp2040js emulator (1.4.0) and checks it from outside.
-  - The tests check that host +5 V switches GP9, that in-window sync gives exactly five correct wake packets, that sync loss gives one soft-off, that a display that never sends ACK causes FAULT, and that out-of-window sync sends nothing. If MON_EN moves to an incorrect pin, three of the four tests fail.
+  - The tests check that host +5 V switches GP9, that in-window sync gives exactly five correct wake packets, that sync loss gives one soft-off, that a display that never sends ACK causes FAULT, and that out-of-window sync sends nothing. If MON_EN moves to an incorrect pin, most of these tests fail.
   - rp2040js is different from the chip in four places where Embassy needs the chip behaviour. `board.js` corrects them: USB OUT buffers released too early (this stopped the executor), PWM B-input edges ignored (`&&` for `&` in `pwm.ts`), GPIO pads reset with input enable off (0x36, but the datasheet gives 0x56), and no TX_EMPTY after an I2C abort (each NACK stopped the firmware). The last three are probably rp2040js bugs. On 29 Oct 2026 nobody had reported them.
   - The emulator does not check the USB log.
 

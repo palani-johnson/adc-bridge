@@ -43,7 +43,7 @@ Each command is a recipe in the `justfile`. The recipes need [just](https://just
 - `just hardware drc`: DRC summary. The full report is in `hardware/out/drc.rpt`.
 - `just hardware kicad`: open the project in KiCad.
 - `just firmware test`: the firmware tests on the PC.
-- `just firmware sim`: the built firmware in the rp2040js emulator (4 smoke tests).
+- `just firmware sim`: smoke tests of the built firmware in the rp2040js emulator.
 - `just firmware flash`: flash the Pico (a running Pico, or one in BOOTSEL mode), then show its USB log.
 - `just firmware logs`: the USB log of a running Pico, also saved to `firmware/logs/`.
 - `just firmware sync-check`: one scan of the H and V sync pins (GP7, GP8) of a running Pico.
