@@ -109,14 +109,17 @@ def svg(board: list, ref: str, bottom: bool) -> str:
   def Y(y: float) -> float:
     return y - y0
 
+  def n(mm: float) -> str:
+    # Pixel units: browsers draw text badly when a tiny font size is scaled up by the viewBox.
+    return f"{mm * SCALE:.1f}"
+
   layer = "B.Cu" if bottom else "F.Cu"
   parts = [
-    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.3f} {h + 1.6:.3f}" '
-    f'width="{w * SCALE:.0f}" height="{(h + 1.6) * SCALE:.0f}" '
-    'font-family="DejaVu Sans, Arial, sans-serif">',
-    f'<clipPath id="board"><rect width="{w:.3f}" height="{h:.3f}"/></clipPath>',
-    f'<rect width="{w:.3f}" height="{h + 1.6:.3f}" fill="{EDGE}"/>',
-    f'<rect width="{w:.3f}" height="{h:.3f}" fill="{MASK}"/>',
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(w)} {n(h + 1.6)}" '
+    f'width="{n(w)}" height="{n(h + 1.6)}" font-family="DejaVu Sans, Arial, sans-serif">',
+    f'<clipPath id="board"><rect width="{n(w)}" height="{n(h)}"/></clipPath>',
+    f'<rect width="{n(w)}" height="{n(h + 1.6)}" fill="{EDGE}"/>',
+    f'<rect width="{n(w)}" height="{n(h)}" fill="{MASK}"/>',
     '<g clip-path="url(#board)">',
   ]
   for seg in children(board, "segment"):
@@ -124,40 +127,48 @@ def svg(board: list, ref: str, bottom: bool) -> str:
       continue
     s, e = child(seg, "start"), child(seg, "end")
     parts.append(
-      f'<line x1="{X(float(s[1])):.3f}" y1="{Y(float(s[2])):.3f}" '
-      f'x2="{X(float(e[1])):.3f}" y2="{Y(float(e[2])):.3f}" '
-      f'stroke="{TRACK}" stroke-width="{float(child(seg, "width")[1]):.3f}" stroke-linecap="round"/>'
+      f'<line x1="{n(X(float(s[1])))}" y1="{n(Y(float(s[2])))}" '
+      f'x2="{n(X(float(e[1])))}" y2="{n(Y(float(e[2])))}" '
+      f'stroke="{TRACK}" stroke-width="{n(float(child(seg, "width")[1]))}" stroke-linecap="round"/>'
     )
   if pico and not bottom:
     # The Pico module (21 × 51 mm) covers the pads on the top, with its USB connector at the back.
     left = min(p["x"] for p in ps) - 1.61
     top = min(p["y"] for p in ps) - 1.37
     parts.append(
-      f'<rect x="{X(left):.3f}" y="{Y(top):.3f}" width="21" height="51" rx="0.6" '
+      f'<rect x="{n(X(left))}" y="{n(Y(top))}" width="{n(21)}" height="{n(51)}" rx="{n(0.6)}" '
       f'fill="{PICO}" fill-opacity="0.85"/>'
     )
     parts.append(
-      f'<rect x="{X(left + 6.5):.3f}" y="{Y(top - 1.3):.3f}" width="8" height="5.5" rx="0.4" fill="#b8b8b8"/>'
+      f'<rect x="{n(X(left + 6.5))}" y="{n(Y(top - 1.3))}" width="{n(8)}" height="{n(5.5)}" '
+      f'rx="{n(0.4)}" fill="#b8b8b8"/>'
     )
     parts.append(
-      f'<text x="{X(left + 10.5):.3f}" y="{Y(top + 1.6):.3f}" font-size="1.2" text-anchor="middle" '
+      f'<text x="{n(X(left + 10.5))}" y="{n(Y(top + 1.6))}" font-size="{n(1.2)}" text-anchor="middle" '
       f'dominant-baseline="central" fill="{TEXT}">USB</text>'
     )
+  small = [p for p in ps if p["name"] and p["size"] <= 2]
+
+  def label_above(p: dict) -> bool:
+    # Above when a pad is just below and none is just above, so each gap between rows holds one row of labels.
+    near = [q["y"] - p["y"] for q in small if abs(q["x"] - p["x"]) < 1.5 and 0 < abs(q["y"] - p["y"]) < 2.6]
+    return any(d > 0 for d in near) and not any(d < 0 for d in near)
+
   for p in ps:
     cx, cy, r = X(p["x"]), Y(p["y"]), p["size"] / 2
     if p["shape"] in ("rect", "roundrect"):
       parts.append(
-        f'<rect x="{cx - r:.3f}" y="{cy - r:.3f}" width="{2 * r:.3f}" height="{2 * r:.3f}" fill="{COPPER}"/>'
+        f'<rect x="{n(cx - r)}" y="{n(cy - r)}" width="{n(2 * r)}" height="{n(2 * r)}" fill="{COPPER}"/>'
       )
     elif p["net"] or p["name"]:
-      parts.append(f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r:.3f}" fill="{COPPER}"/>')
-    parts.append(f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{p["drill"] / 2:.3f}" fill="{HOLE}"/>')
+      parts.append(f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="{COPPER}"/>')
+    parts.append(f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(p["drill"] / 2)}" fill="{HOLE}"/>')
     if not p["name"]:
       continue
     size = 0.9 if p["size"] > 2 else (0.5 if len(p["name"]) < 3 else 0.42)
     parts.append(
-      f'<text x="{cx:.3f}" y="{cy:.3f}" font-size="{size}" font-weight="bold" text-anchor="middle" '
-      f'dominant-baseline="central" fill="#ffffff" stroke="{TEXT}" stroke-width="0.1" '
+      f'<text x="{n(cx)}" y="{n(cy)}" font-size="{n(size)}" font-weight="bold" text-anchor="middle" '
+      f'dominant-baseline="central" fill="#ffffff" stroke="{TEXT}" stroke-width="{n(0.1)}" '
       f'paint-order="stroke">{escape(p["name"])}</text>'
     )
     if pico:
@@ -166,19 +177,21 @@ def svg(board: list, ref: str, bottom: bool) -> str:
       pin, net = PICO_PINS[int(p["name"]) - 1], net_label(p["net"])
       label = pin if net == "GND" else f"{pin} · {net}"
       parts.append(
-        f'<text x="{cx - r - 0.3 if outer else cx + r + 0.3:.3f}" y="{cy:.3f}" font-size="0.75" '
+        f'<text x="{n(cx - r - 0.3 if outer else cx + r + 0.3)}" y="{n(cy)}" font-size="{n(0.75)}" '
         f'text-anchor="{"end" if outer else "start"}" dominant-baseline="central" '
         f'fill="{NET_TEXT}">{escape(label)}</text>'
       )
     else:
       parts.append(
-        f'<text x="{cx:.3f}" y="{cy + r + 0.32:.3f}" font-size="0.3" text-anchor="middle" '
-        f'dominant-baseline="central" fill="{NET_TEXT}">{escape(net_label(p["net"]))}</text>'
+        f'<text x="{n(cx)}" y="{n(cy - r - 0.3 if label_above(p) else cy + r + 0.3)}" '
+        f'font-size="{n(min(0.4, 2.5 / (0.62 * len(net_label(p["net"])))))}" text-anchor="middle" '
+        f'dominant-baseline="central" fill="{NET_TEXT}" stroke="{MASK}" stroke-width="{n(0.12)}" '
+        f'paint-order="stroke">{escape(net_label(p["net"]))}</text>'
       )
   parts.append("</g>")
   side = "underside, turned over sideways (left and right mirrored)" if bottom else "top (component side)"
   parts.append(
-    f'<text x="0.4" y="{h + 0.8:.3f}" font-size="0.6" dominant-baseline="central" fill="{NET_TEXT}">'
+    f'<text x="{n(0.4)}" y="{n(h + 0.8)}" font-size="{n(0.6)}" dominant-baseline="central" fill="{NET_TEXT}">'
     f"{ref}, {side}. Back edge up. Square pad = pin 1.</text>"
   )
   parts.append("</svg>")
