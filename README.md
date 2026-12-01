@@ -20,6 +20,28 @@ The OSH Park renders of the board as uploaded, top and bottom:
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | ![OSH Park render of the top of the board](hardware/order/oshpark/board_top.png) | ![OSH Park render of the bottom of the board](hardware/order/oshpark/board_bottom.png) |
 
+## Compared with other ADC adapters
+
+[Jason Olshefsky's ADC adapter](https://jasondoesitall.com/adc/) is the board that most builders copy. It is passive: it connects VGA, USB and DC power to the ADC receptacle, with no electronics. Its author says that the result is not reliable, and a [TinkerDifferent user](https://tinkerdifferent.com/threads/anyone-interested-in-vga-dvi-to-adc-adapter.1908/post-23891) found a ground wiring error on it. Apple's DVI-to-ADC adapter and similar adapters are for the ADC LCDs. They have no analog pins and cannot operate this CRT. Other builds use the passive wiring with a bench supply, and send the wake command from the PC by hand.
+
+What this board does differently:
+
+- **It wakes the CRT itself.** The tube shows no picture until it gets DDC/CI VCP 0xD6 = 1. With a passive board, a tool on the PC must send this after each start and each sleep, and many tools fail because the display does not answer their capability probe first. Here the Pico sends the wake when H sync is in the 78–83 kHz window. No software on the PC is necessary, and any operating system works.
+- **It switches the 24 V.** The Pico sends soft-off 2 s after the video stops and cuts the 24 V after 30 minutes. Host +5 V, V sync or the WAKE button turn the display on again.
+- **It handles faults that a passive board cannot see.** An unpowered CRT holds H sync low, and the DP-to-VGA cable gives only approximately 3.2 V on its +5 V pin. The firmware powers up on V sync and uses a 2.5 V limit for host +5 V.
+- **Its power supply has margin.** A 160 W brick (the 113 W peak is 4.7 A at 24 V), a 7.5 A fuse, a slow turn-on of the display switch and a clamp diode for the spike from the cable. Many builds use a 24 V 5 A barrel brick, which is at its limit.
+- **Its ADC pinout is checked three ways:** published pinouts, the wiring of a working M7768 build, and a trace of the copper in Jason's Gerbers. The footprint is made from his drill file, and the script checks each hole against it.
+- **It can be diagnosed.** The firmware is in Rust, with tests on the PC and in an emulator. It has a USB log, a scan of the sync pins, and flashing without the BOOTSEL button.
+- **The PC side is documented** in [`pc/README.md`](pc/README.md): the native 1600×1200@64.33 mode, the EDID, an ICC profile that improves the black level, the geometry controls over USB, and a udev rule.
+
+Limits of this board:
+
+- The PC sees the EDID of the CRT only if the CRT has power when the cable reads it ([issue #1](https://github.com/palani-johnson/adc-bridge/issues/1)). A passive board with power that is always on does not have this problem.
+- It has no reverse-polarity protection on the 24 V input ([issue #2](https://github.com/palani-johnson/adc-bridge/issues/2)).
+- It has approximately 42 parts to solder by hand, so it costs more and takes more work than a passive board.
+- The grounds of the PC and the display are shared, as on a passive board. Other builders saw a PowerBook and a G4 shut down when they connected this CRT to their VGA ports, and nobody found the cause.
+- The video quality depends on the DP-to-VGA cable.
+
 ## Layout
 
 - [`justfile`](justfile): every command. `just` lists them, with the `hardware`, `firmware` and `case` modules from the `justfile` in each of those folders.
