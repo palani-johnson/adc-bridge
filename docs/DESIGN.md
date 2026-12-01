@@ -1,6 +1,6 @@
 # ADC Bridge for the Apple Studio Display 17" CRT
 
-These are the design notes for rev B (27–29 Oct 2026). Rev A (custom DP-to-VGA chip, 4-layer board, factory assembly) is in git history under the `rev-a` tag. This file keeps the research for rev A, because rev B uses it. The design document of rev A is [`docs/rev-a/DESIGN.md`](rev-a/DESIGN.md). If this file or the code does not agree with that document, this file and the code are correct.
+These are the design notes for rev B (27–29 Oct 2026). Rev A (custom DP-to-VGA chip, 4-layer board, factory assembly) is on the [`rev-a` branch](https://github.com/palani-johnson/adc-bridge/tree/rev-a). This file keeps the research for rev A, because rev B uses it. The design document of rev A is [`docs/rev-a/DESIGN.md`](rev-a/DESIGN.md). If this file or the code does not agree with that document, this file and the code are correct.
 
 ## Summary
 

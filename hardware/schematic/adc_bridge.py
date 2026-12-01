@@ -4,7 +4,7 @@ Run:  just hardware netlist  (uv run --project hardware hardware/schematic/adc_b
 Writes hardware/out/{adc_bridge.net, bom.csv, connections.md} and fails on ERC errors.
 
 Rev B is the simple version that you can solder by hand. A store-bought DisplayPort-to-VGA dongle makes the analog video. This 2-layer board connects its VGA output, a USB-C breakout and the 24 V brick to the ADC receptacle of the display.
-A Raspberry Pi Pico module switches the 24 V of the display. When it sees video, it sends the DDC/CI wake command (VCP 0xD6 = 0x01). Rev A (custom DP bridge, 4-layer, factory assembly) is in git history under the rev-a tag.
+A Raspberry Pi Pico module switches the 24 V of the display. When it sees video, it sends the DDC/CI wake command (VCP 0xD6 = 0x01). Rev A (custom DP bridge, 4-layer, factory assembly) is on the rev-a branch.
 
 All parts are through-hole, except the two BSS138 level shifters (SOT-23) and the fuse holder. The pin numbers are checked against the KiCad 10 symbols (Pico, IRF4905, 2N7000, BSS138, TSR 1).
 """

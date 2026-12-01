@@ -1,6 +1,6 @@
 # ADC-to-DisplayPort Bridge for the Apple Studio Display 17" CRT (rev A)
 
-This is the design document of rev A (25 Oct 2026), copied from the claude.ai project doc on 1 Dec 2026. Rev A was not built. Work stopped because of its cost and complexity, and rev B replaced it (see [`docs/DESIGN.md`](../DESIGN.md)). The files of rev A are in git history under the `rev-a` tag. The architecture diagram of the original doc is not included.
+This is the design document of rev A (25 Oct 2026), copied from the claude.ai project doc on 1 Dec 2026. Rev A was not built. Work stopped because of its cost and complexity, and rev B replaced it (see [`docs/DESIGN.md`](../DESIGN.md)). The files of rev A are on the [`rev-a` branch](https://github.com/palani-johnson/adc-bridge/tree/rev-a). The architecture diagram of the original doc is not included.
 
 ## Summary
 
