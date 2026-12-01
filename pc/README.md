@@ -52,7 +52,7 @@ The black level of the CRT is low. In the [Lagom black level test](http://www.la
 
 A second profile, Rec. 1886 with a black level of 0.5 cd/m², looked worse and is not used.
 
-The KDE brightness control for this display is software dimming: KWin scales the video signal. The CRT has no brightness control (VCP 0x10) over USB. Contrast (0x12) is at its maximum, 96. The black level of the tube itself is set inside the display, with the G2 ("screen") control on the flyback transformer. Do not adjust it yourself: it is near approximately 25 kV.
+The KDE brightness control for this display is software dimming: KWin scales the video signal. The CRT has no brightness control (VCP 0x10) over USB. Contrast (0x12) is at its maximum, 96. The black level of the tube itself is set inside the display, with the G2 ("screen") control on the flyback transformer. Only a trained technician must adjust it, because it is near approximately 25 kV.
 
 ### How the profile was made
 

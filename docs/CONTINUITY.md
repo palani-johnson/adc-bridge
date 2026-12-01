@@ -1,15 +1,15 @@
 # Checking the board with a multimeter
 
-Do this check after soldering and before you apply power for the first time. Its usual names are a "continuity check" or "buzzing out" the board. It finds three types of fault: shorts between the supply rails, parts fitted the wrong way round, and joints that do not connect. All tests are done with **no power on the board**. The nets and pin numbers below come from [`hardware/out/connections.md`](../hardware/out/connections.md), and the pin positions come from [`hardware/kicad/adc_bridge.kicad_pcb`](../hardware/kicad/adc_bridge.kicad_pcb).
+Do this check after soldering and before the first power-on. Its usual names are a "continuity check" or "buzzing out" the board. It finds three types of fault: shorts between the supply rails, parts fitted the wrong way round, and joints that do not connect. All tests are done with **no power on the board**. The nets and pin numbers below come from [`hardware/out/connections.md`](../hardware/out/connections.md), and the pin positions come from [`hardware/kicad/adc_bridge.kicad_pcb`](../hardware/kicad/adc_bridge.kicad_pcb).
 
 This guide assumes that the Pico is soldered on and that the fuse can be removed. If the Pico is not fitted yet, skip the tests that touch a Pico pin.
 
-## Before you start
+## Before starting
 
 - Disconnect everything: the 24 V brick, the DP-to-VGA cable, the USB-C breakout wires, the ADC cable and the Pico's own USB.
-- Pull the fuse out of F1. You put it back in section 2.
+- Pull the fuse out of F1. It goes back in at section 2.
 - Set the meter to continuity (the beep mode) and touch the two probes together. It must beep. Then set the meter to resistance (Ω) and touch the probes together again. Note the value (usually 0.1–0.5 Ω): this is the resistance of the leads.
-- Hold the board as in [`docs/SOLDERING.md`](SOLDERING.md#how-to-hold-the-board): component side up, back edge (VGA socket, J1) away from you, front edge (ADC receptacle J4) toward you.
+- Hold the board as in [`docs/SOLDERING.md`](SOLDERING.md#how-to-hold-the-board): component side up, back edge (VGA socket, J1) at the far side, front edge (ADC receptacle J4) at the near side.
 
 ### How to read the results
 
@@ -22,11 +22,11 @@ This guide assumes that the Pico is soldered on and that the fuse can be removed
 
 ## Where to put the probes
 
-You can touch most points from the top of the board:
+Most points are easy to touch from the top of the board:
 
 - **GND**: the left screw of J1 (the terminal block). Use this point each time a test says GND.
 - **J1 +**: the right screw of J1.
-- **Q1** (the big TO-220 transistor, standing up at the left edge): its three legs run front to back. The **front leg** (nearest you) is the gate, the **middle leg** is VMON (the switched 24 V that goes to the display), and the **back leg** is VIN (24 V after the fuse).
+- **Q1** (the big TO-220 transistor, standing up at the left edge): its three legs run front to back. The **front leg** is the gate, the **middle leg** is VMON (the switched 24 V that goes to the display), and the **back leg** is VIN (24 V after the fuse).
 - **Q2** (the small 2N7000 right of D1): the **front leg** is GND, the **middle leg** is the gate, and the **back leg** goes to R2.
 - **D2** (the big diode behind the ADC): the **left lead** (band end) is VMON. The right lead is GND.
 - **D3** (back-right corner, right of the Pico): the **back lead** is +5 V, the **front lead** (band end) is the Pico's VSYS.
@@ -36,12 +36,12 @@ You can touch most points from the top of the board:
   - Left row, counted from the back: pin 4 (4th), 5 (5th), 10 (10th), 11 (11th), 12 (12th), 15 (15th), 17 (17th), 19 (19th), 20 (20th, the last one).
   - Right row, counted from the back: pin 39 VSYS (2nd), 38 GND (3rd), 36 3V3 (5th), 32 (9th), 31 (10th).
 
-The VGA socket (J2) and ADC receptacle (J4) pins are only on the **underside**. To see them, turn the board over **sideways** (move the left edge over to the right). Then the ADC is still toward you and the VGA socket is still away from you, but left and right are mirrored. On both connectors, **pin 1 is the square pad**. Find it first, then count from it.
+The VGA socket (J2) and ADC receptacle (J4) pins are only on the **underside**. To see them, turn the board over **sideways** (move the left edge over to the right). Then the ADC is still at the near side and the VGA socket is still at the far side, but left and right are mirrored. On both connectors, **pin 1 is the square pad**. Find it first, then count from it.
 
 ### VGA socket J2, seen from the underside
 
 ```
-            back edge (away from you)
+            back edge (far side)
 
   (post)   15  14  13  12  11       (post)
              10   9   8   7   6
@@ -64,7 +64,7 @@ The middle row is offset by half a pin. The two big holes at the ends are the mo
                       30  29  28  27  26  25  24  23  22  21
            C5
 
-                              front edge (toward you)
+                              front edge (near side)
 ```
 
 The signal pins are only 1.9 mm apart, so use sharp probe tips and touch the pad, not the gap. C1 to C5 are the five smaller pins in a group at the left. C5 has two pins (one above the group, one below). The two big holes at the ends (S) are the shell tabs (ground).
@@ -103,9 +103,9 @@ Use diode mode (the diode symbol on the dial). The meter shows a voltage, in vol
 - [ ] **D4: long leg → short leg**: about 1.8–2.5 V, and the LED can glow faintly. Reversed: OL.
 - [ ] **D5: long leg → short leg**: about 1.7–2.2 V. Reversed: OL.
 
-Some meters cannot make a green LED glow. If D4 shows OL in both directions, look at it: the short leg and the flat side of the rim must be toward you.
+Some meters cannot make a green LED glow. If D4 shows OL in both directions, look at it: the short leg and the flat side of the rim must be toward the front edge.
 
-The meter cannot check the electrolytic capacitors or U1 for direction. Look again: C1, C3 and C4 have the long leg in the square "+" pad and the stripe on the right; U1 has pin 1 (Vin) in the square pad nearest you.
+The meter cannot check the electrolytic capacitors or U1 for direction. Look again: C1, C3 and C4 have the long leg in the square "+" pad and the stripe on the right; U1 has pin 1 (Vin) in the square front pad.
 
 ## 4. Resistors and the Pico joints
 
@@ -197,4 +197,4 @@ Signal to signal:
 - For an open path: touch the probe to the pin itself, not the pad, at each end. If the pin does not connect but the pad does, reflow that joint with a little flux and solder.
 - For a value that is very different from the expected value: check the resistor's value against [step 2 of `docs/SOLDERING.md`](SOLDERING.md#step-2-resistors-21). Resistors that look the same are easy to swap.
 
-When all sections pass, go to ["Bring-up" in `docs/DESIGN.md`](DESIGN.md#bring-up), and follow the notes in ["Checking your work" in `docs/SOLDERING.md`](SOLDERING.md#checking-your-work) for a board with the Pico already fitted.
+When all sections pass, go to ["Bring-up" in `docs/DESIGN.md`](DESIGN.md#bring-up), and follow the notes in ["Checking the work" in `docs/SOLDERING.md`](SOLDERING.md#checking-the-work) for a board with the Pico already fitted.
