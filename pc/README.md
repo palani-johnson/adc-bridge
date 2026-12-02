@@ -1,10 +1,10 @@
 # PC setup for the Studio Display
 
-This folder has the PC side of the CRT: the EDID, the colour profile, the udev rule and a tool for the USB controls of the display. We tested on 29 Nov–2 Dec 2026 with a Linux PC (CachyOS, kernel 7.3.6, AMD GPU, KDE Plasma 6.8.3 on Wayland), the DP-to-VGA cable and the rev B board.
+This folder has the PC side of the CRT: the EDID, the colour profile, the udev rule and a tool for the USB controls of the display. I tested on 29 Nov–2 Dec 2026 with a Linux PC (CachyOS, kernel 7.3.6, AMD GPU, KDE Plasma 6.8.3 on Wayland), the DP-to-VGA cable and the rev B board.
 
 The folder contains:
 
-- `edid/studio-display-edid.bin`: the 128-byte EDID of the CRT. We read it over USB (feature report 0x02). It is the same as the EDID on the DDC bus.
+- `edid/studio-display-edid.bin`: the 128-byte EDID of the CRT. I read it over USB (feature report 0x02). It is the same as the EDID on the DDC bus.
 - `icc/studio-display-edid-g27.icc`: a display profile made from this EDID. It has the primaries and the white point of the EDID, with gamma 2.7.
 - `udev/60-apple-studio-display.rules`: a udev rule. It gives the user at the seat access to the USB controls of the display.
 - `src/studio_crt_config/`: the `studio-crt-config` tool, a CLI and a terminal UI for the USB controls (geometry, degauss, save, EDID). This folder is its uv package.
@@ -19,7 +19,7 @@ The folder contains:
 - Two modes: 1280×1024@75.02 (79.98 kHz, 135 MHz) and 1600×1200@64.33 (79.90 kHz, 168.75 MHz). The 1600×1200 mode is the preferred mode.
 - Range limits: V 60–180 Hz, H 78–82 kHz, pixel clock 170 MHz maximum. The wake window of the firmware is 78–83 kHz.
 
-We use the 1600×1200@64.33 mode (168.75 MHz). The cable operates at this pixel clock.
+I use the 1600×1200@64.33 mode (168.75 MHz). The cable operates at this pixel clock.
 
 ### The PC gets the EDID of the CRT only when the CRT has power
 
@@ -33,7 +33,7 @@ If KDE shows the display as "RGT", do these steps:
 
 Test, 29 Nov 2026: with the CRT on, these steps gave the EDID of the CRT, with no EDID override in the kernel. The bytes are the same as `edid/studio-display-edid.bin`. A permanent fix is for the firmware to supply the EDID (see [issue #1](https://github.com/palani-johnson/adc-bridge/issues/1)).
 
-An EDID override through debugfs (`/sys/kernel/debug/dri/*/DP-1/edid_override`) also operates. But after the amdgpu `trigger_hotplug` file, DP-1 stayed "disconnected". A disconnect and a connect of the cable applied the override. We did not install a permanent override (`drm.edid_firmware`).
+An EDID override through debugfs (`/sys/kernel/debug/dri/*/DP-1/edid_override`) also operates. But after the amdgpu `trigger_hotplug` file, DP-1 stayed "disconnected". A disconnect and a connect of the cable applied the override. I did not install a permanent override (`drm.edid_firmware`).
 
 ## Colour
 
@@ -47,21 +47,21 @@ Use these KDE settings for the CRT (System Settings → Display):
 
 KWin keeps the path of the ICC profile. If you move the file, select it again.
 
-The black level of the CRT is low. We used the [Lagom black level test](http://www.lagom.nl/lcd-test/black.php) (full screen, dark room). These are the first squares that we saw:
+The black level of the CRT is low. I used the [Lagom black level test](http://www.lagom.nl/lcd-test/black.php) (full screen, dark room). These are the first squares that I saw:
 
 - RGB range Full with sRGB (the default): square 20–25.
 - RGB range Limited with sRGB: square 6, but white is 8% darker.
 - RGB range Full with `studio-display-edid-g27.icc`: square 10–11, and white is full.
 
-We also tried a Rec. 1886 profile with a black level of 0.5 cd/m². It looked worse, and we do not use it.
+I also tried a Rec. 1886 profile with a black level of 0.5 cd/m². It looked worse, and I do not use it.
 
 The KDE brightness control for this display is software dimming: KWin scales the video signal. The CRT has no brightness control (VCP 0x10) over USB. Contrast (0x12) is at its maximum, 96. The black level of the tube is set inside the display, with the G2 ("screen") control on the flyback transformer.
 
 **WARNING:** The G2 control is near approximately 25 kV. Only a trained technician must adjust it.
 
-### How we made the profile
+### How I made the profile
 
-We used DisplayCAL 3.9.17 (ArgyllCMS 3.5.0), Tools → Create synthetic ICC profile, with these values:
+I used DisplayCAL 3.9.17 (ArgyllCMS 3.5.0), Tools → Create synthetic ICC profile, with these values:
 
 | Row        | X       | Y        | Z        | x       | y       |
 | ---------- | ------- | -------- | -------- | ------- | ------- |
@@ -108,7 +108,7 @@ The display keeps a set of values for each mode. The table shows the values in t
 
 A value that you set without 0xb0 stays until the display loses power or the mode changes.
 
-Apple-specific codes: 0xe0 accepts a write (0 → 64 read back), but the screen did not change. 0xe2, 0xf0, 0xf2, 0xf4, 0xf6, 0xf8 and 0xfa always read 255 and do not accept a write. We did not find a black-level control.
+Apple-specific codes: 0xe0 accepts a write (0 → 64 read back), but the screen did not change. 0xe2, 0xf0, 0xf2, 0xf4, 0xf6, 0xf8 and 0xfa always read 255 and do not accept a write. I did not find a black-level control.
 
 ### USB quirks of the display
 
@@ -155,4 +155,4 @@ For scripts, use these commands:
 ### Other tools
 
 - **usbmonctl** ([github.com/ondrej-zary/usbmonctl](https://github.com/ondrej-zary/usbmonctl), v1.4, commit 9e74130) also operates. Build it with `make`. You do not have to run `make install`. `usbmonctl -l` shows all controls and values. `usbmonctl -g F,0x22 /dev/usb/hiddevN` reads one control, and `usbmonctl -s F,0x22=73 /dev/usb/hiddevN` writes one. Only `-s` writes. The hiddev number can change after a restart.
-- **ddcutil 3.0.2 with `--enable-usb` does not operate** on this PC. It stops with an assertion in `dpms_check_drm_asleep_by_dref`, a double free at exit, or a segfault with `--trace`. We reported it as [ddcutil issue #666](https://github.com/rockowitz/ddcutil/issues/666).
+- **ddcutil 3.0.2 with `--enable-usb` does not operate** on this PC. It stops with an assertion in `dpms_check_drm_asleep_by_dref`, a double free at exit, or a segfault with `--trace`. I reported it as [ddcutil issue #666](https://github.com/rockowitz/ddcutil/issues/666).

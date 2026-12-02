@@ -67,7 +67,7 @@ Rev B does not have these rev A functions:
 
 ### The ADC cable
 
-ADC is a "MicroCross" plug with 30 pins and 5 coax pins. It carries single-link and dual-link TMDS, analog RGB, DDC, USB 1.1, a soft-power line and 25 V DC (rated 4 A, 100 W). The CRT uses only the analog half. The pinout comes from Wikipedia and pinouts.ru. We compared it with wiring that operated a real M7768 (Applefritter thread) and with the copper of Jason Olshefsky's board.
+ADC is a "MicroCross" plug with 30 pins and 5 coax pins. It carries single-link and dual-link TMDS, analog RGB, DDC, USB 1.1, a soft-power line and 25 V DC (rated 4 A, 100 W). The CRT uses only the analog half. The pinout comes from Wikipedia and pinouts.ru. I compared it with wiring that operated a real M7768 (Applefritter thread) and with the copper of Jason Olshefsky's board.
 
 | ADC pin | Signal | Used by the CRT | Rev B connection |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ The DVI-to-ADC adapter from Apple cannot operate this display. It has no analog 
 
 ### Power
 
-Apple gives the display a maximum of 113 W, and 35 W in Energy Saver. On ADC, the G4 supplies 28 V at a maximum of 4 A. Builders tell of good results at 24 V 5 A. At 24 V, the 113 W peak is 4.7 A. Thus we use a 160 W brick (Mean Well GST160A24-R7B, 24 V 6.67 A, 4-pin DIN).
+Apple gives the display a maximum of 113 W, and 35 W in Energy Saver. On ADC, the G4 supplies 28 V at a maximum of 4 A. Builders tell of good results at 24 V 5 A. At 24 V, the 113 W peak is 4.7 A. Thus I use a 160 W brick (Mean Well GST160A24-R7B, 24 V 6.67 A, 4-pin DIN).
 
 ### The wake command
 
@@ -127,7 +127,7 @@ The video used an IBM P275 at 2880×2160i from an Intel iGPU (with CRU and much 
 
 On this monitor, the result is about 71 fields/s at 80 kHz. A width of 2880 needs approximately 300 MHz. This is more than the RTD2166 (210 MHz) and the ANX9833 (270 MHz) can supply. The realistic maximum is about 1920–2048 × 2160i. This is possible only if the iGPU outputs interlaced video over DP, the RTD2166 passes interlaced video (not documented) and the CRT accepts the sync.
 
-We also examined the ANX9833 (270 MHz, 2-lane, 6×6 QFN-48, difficult to buy) and the Parade PS8611 (250 MHz, "not recommended for new designs"). Rev A kept the RTD2166. In rev B, interlaced output depends on the dongle.
+I also examined the ANX9833 (270 MHz, 2-lane, 6×6 QFN-48, difficult to buy) and the Parade PS8611 (250 MHz, "not recommended for new designs"). Rev A kept the RTD2166. In rev B, interlaced output depends on the dongle.
 
 ## Circuit (rev B)
 
@@ -143,7 +143,7 @@ The schematic is code: [`hardware/schematic/adc_bridge.py`](../hardware/schemati
 ### Video and DDC
 
 - The VGA socket (DE-15 female, right angle) connects directly to the ADC: R, G and B to coax C4, C2 and C1; H sync to C3; V sync to pin 10. All grounds and RGB returns go to ground and C5.
-- DDC SDA and SCL (VGA 12 and 15) connect directly to ADC 9 and 19. Thus the PC reads the EDID of the display. The Pico connects to the bus through two BSS138 level shifters (4.7 kΩ to 3.3 V and to 5 V). We do not use a 2N7000 here, because its gate threshold can be as high as 3 V. This is too near 3.3 V.
+- DDC SDA and SCL (VGA 12 and 15) connect directly to ADC 9 and 19. Thus the PC reads the EDID of the display. The Pico connects to the bus through two BSS138 level shifters (4.7 kΩ to 3.3 V and to 5 V). I do not use a 2N7000 here, because its gate threshold can be as high as 3 V. This is too near 3.3 V.
 - The Pico gets copies of H and V sync through 2.2 kΩ/3.3 kΩ dividers (5 V → 3 V).
 - Host +5 V (VGA pin 9) goes through a 10 kΩ/15 kΩ divider to GP26. Thus the Pico knows when the PC is on.
 - The RGB tracks are about 50 mm long and 0.5 mm wide, over a ground pour. At these lengths the 75 Ω impedance of the track is not important.
@@ -175,12 +175,12 @@ The firmware is in Rust on the Raspberry Pi Pico, with Embassy (`embassy-rp` 0.1
   - The tests cover the state machine, the DDC/CI packets, the EDID functions, golden copies of the fallback EDID and its description, and the sync-rate arithmetic.
   - The state machine tests include the LED patterns, a DDC bus that is not reliable, the long-press limit, and the off switches for `off_after_ms` and `host_loss_ms`.
   - 20,000 random EDIDs cause no panic, and the clean output is always valid and stable.
-  - Time is a `u64` count of milliseconds since boot, thus it cannot wrap. In the MicroPython version, `ticks_ms()` wrapped approximately each 12.4 days. This stopped its timers until we fixed it.
+  - Time is a `u64` count of milliseconds since boot, thus it cannot wrap. In the MicroPython version, `ticks_ms()` wrapped approximately each 12.4 days. This stopped its timers until I fixed it.
 - `firmware/pico` binds the trait to the real pins.
   - PWM slice 3 (GP7, channel B) counts H sync in rising-edge mode. The firmware reads the count at each 100 ms step. A GPIO edge task counts V sync.
   - I2C1 runs at 50 kHz with the pull-ups of the Pico off, because the board has 4.7 kΩ pull-ups.
   - The firmware feeds the 8 s hardware watchdog at each step and during DDC retries. A panic resets the Pico.
-- `firmware/edidtool` is the PC EDID tool. It uses the same EDID code. We compared its output byte for byte with the output of the MicroPython version (fallback EDID, a sanitised EDID and the report text).
+- `firmware/edidtool` is the PC EDID tool. It uses the same EDID code. I compared its output byte for byte with the output of the MicroPython version (fallback EDID, a sanitised EDID and the report text).
 - `firmware/sim` runs the built firmware in the rp2040js emulator (1.4.0) and checks it from outside.
   - The tests check that host +5 V switches GP9, that in-window sync gives exactly five correct wake packets, that sync loss gives one soft-off, that a display that never sends ACK causes FAULT, and that out-of-window sync sends nothing. If MON_EN moves to an incorrect pin, most of these tests fail.
   - rp2040js is different from the chip in four places where Embassy needs the chip behaviour. `board.js` corrects them: USB OUT buffers released too early (this stopped the executor), PWM B-input edges ignored (`&&` for `&` in `pwm.ts`), GPIO pads reset with input enable off (0x36, but the datasheet gives 0x56), and no TX_EMPTY after an I2C abort (each NACK stopped the firmware). The last three are probably rp2040js bugs. On 29 Oct 2026 nobody had reported them.
@@ -277,7 +277,7 @@ Do not change these decisions without new evidence.
 
 - In KiCad 10.0.7, the Python bindings do not operate correctly after a board save or a footprint removal in the same process. Thus `sync_netlist.py` and `freeroute.py` run each step in its own process.
 - [`reference/scripts/symcheck.py`](../reference/scripts/symcheck.py) compares the pins of the design with a KiCad symbols folder: `just symcheck MCU_Module:RaspberryPi_Pico Transistor_FET:BSS138 ...`
-- [`reference/scripts/trace.py`](../reference/scripts/trace.py) traces the copper connections in Jason's Gerbers (it needs shapely). We found the ADC pin map with it. [`reference/scripts/plot_fp.py`](../reference/scripts/plot_fp.py) made [`reference/adc_footprint_plot.png`](../reference/adc_footprint_plot.png).
+- [`reference/scripts/trace.py`](../reference/scripts/trace.py) traces the copper connections in Jason's Gerbers (it needs shapely). I found the ADC pin map with it. [`reference/scripts/plot_fp.py`](../reference/scripts/plot_fp.py) made [`reference/adc_footprint_plot.png`](../reference/adc_footprint_plot.png).
 - The GitHub mirror `KiCad/kicad-footprints` has had no updates since 2020. Get current libraries from GitLab or from distribution packages.
 
 ## References

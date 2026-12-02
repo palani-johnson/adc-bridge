@@ -4,7 +4,7 @@ This project lets a modern PC operate the Apple Studio Display 17" CRT (M7768, A
 
 ![The Apple Studio Display 17" CRT showing this README from a modern PC through the ADC bridge](docs/img/display-running.jpg)
 
-This is rev B. We stopped work on rev A (custom DP chip, 4-layer, factory assembly) because of its cost and complexity. Rev A is on the [`rev-a` branch](https://github.com/palani-johnson/adc-bridge/tree/rev-a). [`docs/DESIGN.md`](docs/DESIGN.md) tells how the design works and gives the research and the decisions.
+This is rev B. I stopped work on rev A (custom DP chip, 4-layer, factory assembly) because of its cost and complexity. Rev A is on the [`rev-a` branch](https://github.com/palani-johnson/adc-bridge/tree/rev-a). [`docs/DESIGN.md`](docs/DESIGN.md) tells how the design works and gives the research and the decisions.
 
 Open work is in the [GitHub issues](https://github.com/palani-johnson/adc-bridge/issues).
 
