@@ -13,3 +13,6 @@ studio-crt-config = "studio_crt_config.cli:main"
 [build-system]
 build-backend = "uv_build"
 requires = ["uv_build>=0.13.10,<0.14"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["hid", "hidraw"]
