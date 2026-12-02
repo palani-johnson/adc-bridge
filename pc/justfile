@@ -1,0 +1,9 @@
+# PC tasks; run here or from the repo root as `just pc <recipe>`.
+
+# List the recipes
+default:
+    @just --list --unsorted
+
+# Geometry and other USB controls of the display: the terminal UI, or a command (just pc run list)
+run *args:
+    uv run studio-crt-config {{ args }}

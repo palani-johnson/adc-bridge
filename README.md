@@ -44,7 +44,7 @@ Limits of this board:
 
 ## Layout
 
-- [`justfile`](justfile): every command. `just` lists them, with the `hardware`, `firmware` and `case` modules from the `justfile` in each of those folders.
+- [`justfile`](justfile): every command. `just` lists them, with the `hardware`, `firmware`, `case` and `pc` modules from the `justfile` in each of those folders.
 - [`ruff.toml`](ruff.toml): ruff settings for the Python in `hardware/`, `case/` and `reference/`.
 - [`docs/`](docs/): [`DESIGN.md`](docs/DESIGN.md) (how the design works, the research and the decisions), [`SOLDERING.md`](docs/SOLDERING.md) (the soldering procedure), [`CONTINUITY.md`](docs/CONTINUITY.md) (the multimeter check before power-on) and [`rev-a/DESIGN.md`](docs/rev-a/DESIGN.md) (the design of rev A, which was not built).
 - [`hardware/`](hardware/): uv project ([`pyproject.toml`](hardware/pyproject.toml)) for the schematic, the footprint generator and the checks.
@@ -60,7 +60,7 @@ Limits of this board:
   - [`pico/`](firmware/pico/): the Pico program (Embassy): pins, PWM sync counter, I2C, ADC and USB log.
   - [`edidtool/`](firmware/edidtool/): PC tool to show, sanitise and build EDIDs with the EDID code of the firmware.
   - [`sim/`](firmware/sim/): the built firmware in the rp2040js emulator against a simulated board (pnpm project, Node's test runner).
-- [`pc/`](pc/): the PC side of the display: its EDID, the ICC profile, the udev rule for its USB controls, and the notes in [`pc/README.md`](pc/README.md).
+- [`pc/`](pc/): uv project for the PC side of the display: its EDID, the ICC profile, the udev rule for its USB controls, the `studio-crt-config` package in [`src/studio_crt_config/`](pc/src/studio_crt_config/) (CLI and terminal UI for those controls), and the notes in [`pc/README.md`](pc/README.md).
 - [`reference/`](reference/): the Gerbers of Jason Olshefsky's ADC adapter, a footprint plot and scripts. Each script declares its packages inline, so `uv run` builds them.
 
 ## Commands
@@ -69,9 +69,9 @@ The firmware is in Rust. It is tested with rustc and cargo 1.99.1 from rustup 1.
 
 `firmware/sim` runs the built firmware in [rp2040js](https://github.com/wokwi/rp2040js) 1.4.0. It needs Node.js (tested with 24.22.1) and pnpm (tested with 12.16.1). Run `cd firmware/sim && pnpm install` one time. The first run of `just firmware sim` downloads the RP2040 boot ROM from Raspberry Pi (`sim-bootrom`). The simulated board corrects four differences between rp2040js and the chip. `firmware/sim/board.js` documents each difference. The emulator checks the Pico glue (pins, PWM sync counter, I2C, ADC) from outside. It does not check the USB log.
 
-The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5). It installs `hardware/schematic/netlib.py` into its environment (editable). Thus `symcheck.py` can import it, and no change to the Python import path is necessary. `case/` is a separate uv project for the case script (build123d, sexpdata). The two reference scripts declare their dependencies inline (`# /// script`), so `uv run` makes a temporary environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
+The Python side has no top-level project. `hardware/` is a uv project (tested with uv 0.13.5). It installs `hardware/schematic/netlib.py` into its environment (editable). Thus `symcheck.py` can import it, and no change to the Python import path is necessary. `case/` is a separate uv project for the case script (build123d, sexpdata). `pc/` is a uv package (`uv_build`, src layout) that installs the `studio-crt-config` command (Cyclopts, hidapi, Textual). The two reference scripts declare their dependencies inline (`# /// script`), so `uv run` makes a temporary environment for each. Ruff runs through `uvx` (0.17.3) with `ruff.toml`.
 
-Each command is a recipe in the `justfile`. The recipes need [just](https://just.systems/man/en/) (tested with 1.59.0). `just` lists the recipes, with the `hardware`, `firmware` and `case` modules.
+Each command is a recipe in the `justfile`. The recipes need [just](https://just.systems/man/en/) (tested with 1.59.0). `just` lists the recipes, with the `hardware`, `firmware`, `case` and `pc` modules.
 
 - `just check`: netlist and BOM (fails on ERC errors), footprints, ruff, firmware tests, clippy and rustfmt.
 - `just fmt`: format the Python with ruff and apply its safe fixes.
